@@ -125,8 +125,9 @@ async function refreshStatus() {
     if (s.status !== "connected") stopPolling();
     // Journal des erreurs : vérification demandée, ou compte connecté qui décroche.
     if (s.status === "connected" && was !== "connected") { resolveErrors("APP-1201"); resolveErrors("APP-1202"); }
-    if ((s.status === "challenge" || s.status === "two_factor") && was !== s.status) logError("APP-1201", { detail: s.error ?? undefined });
-    if ((s.status === "error" || s.status === "logged_out") && was === "connected") logError("APP-1202", { detail: s.error ?? undefined });
+    const needsCheck = s.status === "challenge" || s.status === "two_factor" || (s.status === "error" && /vérif|challenge|confirme/i.test(s.error ?? ""));
+    if (needsCheck && was !== s.status) logError("APP-1201", { detail: s.error ?? undefined });
+    else if ((s.status === "error" || s.status === "logged_out") && was === "connected") logError("APP-1202", { detail: s.error ?? undefined });
   } catch {
     /* service en cours de démarrage */
   }

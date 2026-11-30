@@ -367,7 +367,45 @@ export function buildAgentPrompt(agent: Agent, query: string, chat: Chat | null)
 export type AgentAction = { kind: "TAG" | "TACHE" | "NOM" | "INFO" | "HUMAIN" | "MEDIA"; value: string };
 
 /** Sépare le texte à envoyer des actions demandées par l'IA ([[TAG: …]], etc.). */
-export function parseAgentReply(reply: string, settings: AgentSettings): { bubbles: string[]; actions: AgentAction[] } {
+// Lignes qui trahissent une note interne de l'IA (raisonnement, commentaire sur ses actions) : jamais pour le client.
+const META_LINE =
+  /^\s*\/|\b(no action needed|could tag|yes,? tag|should i tag|i should|i will|i'll|let me|the user|the customer|the contact|internal note|system prompt|my instructions)\b/i;
+
+/**
+ * Filtre de sécurité avant tout envoi : retire les notes internes et BLOQUE un message qui recopie
+ * les instructions de l'agent (titres « # Persona », actions [[…]] mal formées, passages entiers des consignes).
+ * Renvoie le texte nettoyé, ou la raison du blocage.
+ */
+export function guardReply(text: string, instructions?: string): { text: string; blocked: string | null } {
+  const clean = text
+    .split("\n")
+    .filter((line) => !META_LINE.test(line))
+    .join("\n")
+    .trim();
+  if (/\[\[|\]\]/.test(clean)) return { text: clean, blocked: "action mal formée" };
+  if (/^\s*#{1,6}\s/m.test(clean)) return { text: clean, blocked: "titre recopié des instructions" };
+  if (instructions) {
+    const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const t = norm(clean);
+    const ref = norm(instructions);
+    // Plusieurs passages de 60 caractères identiques aux consignes (≈ 180 caractères recopiés) = elles fuitent.
+    // Une seule phrase d'exemple reprise telle quelle reste autorisée.
+    let copied = 0;
+    for (let i = 0; i + 60 <= t.length; ) {
+      if (ref.includes(t.slice(i, i + 60))) {
+        copied++;
+        i += 60;
+      } else i += 10;
+    }
+    if (copied >= 3) return { text: clean, blocked: "recopie des instructions" };
+    // Noms de rubriques des consignes en début de ligne (« Persona : », « Objectif : »…).
+    if (/^\s*(persona|objectif|contexte métier|comportement conversationnel|escalade et conclusion)\s*[:\n]/im.test(clean)) return { text: clean, blocked: "rubrique des instructions" };
+  }
+  if (!clean) return { text: clean, blocked: "message vide après nettoyage" };
+  return { text: clean, blocked: null };
+}
+
+export function parseAgentReply(reply: string, settings: AgentSettings): { bubbles: string[]; actions: AgentAction[]; blocked: string | null } {
   const actions: AgentAction[] = [];
   let text = reply.replace(/\[\[\s*(TAG|TACHE|TÂCHE|NOM|INFO|HUMAIN|MEDIA|MÉDIA)\s*:\s*([^\]]+?)\s*\]\]/gi, (_, kind: string, value: string) => {
     const k = kind.toUpperCase().replace("Â", "A").replace("É", "E") as AgentAction["kind"];
@@ -375,6 +413,9 @@ export function parseAgentReply(reply: string, settings: AgentSettings): { bubbl
     return "";
   });
   for (const ch of settings.forbiddenChars.replace(/\s/g, "")) text = text.split(ch).join(ch === "—" ? "," : "");
+  const guard = guardReply(text, instructionsText(settings));
+  if (guard.blocked) return { bubbles: [], actions: [], blocked: guard.blocked };
+  text = guard.text;
   const paragraphs = text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -382,7 +423,7 @@ export function parseAgentReply(reply: string, settings: AgentSettings): { bubbl
   const max = Math.max(1, settings.maxBubbles);
   const bubbles =
     paragraphs.length <= max ? paragraphs : [...paragraphs.slice(0, max - 1), paragraphs.slice(max - 1).join("\n\n")];
-  return { bubbles: max === 1 ? [paragraphs.join("\n\n")].filter(Boolean) : bubbles, actions };
+  return { bubbles: max === 1 ? [paragraphs.join("\n\n")].filter(Boolean) : bubbles, actions, blocked: null };
 }
 
 /** Réponse d'essai (onglet « Essayer ») : rien n'est envoyé ni enregistré. */

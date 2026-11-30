@@ -43,10 +43,14 @@ async function tick() {
       // Relances : seulement si le dernier message vient de nous et que le contact n'a pas répondu.
       const fu = agent.settings.followups;
       if (!fu.enabled || !chat.followups || chat.aiPaused || followups >= MAX_FOLLOWUPS_PER_TICK) continue;
-      const last = getMessages(chat.jid, 1).at(-1);
-      if (!last || last.sender === "contact") continue;
-      // Il faut qu'il y ait eu au moins un échange avec le contact.
-      if (!getMessages(chat.jid, 50).some((m) => m.sender === "contact")) continue;
+      // Relance UNIQUEMENT si le dernier message vient de l'IA elle-même : jamais quand c'est toi qui as écrit
+      // en dernier (conversation personnelle, reprise en main) ni sur un historique réimporté.
+      const recent = getMessages(chat.jid, 50);
+      const last = recent.at(-1);
+      if (!last || last.sender !== "ai") continue;
+      // Il faut un vrai échange récent avec le contact (30 jours au plus), pas une vieille conversation.
+      const lastIn = recent.filter((m) => m.sender === "contact").at(-1);
+      if (!lastIn || Date.now() - lastIn.ts > 30 * 86_400_000) continue;
 
       const plan = fu.cycles.flatMap((c) => Array.from({ length: Math.max(1, Math.min(3, c.messages)) }, () => c));
       const step = plan[chat.followupStage];

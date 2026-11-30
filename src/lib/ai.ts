@@ -68,9 +68,14 @@ export async function generateReply(
       reasoning_effort: opts.reasoningEffort || reasoningEffort,
     },
   );
-  const text = data.choices?.[0]?.message?.content ?? "";
-  // Par sécurité, si un modèle renvoie son raisonnement entre <think></think>.
-  return text.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  let text = data.choices?.[0]?.message?.content ?? "";
+  // Raisonnement du modèle : entre <think></think>, ou avant un </think> resté seul (balise d'ouverture absente).
+  text = text.replace(/<think>[\s\S]*?<\/think>/g, "");
+  const close = text.lastIndexOf("</think>");
+  if (close >= 0) text = text.slice(close + "</think>".length);
+  // Commandes de raisonnement recopiées en tête de ligne (« /no_think », « /think »…).
+  text = text.replace(/^[ \t]*\/(no_?think|think|no action)[^\n]*\n?/gim, "");
+  return text.trim();
 }
 
 // Phrases que Whisper invente sur du silence ou du bruit.

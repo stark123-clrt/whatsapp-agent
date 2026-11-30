@@ -23,7 +23,7 @@ import { agentMarketingContext } from "./campaign-context";
 import { dealsFromTags } from "./deals";
 import { channelAgent, noAgentReason, routeAgent } from "./routing";
 import { getAgent, getAgentMedia, setMessageAgent, type Agent } from "./kb";
-import { buildAgentPrompt, modelOptions, parseAgentReply, type AgentAction } from "./knowledge";
+import { buildAgentPrompt, guardReply, modelOptions, parseAgentReply, type AgentAction } from "./knowledge";
 import { instagramConnected, sendInstagram } from "./instagram";
 import { getWhatsAppState } from "./whatsapp";
 
@@ -245,12 +245,7 @@ function replyVia(jid: string, speed: number, send: ((text: string) => Promise<s
     try {
       // Instagram : délai humain (3 à 6 s) pour ne pas ressembler à un robot.
       await sleep(send ? randomBetween(3_000, 6_000) : Math.max(300, (100 - Math.min(100, Math.max(0, speed))) * 30));
-      const reply = await generateReply(
-        [{ role: "system", content: systemPromptFor(jid, agent) }, ...(await buildHistory(jid))],
-        agent ? modelOptions(agent) : {},
-      );
-      if (!reply.trim()) throw new Error("Réponse vide du modèle.");
-      const { bubbles, actions } = agent ? parseAgentReply(reply, agent.settings) : { bubbles: [reply], actions: [] as AgentAction[] };
+      const { bubbles, actions } = await safeAgentReply(agent, [{ role: "system", content: systemPromptFor(jid, agent) }, ...(await buildHistory(jid))]);
       if (whyAiInactive(jid, null)) return;
       if (agent?.settings.draftsOnly) {
         setDraft(jid, bubbles.join("\n\n"));
@@ -560,14 +555,7 @@ async function replyTo(sock: WASocket, key: WAMessage["key"], jid: string, phone
 
     const chat = getChat(jid);
     const prompt = systemPromptFor(jid, agent);
-    const reply = await generateReply(
-      [{ role: "system", content: prompt }, ...(await buildHistory(jid))],
-      agent ? modelOptions(agent) : {},
-    );
-    if (!reply.trim()) throw new Error("Réponse vide du modèle.");
-    const { bubbles, actions } = agent
-      ? parseAgentReply(reply, agent.settings)
-      : { bubbles: [reply], actions: [] as AgentAction[] };
+    const { bubbles, actions } = await safeAgentReply(agent, [{ role: "system", content: prompt }, ...(await buildHistory(jid))]);
 
     // Tu as peut-être repris la main pendant que l'IA écrivait.
     if (whyAiInactive(jid, phone)) return;
@@ -679,8 +667,7 @@ export async function sendFollowup(sock: WASocket, jid: string, agent: Agent, to
 
 Le contact n'a pas répondu à ton dernier message. Écris UNE relance courte (1 à 2 phrases), dans la langue \
 de la conversation, qui reprend naturellement le sujet. Ton : ${tone}. Ne t'excuse pas de relancer, ne mets pas d'action [[…]].`;
-    const reply = await generateReply([{ role: "system", content: prompt }, ...(await buildHistory(jid))], modelOptions(agent));
-    const { bubbles } = parseAgentReply(reply, { ...agent.settings, maxBubbles: 1 });
+    const { bubbles } = await safeAgentReply(agent, [{ role: "system", content: prompt }, ...(await buildHistory(jid))], 1);
     const text = bubbles[0];
     if (!text) return;
     if (agent.settings.draftsOnly) {
@@ -874,9 +861,31 @@ export async function sendManualFile(sock: WASocket, jid: string, file: Outgoing
 /** Propose une réponse de l'IA sans l'envoyer (bouton « Générer une réponse »). */
 export async function draftReply(jid: string): Promise<string> {
   const agent = agentOf(jid);
-  const reply = await generateReply(
-    [{ role: "system", content: systemPromptFor(jid, agent) }, ...(await buildHistory(jid))],
-    agent ? modelOptions(agent) : {},
-  );
-  return agent ? parseAgentReply(reply, { ...agent.settings, maxBubbles: 1 }).bubbles.join("\n\n") : reply;
+  const { bubbles } = await safeAgentReply(agent, [{ role: "system", content: systemPromptFor(jid, agent) }, ...(await buildHistory(jid))], 1);
+  return bubbles.join("\n\n");
+}
+
+/**
+ * Réponse de l'agent passée au filtre de sécurité (notes internes retirées, recopie des instructions bloquée).
+ * Bloquée → un deuxième essai avec un rappel ; encore bloquée → erreur, RIEN n'est envoyé au client.
+ */
+async function safeAgentReply(agent: Agent | null, messages: ChatMessage[], maxBubbles?: number): Promise<{ bubbles: string[]; actions: AgentAction[] }> {
+  let reason = "réponse vide";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const msgs: ChatMessage[] = attempt
+      ? [...messages, { role: "system", content: "Rappel : écris uniquement le message destiné au client, dans sa langue, sans titre, sans note interne et sans recopier tes instructions." }]
+      : messages;
+    const reply = await generateReply(msgs, agent ? modelOptions(agent) : {});
+    if (!reply.trim()) continue;
+    if (agent) {
+      const out = parseAgentReply(reply, maxBubbles ? { ...agent.settings, maxBubbles } : agent.settings);
+      if (!out.blocked && out.bubbles.length) return out;
+      reason = out.blocked ?? reason;
+    } else {
+      const g = guardReply(reply);
+      if (!g.blocked) return { bubbles: [g.text], actions: [] };
+      reason = g.blocked;
+    }
+  }
+  throw new Error(`Réponse bloquée par le filtre de sécurité (${reason}) : rien n'a été envoyé.`);
 }

@@ -7,7 +7,7 @@ import { db, setChatAgent } from "./db";
 import { noteInteraction } from "./followers";
 import { dmUser, fetchComments, instagramConnected, replyToComment } from "./instagram";
 import { getAgent } from "./kb";
-import { buildAgentPrompt } from "./knowledge";
+import { buildAgentPrompt, guardReply } from "./knowledge";
 
 /**
  * Commentaires des publications de campagne : l'IA les lit, les classe (question, intérêt, compliment,
@@ -158,10 +158,16 @@ async function draftFor(campaignId: number, postId: number, comment: { username:
   const json = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as Partial<Draft>;
   const categories: CommentCategory[] = ["question", "interest", "compliment", "negative", "spam", "other"];
   const category = categories.includes(json.category as CommentCategory) ? (json.category as CommentCategory) : "other";
+  // Filtre de sécurité : une réponse ou un message privé qui contient une note interne ou recopie des consignes n'est pas gardé.
+  const safe = (t: string) => {
+    const g = guardReply(t);
+    return g.blocked ? "" : g.text;
+  };
+  const dmText = s.dmCommenters && json.dm && typeof json.dm === "string" ? safe(json.dm.slice(0, 900)) : "";
   return {
     category,
-    reply: category === "negative" || category === "spam" ? "" : String(json.reply ?? "").slice(0, 400),
-    dm: s.dmCommenters && json.dm && typeof json.dm === "string" ? json.dm.slice(0, 900) : null,
+    reply: category === "negative" || category === "spam" ? "" : safe(String(json.reply ?? "").slice(0, 400)),
+    dm: dmText || null,
     like: category !== "negative" && category !== "spam" && json.like !== false,
   };
 }

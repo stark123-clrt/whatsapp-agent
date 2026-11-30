@@ -80,7 +80,7 @@ export const aiPausedAll = () => getGeneral().aiPausedAll;
 
 /** Heure actuelle à Paris (0-23). */
 function parisHour(now = new Date()) {
-  return Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Paris" }).format(now));
+  return Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" }).format(now));
 }
 
 /** Sommes-nous dans les heures calmes (pas de relance) ? Gère les plages qui passent minuit (20 h → 8 h). */
@@ -122,15 +122,19 @@ export function saveQuickReplies(items: { label?: string; text?: string }[]): Qu
 // ---------- Archivage automatique ----------
 
 /**
- * Archive les discussions dont le dernier message du contact date de plus de N jours
- * (et où personne n'a écrit depuis). Un nouveau message du contact les ressort des archives.
+ * Archive les discussions où ton dernier message (ou celui de l'IA) est resté sans réponse pendant N jours.
+ * Un nouveau message du contact les ressort des archives (voir saveMessage).
  */
 export function autoArchive(): number {
   const days = getGeneral().autoArchiveDays;
   if (!days) return 0;
   const limit = Date.now() - days * 86_400_000;
   const res = db
-    .prepare(`UPDATE chats SET archived = 1 WHERE archived = 0 AND last_at < ? AND spam = 0`)
+    .prepare(
+      `UPDATE chats SET archived = 1
+        WHERE archived = 0 AND spam = 0 AND last_at < ?
+          AND (SELECT sender FROM messages m WHERE m.jid = chats.jid ORDER BY ts DESC LIMIT 1) IN ('ai', 'human')`,
+    )
     .run(limit);
   return Number(res.changes);
 }

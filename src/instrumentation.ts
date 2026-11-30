@@ -26,6 +26,9 @@ export async function register() {
   // Diffusions WhatsApp : envoi au compte-gouttes, programmation, relances.
   const { startBroadcastScheduler } = await import("./lib/broadcasts");
   startBroadcastScheduler();
+  // Résumés quotidiens : rédigés chaque soir par l'IA (et envoyés par e-mail si demandé).
+  const { startSummaryScheduler } = await import("./lib/summaries");
+  startSummaryScheduler();
 }
 
 /**

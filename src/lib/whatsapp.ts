@@ -1,4 +1,5 @@
 import "server-only";
+import { logError, resolveErrors } from "./error-log";
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
@@ -184,6 +185,8 @@ async function connect() {
       console.log(`[whatsapp] connecté (numéro se terminant par ${connected.slice(-4)})`);
       // Tâches de fond (réponses en attente, relances) : chargées ici pour éviter une boucle d'imports.
       void import("./scheduler").then((m) => m.startScheduler());
+      resolveErrors("APP-1101");
+      resolveErrors("APP-1102");
       setState({
         pairingCode: null,
         status: "open",
@@ -207,6 +210,7 @@ async function connect() {
         // sur un nouveau QR code.
         await clearSession();
         setState({ me: null, lastError: "Session déconnectée depuis le téléphone." });
+        logError("APP-1101", { detail: "Session déconnectée depuis le téléphone." });
         scheduleReconnect();
       } else if (code === DisconnectReason.connectionReplaced) {
         // Session ouverte ailleurs. Cas courant : pendant une mise à jour, l'ancienne version de l'appli
@@ -217,6 +221,7 @@ async function connect() {
           setTimeout(() => void ensureWhatsApp(), 30_000 * 2 ** (attempt - 1));
         } else {
           setState({ status: "closed", qrDataUrl: null, lastError: "Connexion ouverte ailleurs. Clique sur « Reconnecter »." });
+          logError("APP-1102");
         }
       } else {
         setState({ status: "connecting", lastError: lastDisconnect?.error?.message ?? null });

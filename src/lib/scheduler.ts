@@ -4,6 +4,7 @@ import { isOpenNow } from "./agent-settings";
 import { agentOf, replyPending, sendFollowup } from "./agent";
 import { chatsForScheduler, getMessages } from "./db";
 import { getSocket } from "./whatsapp";
+import { aiPausedAll, autoArchive, inQuietHours } from "./general-settings";
 
 /**
  * Tâches de fond, toutes les minutes :
@@ -21,13 +22,27 @@ export function startScheduler() {
   g.__scheduler = setInterval(() => void tick(), TICK_MS);
 }
 
+let lastArchive = 0;
+
 async function tick() {
   if (g.__schedulerBusy) return;
+  // Archivage automatique des conversations inactives (une fois par heure).
+  if (Date.now() - lastArchive > 3_600_000) {
+    lastArchive = Date.now();
+    try {
+      const n = autoArchive();
+      if (n) console.log(`[archivage] ${n} conversation(s) inactive(s) archivée(s)`);
+    } catch {
+      /* rien */
+    }
+  }
+  if (aiPausedAll()) return; // interrupteur général : ni réponse différée ni relance
   const sock = getSocket();
   if (!sock) return;
   g.__schedulerBusy = true;
   try {
     let followups = 0;
+    const quiet = inQuietHours();
     for (const chat of chatsForScheduler()) {
       // Réponses différées et relances partent par WhatsApp : jamais sur Instagram ni le site
       // (un identifiant Instagram n'est pas un numéro WhatsApp).
@@ -43,6 +58,7 @@ async function tick() {
       // Relances : seulement si le dernier message vient de nous et que le contact n'a pas répondu.
       const fu = agent.settings.followups;
       if (!fu.enabled || !chat.followups || chat.aiPaused || followups >= MAX_FOLLOWUPS_PER_TICK) continue;
+      if (quiet) continue; // heures calmes : pas de relance la nuit
       // Relance UNIQUEMENT si le dernier message vient de l'IA elle-même : jamais quand c'est toi qui as écrit
       // en dernier (conversation personnelle, reprise en main) ni sur un historique réimporté.
       const recent = getMessages(chat.jid, 50);

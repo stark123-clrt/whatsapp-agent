@@ -1,4 +1,5 @@
 import "server-only";
+import { logError } from "./error-log";
 
 import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
@@ -797,9 +798,11 @@ async function publish(post: CampaignPost) {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Publication impossible.";
     db.prepare(`UPDATE campaign_posts SET status = 'failed', error = ? WHERE id = ?`).run(msg.slice(0, 300), p.id);
+    logError("APP-5101", { detail: `${c.name} : ${msg}` });
     // Instagram se méfie (vérification, limite) : on met la campagne en pause pour protéger le compte.
     if (/vérif|limit|session|patienter|challenge|login/i.test(msg)) {
       db.prepare(`UPDATE campaigns SET status = 'paused', updated_at = ? WHERE id = ?`).run(Date.now(), c.id);
+      logError("APP-5102", { detail: `${c.name} : ${msg}` });
     }
   }
 }

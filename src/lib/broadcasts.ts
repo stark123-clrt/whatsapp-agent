@@ -1,4 +1,6 @@
 import "server-only";
+import { aiPausedAll } from "./general-settings";
+import { logError } from "./error-log";
 
 import { sendBroadcastMessage } from "./agent";
 import { generateReply } from "./ai";
@@ -387,6 +389,7 @@ async function step() {
       g.__bcFails = (g.__bcFails ?? 0) + 1;
       if (g.__bcFails >= 5) {
         db.prepare(`UPDATE broadcasts SET status = 'paused', note = ? WHERE id = ?`).run(`Pause automatique : 5 échecs d'affilée (dernier : ${msg.slice(0, 120)}). Vérifie WhatsApp puis reprends.`, b.id);
+        logError("APP-6101", { detail: `${b.name} : ${msg}` });
         g.__bcFails = 0;
       }
     }
@@ -401,6 +404,7 @@ async function step() {
 
 /** Relances : une seule, aux personnes qui n'ont pas répondu après le délai choisi. */
 async function followups() {
+  if (aiPausedAll()) return; // relances écrites par l'IA
   const now = Date.now();
   if (now < (g.__bcNextAt ?? 0)) return;
   const sock = getWhatsAppState().status === "open" ? getSocket() : null;

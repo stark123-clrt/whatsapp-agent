@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AiPauseBanner } from "./ai-pause-banner";
 import { CircuitBackground } from "./circuit-background";
 import { Sidebar } from "./sidebar";
 import "./globals.css";
@@ -32,7 +33,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<nav className="relative z-10 w-60 shrink-0 border-r border-zinc-200 bg-white/80" />}>
           <Sidebar />
         </Suspense>
-        <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-y-auto">{children}</div>
+        <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <Suspense fallback={null}>
+            <AiPauseBanner />
+          </Suspense>
+          {children}
+        </div>
       </body>
     </html>
   );

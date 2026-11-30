@@ -44,6 +44,7 @@ const SECTIONS: { title?: string; items: Item[] }[] = [
     title: "Réglages",
     items: [
       { label: "Canaux", href: "/parametres?section=channels", icon: "plug" },
+      { label: "Journal des erreurs", href: "/journal", icon: "alert" },
       { label: "Paramètres", href: "/parametres", icon: "gear" },
     ],
   },
@@ -58,7 +59,7 @@ export function Sidebar() {
 
 function AdminSidebar({ pathname }: { pathname: string }) {
   const currentSection = useSearchParams().get("section") ?? (pathname === "/parametres" ? "channels" : null);
-  const { unread } = useLiveCounts();
+  const { unread, errors } = useLiveCounts();
   const [closed, setClosed] = useState<Set<string>>(new Set());
   // Menu réduit (icônes seules) : le choix est gardé dans le navigateur.
   const [collapsed, setCollapsed] = useState(false);
@@ -160,7 +161,8 @@ function AdminSidebar({ pathname }: { pathname: string }) {
                   (itemQuery
                     ? currentSection === new URLSearchParams(itemQuery).get("section")
                     : itemPath !== "/parametres" || currentSection !== "channels");
-                const badge = item.href === "/" ? unread : 0;
+                const badge = item.href === "/" ? unread : item.href === "/journal" ? errors : 0;
+                const badgeColor = item.href === "/journal" ? "bg-red-500" : "bg-blue-600";
                 return (
                   <li key={item.label}>
                     <Link
@@ -178,11 +180,11 @@ function AdminSidebar({ pathname }: { pathname: string }) {
                       {!collapsed && <span className="flex-1">{item.label}</span>}
                       {badge > 0 &&
                         (collapsed ? (
-                          <span className="absolute top-0 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">
+                          <span className={`absolute top-0 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full ${badgeColor} px-1 text-[10px] font-semibold text-white`}>
                             {badge > 99 ? "99+" : badge}
                           </span>
                         ) : (
-                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-medium text-white">{badge}</span>
+                          <span className={`flex h-5 min-w-5 items-center justify-center rounded-full ${badgeColor} px-1.5 text-xs font-medium text-white`}>{badge}</span>
                         ))}
                     </Link>
                   </li>
@@ -212,6 +214,7 @@ function AdminSidebar({ pathname }: { pathname: string }) {
 /** Statut WhatsApp et nombre total de messages non lus. */
 function useLiveCounts() {
   const [counts, setCounts] = useState<{ status: string | null; unread: number }>({ status: null, unread: 0 });
+  const [errors, setErrors] = useState(0);
   useEffect(() => {
     const load = () =>
       fetch("/api/chats", { cache: "no-store" })
@@ -220,12 +223,23 @@ function useLiveCounts() {
           setCounts({ status: d.whatsapp, unread: d.chats.reduce((n, c) => n + c.unread, 0) }),
         )
         .catch(() => setCounts({ status: null, unread: 0 }));
-    const first = setTimeout(load, 0);
+    // Erreurs à traiter (journal) : moins souvent.
+    const loadErrors = () =>
+      fetch("/api/errors?count=1", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d: { open: number }) => setErrors(d.open ?? 0))
+        .catch(() => {});
+    const first = setTimeout(() => {
+      load();
+      loadErrors();
+    }, 0);
     const id = setInterval(load, 4000);
+    const id2 = setInterval(loadErrors, 30_000);
     return () => {
       clearTimeout(first);
       clearInterval(id);
+      clearInterval(id2);
     };
   }, []);
-  return counts;
+  return { ...counts, errors };
 }

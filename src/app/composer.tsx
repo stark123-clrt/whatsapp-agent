@@ -29,6 +29,16 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
   const fileInput = useRef<HTMLInputElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const recorder = useVoiceRecorder();
+  const quickReplies = useQuickReplies();
+
+  // Réponse rapide : remplit la zone de message (sans envoyer) pour relire avant l'envoi.
+  function applyQuick(t: string) {
+    setText(t);
+    requestAnimationFrame(() => {
+      textarea.current?.focus();
+      textarea.current?.setSelectionRange(t.length, t.length);
+    });
+  }
 
   function insertEmoji(e: string) {
     const el = textarea.current;
@@ -105,6 +115,21 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
           <button onClick={() => setFile(null)} className="text-zinc-500 hover:text-zinc-900" aria-label="Retirer le fichier">
             ✕
           </button>
+        </div>
+      )}
+
+      {quickReplies.length > 0 && (
+        <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:thin]">
+          {quickReplies.map((q) => (
+            <button
+              key={q.id}
+              onClick={() => applyQuick(q.text)}
+              title={q.text}
+              className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:border-blue-200 hover:bg-blue-100"
+            >
+              {q.label}
+            </button>
+          ))}
         </div>
       )}
 
@@ -279,3 +304,21 @@ function SendIcon() {
 const formatDuration = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const formatSize = (b: number) =>
   b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`;
+
+/** Réponses rapides (Paramètres → Général), si leur affichage est activé. */
+function useQuickReplies() {
+  const [items, setItems] = useState<{ id: number; label: string; text: string }[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/quick-replies", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { items: { id: number; label: string; text: string }[]; shown: boolean } | null) => {
+        if (alive && d?.shown) setItems(d.items);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return items;
+}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icon, type IconName } from "../icons";
 import { ChannelsSection } from "./channels";
+import { GeneralSection } from "./general-section";
 import { ProfileSection } from "./profile-section";
 import { TeamSection } from "./team-section";
 
@@ -15,12 +16,13 @@ const GROUPS: { title: string; items: Section[] }[] = [
     items: [
       { id: "profile", label: "Profil", icon: "user", ready: true },
       { id: "reply-name", label: "Nom de réponse", icon: "pen" },
-      { id: "security", label: "Sécurité et général", icon: "lock" },
+      { id: "security", label: "Sécurité", icon: "lock" },
     ],
   },
   {
     title: "Espace de travail",
     items: [
+      { id: "general", label: "Général", icon: "gear", ready: true },
       { id: "company", label: "Entreprise", icon: "building" },
       { id: "logo", label: "Ton logo", icon: "brush" },
       { id: "team", label: "Équipe", icon: "users", ready: true },
@@ -88,6 +90,8 @@ export function SettingsClient({ section }: { section: string }) {
           <ChannelsSection />
         ) : current.id === "profile" ? (
           <ProfileSection />
+        ) : current.id === "general" ? (
+          <GeneralSection />
         ) : current.id === "team" ? (
           <TeamSection />
         ) : (

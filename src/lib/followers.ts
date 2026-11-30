@@ -1,4 +1,5 @@
 import "server-only";
+import { aiPausedAll } from "./general-settings";
 
 import { db } from "./db";
 import { dmUser, fetchFollowers, fetchMyProfile, fetchProfile, followUser, instagramConnected } from "./instagram";
@@ -317,6 +318,7 @@ async function doFollow() {
 }
 
 async function doWelcome() {
+  if (aiPausedAll()) return;
   const g = getGrowth();
   if (!g.welcome) return;
   const now = Date.now();

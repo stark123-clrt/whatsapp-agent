@@ -1,4 +1,5 @@
 import "server-only";
+import { logError } from "./error-log";
 
 import nodemailer, { type Transporter } from "nodemailer";
 
@@ -47,12 +48,16 @@ export async function sendEmail(m: { to: string; subject: string; html: string }
         body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [m.to], subject: m.subject, html: m.html }),
         signal: AbortSignal.timeout(15_000),
       });
-      if (!res.ok) console.error(`[e-mail] envoi refusé (${res.status})`);
+      if (!res.ok) {
+        console.error(`[e-mail] envoi refusé (${res.status})`);
+        logError("APP-7101", { detail: `Resend a refusé l'envoi (${res.status}) à ${m.to}` });
+      }
       return res.ok;
     }
     return false;
   } catch (err) {
     console.error(`[e-mail] ${err instanceof Error ? err.message : err}`);
+    logError("APP-7101", { detail: `${err instanceof Error ? err.message : err} (à ${m.to})` });
     return false;
   }
 }

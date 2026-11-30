@@ -19,6 +19,8 @@ import { isOpenNow } from "./agent-settings";
 import { incAiCount, resetAiCounter, setChatAgent, setDraft, setFollowupStage, setPendingReply, updateChat } from "./db";
 import { notifyHandoff } from "./alerts";
 import { checkPromise } from "./promises";
+import { logError } from "./error-log";
+import { aiPausedAll } from "./general-settings";
 import { createTask, typeByName } from "./tasks";
 import { noteBroadcastReply } from "./broadcasts";
 import { agentMarketingContext } from "./campaign-context";
@@ -158,8 +160,15 @@ function settings() {
   };
 }
 
-function addLog(entry: Omit<AgentLogEntry, "at">) {
+function addLog(entry: Omit<AgentLogEntry, "at">, jid?: string) {
   store.log.unshift({ at: Date.now(), ...entry });
+  // Journal des erreurs (page « Journal ») : seulement ce qui demande une action.
+  if (entry.kind === "error") {
+    const code = entry.text.includes("filtre de sécurité") ? "APP-3003" : entry.text.startsWith("Média illisible") ? "APP-3004" : "APP-3002";
+    logError(code, { detail: entry.text, jid: jid ?? (entry.who.includes("@") ? entry.who : null) });
+  } else if (entry.kind === "skip" && /^Aucun agent/.test(entry.text)) {
+    logError("APP-3001", { detail: entry.text, jid });
+  }
   store.log.length = Math.min(store.log.length, LOG_LIMIT);
 }
 
@@ -176,6 +185,7 @@ export function getAgentSettings() {
 export function whyAiInactive(jid: string, phone: string | null): string | null {
   const s = settings();
   if (!s.enabled) return "Agent coupé (AGENT_ENABLED=false)";
+  if (aiPausedAll()) return "Toute l'IA est en pause (Paramètres → Général)";
   const readOnly = chatReadOnly(jid);
   if (readOnly) return readOnly;
   const chat = getChat(jid);
@@ -265,7 +275,7 @@ function replyVia(jid: string, speed: number, send: ((text: string) => Promise<s
       if (!actions.some((a) => a.kind === "HUMAIN")) void checkPromise(jid, bubbles.join("\n"));
       if (agent) await applyActions(null, jid, agent, actions, who);
     } catch (err) {
-      addLog({ kind: "error", who, text: err instanceof Error ? err.message : String(err) });
+      addLog({ kind: "error", who, text: err instanceof Error ? err.message : String(err) }, jid);
     } finally {
       store.typing.delete(jid);
     }
@@ -476,10 +486,10 @@ export function handleIncoming(sock: WASocket, msg: WAMessage, live: boolean) {
       if (resetHours > 0 && previous && saved.ts - previous.ts >= resetHours * 3_600_000) resetAiCounter(jid);
       addLog({ kind: "in", who, text: describe(saved.type, saved.text) });
     } catch (err) {
-      return addLog({ kind: "error", who, text: `Média illisible : ${err instanceof Error ? err.message : err}` });
+      return addLog({ kind: "error", who, text: `Média illisible : ${err instanceof Error ? err.message : err}` }, jid);
     }
     if (!live) return; // messages rattrapés à la reconnexion : enregistrés, pas de réponse
-    if (inactive) return addLog({ kind: "skip", who, text: inactive });
+    if (inactive) return addLog({ kind: "skip", who, text: inactive }, jid);
   });
 
   // La réponse passe dans la même file : si d'autres messages arrivent entre-temps,
@@ -586,7 +596,7 @@ async function replyTo(sock: WASocket, key: WAMessage["key"], jid: string, phone
     if (agent && chat) await applyActions(sock, jid, agent, actions, who);
   } catch (err) {
     await sock.sendPresenceUpdate("paused", jid).catch(() => {});
-    addLog({ kind: "error", who, text: err instanceof Error ? err.message : String(err) });
+    addLog({ kind: "error", who, text: err instanceof Error ? err.message : String(err) }, jid);
   } finally {
     store.typing.delete(jid);
   }

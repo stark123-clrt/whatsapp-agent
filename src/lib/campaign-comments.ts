@@ -1,4 +1,5 @@
 import "server-only";
+import { aiPausedAll } from "./general-settings";
 
 import { generateReply } from "./ai";
 import { agentMarketingContext } from "./campaign-context";
@@ -221,6 +222,7 @@ async function prepare(row: Row) {
 // ---------- Envoi ----------
 
 async function execute(row: Row) {
+  if (aiPausedAll()) return; // toute l'IA est en pause : la réponse attend
   const c = getCampaign(row.campaign_id);
   try {
     if (row.reply_text || row.do_like) await replyToComment(row.media_id, row.comment_id, row.reply_text ?? "", row.do_like === 1);

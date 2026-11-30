@@ -25,6 +25,7 @@ const SECTIONS: { title?: string; items: Item[] }[] = [
     items: [
       { label: "Contacts", href: "/contacts", icon: "users" },
       { label: "Opportunités", href: "/opportunites", icon: "briefcase" },
+      { label: "Tâches", href: "/taches", icon: "checkCircle" },
     ],
   },
   {

@@ -16,8 +16,10 @@ import {
 import pino from "pino";
 import { generateReply, transcribeAudio, type ChatMessage, type ContentPart } from "./ai";
 import { isOpenNow } from "./agent-settings";
-import { addTask, incAiCount, resetAiCounter, setChatAgent, setDraft, setFollowupStage, setPendingReply, updateChat } from "./db";
+import { incAiCount, resetAiCounter, setChatAgent, setDraft, setFollowupStage, setPendingReply, updateChat } from "./db";
 import { notifyHandoff } from "./alerts";
+import { checkPromise } from "./promises";
+import { createTask, typeByName } from "./tasks";
 import { noteBroadcastReply } from "./broadcasts";
 import { agentMarketingContext } from "./campaign-context";
 import { dealsFromTags } from "./deals";
@@ -259,6 +261,8 @@ function replyVia(jid: string, speed: number, send: ((text: string) => Promise<s
         incAiCount(jid);
       }
       addLog({ kind: "out", who, text: `${send ? "📸" : "🌐"} ${bubbles.join(" / ")}` });
+      // Promesse que l'agent ne peut pas tenir seul → tâche « Alerte humaine » (sauf s'il passe déjà la main).
+      if (!actions.some((a) => a.kind === "HUMAIN")) void checkPromise(jid, bubbles.join("\n"));
       if (agent) await applyActions(null, jid, agent, actions, who);
     } catch (err) {
       addLog({ kind: "error", who, text: err instanceof Error ? err.message : String(err) });
@@ -578,6 +582,7 @@ async function replyTo(sock: WASocket, key: WAMessage["key"], jid: string, phone
     }
     store.sentAt.push(Date.now());
     addLog({ kind: "out", who, text: bubbles.join(" / ") });
+    if (!actions.some((a) => a.kind === "HUMAIN")) void checkPromise(jid, bubbles.join("\n"));
     if (agent && chat) await applyActions(sock, jid, agent, actions, who);
   } catch (err) {
     await sock.sendPresenceUpdate("paused", jid).catch(() => {});
@@ -608,7 +613,7 @@ async function applyActions(sock: WASocket | null, jid: string, agent: Agent, ac
         }).catch(() => {});
       }
     } else if (a.kind === "TACHE" && caps.createTasks) {
-      addTask(jid, a.value.slice(0, 500));
+      createTask({ title: a.value.slice(0, 300), jid, typeId: typeByName("À faire")?.id ?? null }, { source: "agent" });
       addLog({ kind: "out", who, text: `✅ Tâche créée : ${a.value}` });
     } else if (a.kind === "NOM" && caps.updateNames) {
       updateChat(jid, { customName: a.value.slice(0, 80) });
@@ -616,7 +621,10 @@ async function applyActions(sock: WASocket | null, jid: string, agent: Agent, ac
       updateChat(jid, { notes: [chat.notes, `• ${a.value}`].filter(Boolean).join("\n").slice(0, 4000) });
     } else if (a.kind === "HUMAIN" && caps.handoff) {
       setAiPaused(jid, true);
-      addTask(jid, `Reprendre la discussion : ${a.value}`.slice(0, 500));
+      createTask(
+        { title: "Reprendre la discussion", description: a.value.slice(0, 1000), jid, typeId: typeByName("Alerte humaine")?.id ?? null, priority: "high" },
+        { source: "agent" },
+      );
       addLog({ kind: "skip", who, text: `🙋 Passage à un humain : ${a.value}` });
       void notifyHandoff(jid, a.value).catch(() => {}); // alerte WhatsApp / e-mail aux membres de l'équipe
     } else if (a.kind === "MEDIA") {

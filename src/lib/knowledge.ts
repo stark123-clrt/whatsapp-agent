@@ -1,5 +1,6 @@
 import { agentMarketingContext } from "./campaign-context";
 import "server-only";
+import { bookingContext } from "./appointments";
 
 import { generateReply, type ChatMessage } from "./ai";
 import { instructionsText, QUALITY_MODEL, SPEED_EFFORT, withDefaults, type AgentSettings, type TagRule } from "./agent-settings";
@@ -364,7 +365,7 @@ export function buildAgentPrompt(agent: Agent, query: string, chat: Chat | null)
   return parts.join("\n\n");
 }
 
-export type AgentAction = { kind: "TAG" | "TACHE" | "NOM" | "INFO" | "HUMAIN" | "MEDIA"; value: string };
+export type AgentAction = { kind: "TAG" | "TACHE" | "NOM" | "INFO" | "HUMAIN" | "MEDIA" | "RDV"; value: string };
 
 /** Sépare le texte à envoyer des actions demandées par l'IA ([[TAG: …]], etc.). */
 // Lignes qui trahissent une note interne de l'IA (raisonnement, commentaire sur ses actions) : jamais pour le client.
@@ -407,7 +408,7 @@ export function guardReply(text: string, instructions?: string): { text: string;
 
 export function parseAgentReply(reply: string, settings: AgentSettings): { bubbles: string[]; actions: AgentAction[]; blocked: string | null } {
   const actions: AgentAction[] = [];
-  let text = reply.replace(/\[\[\s*(TAG|TACHE|TÂCHE|NOM|INFO|HUMAIN|MEDIA|MÉDIA)\s*:\s*([^\]]+?)\s*\]\]/gi, (_, kind: string, value: string) => {
+  let text = reply.replace(/\[\[\s*(TAG|TACHE|TÂCHE|NOM|INFO|HUMAIN|MEDIA|MÉDIA|RDV)\s*:\s*([^\]]+?)\s*\]\]/gi, (_, kind: string, value: string) => {
     const k = kind.toUpperCase().replace("Â", "A").replace("É", "E") as AgentAction["kind"];
     actions.push({ kind: k, value: value.trim() });
     return "";
@@ -433,7 +434,8 @@ export async function tryAgent(agentId: number, history: ChatMessage[]) {
   const query = history.filter((m) => m.role === "user").slice(-3).map((m) => String(m.content)).join(" ");
   // Comme en vrai : l'agent connaît aussi ses campagnes et son catalogue produits.
   const marketing = agentMarketingContext(agent.id, query);
-  const system = [buildAgentPrompt(agent, query, null), marketing].filter(Boolean).join("\n\n");
+  const booking = agent.settings.capabilities.bookAppointments ? bookingContext(null) : "";
+  const system = [buildAgentPrompt(agent, query, null), marketing, booking].filter(Boolean).join("\n\n");
   const reply = await generateReply([{ role: "system", content: system }, ...history], modelOptions(agent));
   return parseAgentReply(reply, agent.settings);
 }

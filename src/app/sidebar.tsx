@@ -22,7 +22,7 @@ const SECTIONS: { title?: string; items: Item[] }[] = [
       { label: "Discussions", href: "/", icon: "chat" },
       { label: "Campagnes", href: "/campagnes", icon: "sparkles" },
       { label: "Diffusions", href: "/diffusions", icon: "megaphone" },
-      { label: "Rendez-vous", icon: "calendar" },
+      { label: "Rendez-vous", href: "/rendez-vous", icon: "calendar" },
     ],
   },
   {
@@ -58,7 +58,7 @@ const SECTIONS: { title?: string; items: Item[] }[] = [
 export function Sidebar() {
   const pathname = usePathname();
   // Pages publiques (chat des visiteurs, connexion) : pas de menu d'administration.
-  if (pathname.startsWith("/w/") || pathname.startsWith("/invitation/") || pathname === "/login") return null;
+  if (pathname.startsWith("/w/") || pathname.startsWith("/r/") || pathname.startsWith("/invitation/") || pathname === "/login") return null;
   return <AdminSidebar pathname={pathname} />;
 }
 

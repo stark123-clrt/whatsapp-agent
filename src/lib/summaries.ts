@@ -4,6 +4,7 @@ import { generateReply } from "./ai";
 import { db } from "./db";
 import { logError } from "./error-log";
 import { aiPausedAll } from "./general-settings";
+import { bookingsCreated } from "./appointments";
 import { esc, sendEmail } from "./mailer";
 import { createTask, typeByName } from "./tasks";
 import { listUsers } from "./users";
@@ -157,7 +158,7 @@ export function dayStats(day: string): DayStats {
     received: m.rec ?? 0,
     aiReplies: m.ai ?? 0,
     alerts: alerts.n,
-    bookings: 0, // arrive avec les Rendez-vous
+    bookings: bookingsCreated(from, to),
     newContacts: contacts.n,
     sales,
   };

@@ -20,6 +20,7 @@ import { incAiCount, resetAiCounter, setChatAgent, setDraft, setFollowupStage, s
 import { notifyHandoff } from "./alerts";
 import { checkPromise } from "./promises";
 import { logError } from "./error-log";
+import { bookAppointment, bookingContext, parisTs, whenLabel } from "./appointments";
 import { aiPausedAll } from "./general-settings";
 import { createTask, typeByName } from "./tasks";
 import { noteBroadcastReply } from "./broadcasts";
@@ -637,6 +638,23 @@ async function applyActions(sock: WASocket | null, jid: string, agent: Agent, ac
       );
       addLog({ kind: "skip", who, text: `🙋 Passage à un humain : ${a.value}` });
       void notifyHandoff(jid, a.value).catch(() => {}); // alerte WhatsApp / e-mail aux membres de l'équipe
+    } else if (a.kind === "RDV" && caps.bookAppointments) {
+      // [[RDV: numéro | AAAA-MM-JJ HH:MM]] : le contact a choisi un créneau proposé.
+      const m = a.value.match(/(\d+)\s*\|\s*(\d{4}-\d{2}-\d{2})[ T]+(\d{1,2})[:h](\d{2})/);
+      try {
+        if (!m) throw new Error(`format illisible (« ${a.value} »)`);
+        const appt = bookAppointment({ typeId: Number(m[1]), startAt: parisTs(m[2], `${m[3].padStart(2, "0")}:${m[4]}`), jid, source: "ia" });
+        addLog({ kind: "out", who, text: `📅 Rendez-vous ${appt.status === "pending" ? "demandé" : "réservé"} : ${appt.typeName}, ${whenLabel(appt.startAt)}` });
+      } catch (err) {
+        // L'IA a déjà annoncé le rendez-vous au contact : un humain doit régulariser.
+        const why = err instanceof Error ? err.message : String(err);
+        createTask(
+          { title: "Rendez-vous à régulariser", description: `L'IA a voulu réserver (${a.value}) mais la réservation a échoué : ${why}\nRecontacte le client pour fixer un créneau.`, jid, typeId: typeByName("Alerte humaine")?.id ?? null, priority: "high" },
+          { source: "agent" },
+        );
+        logError("APP-3006", { detail: `${a.value} — ${why}`, jid });
+        addLog({ kind: "skip", who, text: `📅 Réservation impossible : ${why}` });
+      }
     } else if (a.kind === "MEDIA") {
       const media = getAgentMedia(Number(a.value.replace(/\D/g, "")));
       if (sock && media && media.agentId === agent.id) await sendAgentMedia(sock, jid, agent.id, media.file, media.mime, media.name);
@@ -721,7 +739,9 @@ function systemPromptFor(jid: string, agent: Agent | null): string {
   const prompt = buildAgentPrompt(agent, recent, chat);
   // Sur tous les canaux : les campagnes de CET agent (offre, contenus publiés) et son catalogue produits.
   const marketing = agentMarketingContext(agent.id, recent);
-  return marketing ? [prompt, marketing].join("\n\n") : prompt;
+  // Rendez-vous : types proposés, prochains créneaux libres, rendez-vous déjà pris par ce contact.
+  const booking = agent.settings.capabilities.bookAppointments ? bookingContext(jid) : "";
+  return [prompt, marketing, booking].filter(Boolean).join("\n\n");
 }
 
 async function sendText(sock: WASocket, jid: string, text: string, sender: Sender, replyTo?: string | null) {

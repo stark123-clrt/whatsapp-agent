@@ -22,6 +22,9 @@ export async function checkPromise(jid: string, sentText: string) {
     if (!sentText || !HINTS.test(sentText)) return;
     const chat = getChat(jid);
     if (!chat) return;
+    // L'agent vient de réserver un rendez-vous lui-même : ce n'est pas une promesse à tenir.
+    const booked = db.prepare(`SELECT 1 FROM appointments WHERE jid = ? AND created_at > ?`).get(jid, Date.now() - 15 * 60_000);
+    if (booked) return;
     const raw = await generateReply(
       [
         {

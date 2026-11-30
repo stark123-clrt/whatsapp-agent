@@ -271,6 +271,14 @@ export function CapabilitiesTab({ settings: s, update }: TabProps) {
           onChange={(v) => cap("createTasks", v)}
         />
       </Card>
+      <Card title="Rendez-vous" description="L'IA propose les créneaux libres de tes types d'événements (page Rendez-vous) et réserve celui que le contact choisit.">
+        <ToggleRow
+          title="Autoriser l'IA à prendre des rendez-vous"
+          description="Elle ne propose que des créneaux réellement libres. Pour annuler ou déplacer un rendez-vous, elle passe la main à l'équipe."
+          checked={s.capabilities.bookAppointments}
+          onChange={(v) => cap("bookAppointments", v)}
+        />
+      </Card>
       <Card title="Passage à un humain" description="Quand l'IA doit laisser la main à ton équipe.">
         <ToggleRow
           title="Autoriser l'IA à passer la main"

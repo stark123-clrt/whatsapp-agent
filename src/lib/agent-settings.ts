@@ -33,7 +33,7 @@ export type AgentSettings = {
   quality: "max" | "pro";
   hours: { always: boolean; timezone: string; days: Record<Day, { on: boolean; start: string; end: string }> };
   extraContext: { resources: string; other: string };
-  capabilities: { closingCheck: boolean; updateNames: boolean; collectInfo: boolean; createTasks: boolean; handoff: boolean };
+  capabilities: { closingCheck: boolean; updateNames: boolean; collectInfo: boolean; createTasks: boolean; handoff: boolean; bookAppointments: boolean };
   tagRules: TagRule[];
   followups: { enabled: boolean; cycles: FollowupCycle[] };
   entryRules: EntryRule[];
@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS: AgentSettings = {
     days: { mon: day(true), tue: day(true), wed: day(true), thu: day(true), fri: day(true), sat: day(true), sun: day(false) },
   },
   extraContext: { resources: "", other: "" },
-  capabilities: { closingCheck: false, updateNames: true, collectInfo: false, createTasks: true, handoff: true },
+  capabilities: { closingCheck: false, updateNames: true, collectInfo: false, createTasks: true, handoff: true, bookAppointments: true },
   tagRules: [],
   followups: {
     enabled: false,

@@ -29,6 +29,9 @@ export async function register() {
   // Résumés quotidiens : rédigés chaque soir par l'IA (et envoyés par e-mail si demandé).
   const { startSummaryScheduler } = await import("./lib/summaries");
   startSummaryScheduler();
+  // Rendez-vous : rappels WhatsApp la veille et 1 h avant.
+  const { startAppointmentScheduler } = await import("./lib/appointment-notify");
+  startAppointmentScheduler();
 }
 
 /**

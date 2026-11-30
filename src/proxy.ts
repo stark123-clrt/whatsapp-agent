@@ -16,6 +16,7 @@ const PUBLIC = [
   /^\/api\/health$/,
   /^\/widget\//,
   /^\/w\//,
+  /^\/r\//, // page de réservation publique
   /^\/api\/public\//,
 ];
 

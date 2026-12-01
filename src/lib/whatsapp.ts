@@ -77,6 +77,7 @@ type Store = {
   starting: Promise<void> | null;
   reconnectTimer: NodeJS.Timeout | null;
   replacedRetries?: number; // tentatives après « connexion ouverte ailleurs »
+  failures?: number; // échecs de connexion d'affilée (autres raisons)
 };
 
 // On garde une seule connexion par processus, même quand Next.js recharge les
@@ -164,6 +165,7 @@ async function connect() {
 
     if (connection === "open") {
       store.replacedRetries = 0;
+      store.failures = 0;
       // Sécurité : seul le numéro autorisé peut se connecter. Un autre compte est déconnecté aussitôt.
       const connected = digits(sock.user?.id);
       const expected = readExpectedPhone();
@@ -227,7 +229,18 @@ async function connect() {
           logError("APP-1102");
         }
       } else {
-        setState({ status: "connecting", lastError: lastDisconnect?.error?.message ?? null });
+        // Autre refus de WhatsApp : on le note (code + message) et on réessaie. Après 3 échecs d'affilée,
+        // la session enregistrée est sans doute abîmée : on l'efface pour proposer un nouveau QR code.
+        const msg = lastDisconnect?.error?.message ?? "connexion fermée";
+        const fails = (store.failures = (store.failures ?? 0) + 1);
+        console.warn(`[whatsapp] connexion fermée (code ${code ?? "?"}, essai ${fails}) : ${msg}`);
+        if (fails >= 3 && code !== DisconnectReason.restartRequired) {
+          store.failures = 0;
+          await clearSession();
+          setState({ status: "connecting", qrDataUrl: null, me: null, lastError: `WhatsApp a refusé la session enregistrée (code ${code ?? "?"}) : un nouveau QR code va s'afficher.` });
+        } else {
+          setState({ status: "connecting", lastError: code === DisconnectReason.restartRequired ? null : `Connexion interrompue (code ${code ?? "?"}), nouvelle tentative…` });
+        }
         scheduleReconnect();
       }
     }
@@ -254,14 +267,26 @@ export async function startPairing(phone: string, method: "qr" | "code"): Promis
     throw new Error("Un autre compte est déjà connecté : déconnecte-le d'abord.");
   }
   writeExpectedPhone(number);
-  setState({ pairingCode: null, lastError: null });
+  // Rien n'est connecté : on repart d'une session neuve (une ancienne session abîmée empêcherait le QR code).
+  const old = store.sock;
+  store.sock = null;
+  if (store.reconnectTimer) {
+    clearTimeout(store.reconnectTimer);
+    store.reconnectTimer = null;
+  }
+  old?.end(undefined);
+  if (store.starting) await store.starting.catch(() => {});
+  await clearSession();
+  store.failures = 0;
+  setState({ status: "connecting", qrDataUrl: null, pairingCode: null, lastError: null, me: null });
   await ensureWhatsApp();
   if (method === "qr") return {};
 
   // Le code de connexion ne peut être demandé qu'une fois la connexion prête (QR disponible).
   for (let i = 0; i < 40 && store.state.status !== "qr"; i++) await new Promise((r) => setTimeout(r, 500));
-  if (!store.sock || store.state.status !== "qr") throw new Error("WhatsApp n'est pas prêt, réessaie dans quelques secondes.");
-  const raw = await store.sock.requestPairingCode(number);
+  const sock = store.sock as WASocket | null; // remplacé par la nouvelle connexion entre-temps
+  if (!sock || store.state.status !== "qr") throw new Error("WhatsApp n'est pas prêt, réessaie dans quelques secondes.");
+  const raw = await sock.requestPairingCode(number);
   const code = raw.length === 8 ? `${raw.slice(0, 4)}-${raw.slice(4)}` : raw;
   setState({ pairingCode: code });
   return { code };

@@ -30,10 +30,9 @@ export function FollowupsTab({ settings: s, update }: TabProps) {
           onChange={(v) => setFu({ enabled: v })}
         />
         <div className="mt-4">
-          <Warning>
-            <strong>Nouveau numéro ou compte ? Laisse cette option désactivée pour l&apos;instant.</strong> Des relances sans réponse sur un numéro récent peuvent le
-            faire signaler ou bloquer par WhatsApp. Attends environ un mois d&apos;échanges normaux avant de les activer.
-          </Warning>
+          <p className="rounded-xl bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
+            <strong>Conseil :</strong> sur un numéro tout neuf, active les relances après quelques semaines d&apos;échanges : ton numéro monte ainsi en volume en douceur.
+          </p>
         </div>
       </Card>
       {fu.enabled && (

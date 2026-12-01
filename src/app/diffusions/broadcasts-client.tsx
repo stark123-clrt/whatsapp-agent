@@ -121,7 +121,7 @@ export function BroadcastsClient() {
       </div>
       {data && (
         <p className="mt-3 text-xs text-zinc-500">
-          Protection du numéro — jour {data.quota.day} sur {data.quota.totalDays} : encore {data.quota.dailyLeft} message{data.quota.dailyLeft > 1 ? "s" : ""} aujourd&apos;hui, dont {data.quota.coldLeft} à des personnes qui ne t&apos;ont jamais écrit.
+          Montée en charge — jour {data.quota.day} sur {data.quota.totalDays} : encore {data.quota.dailyLeft} message{data.quota.dailyLeft > 1 ? "s" : ""} aujourd&apos;hui, dont {data.quota.coldLeft} à des personnes qui ne t&apos;ont jamais écrit.
         </p>
       )}
 

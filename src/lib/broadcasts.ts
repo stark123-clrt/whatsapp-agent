@@ -90,7 +90,18 @@ function parisDayStart(ts: number) {
   return guess - (h * 60 + m) * 60_000;
 }
 
-export type Quota = { day: number; totalDays: number; coldCap: number; coldLeft: number; dailyCap: number; dailyLeft: number };
+export type Quota = {
+  day: number;
+  totalDays: number;
+  coldCap: number;
+  coldLeft: number;
+  dailyCap: number;
+  dailyLeft: number;
+  tomorrowDaily: number;
+  tomorrowCold: number;
+  sentToday: number;
+  coldToday: number;
+};
 
 /** Plafonds du jour : envois au total, et à des contacts qui ne t'ont jamais écrit (les plus risqués). */
 export function quota(now = Date.now()): Quota {
@@ -103,7 +114,19 @@ export function quota(now = Date.now()): Quota {
   const sent = (db.prepare(`SELECT COUNT(*) AS n FROM broadcast_recipients WHERE sent_at >= ?`).get(start) as { n: number }).n;
   const fsent = (db.prepare(`SELECT COUNT(*) AS n FROM broadcast_recipients WHERE followup_at >= ? AND followup_status = 'sent'`).get(start) as { n: number }).n;
   const cold = (db.prepare(`SELECT COUNT(*) AS n FROM broadcast_recipients WHERE sent_at >= ? AND cold = 1`).get(start) as { n: number }).n;
-  return { day, totalDays: WARMUP_DAYS, coldCap, coldLeft: Math.max(0, coldCap - cold), dailyCap, dailyLeft: Math.max(0, dailyCap - sent - fsent) };
+  const t2 = Math.min(WARMUP_DAYS - 1, day) / (WARMUP_DAYS - 1);
+  return {
+    day,
+    totalDays: WARMUP_DAYS,
+    coldCap,
+    coldLeft: Math.max(0, coldCap - cold),
+    dailyCap,
+    dailyLeft: Math.max(0, dailyCap - sent - fsent),
+    tomorrowDaily: Math.round(60 + t2 * 240),
+    tomorrowCold: Math.round(5 + t2 * 45),
+    sentToday: sent + fsent,
+    coldToday: cold,
+  };
 }
 
 // ---------- Lecture ----------
@@ -204,7 +227,7 @@ export function launchProblems(b: Broadcast): string[] {
   const out: string[] = [];
   if (!s.listId || !getList(s.listId)) out.push("Choisis une liste de contacts.");
   if (!s.message.trim()) out.push("Écris le message d'ouverture.");
-  if (!s.identical && spintaxCount(s.message) < 2) out.push("Variantes de message requises : sans variantes, le même texte part à tout le monde, ce qui fait restreindre les numéros WhatsApp.");
+  if (!s.identical && spintaxCount(s.message) < 2) out.push("Ajoute des variantes au message : chaque contact recevra une version un peu différente.");
   if (s.agentId && !getAgent(s.agentId)) out.push("L'agent choisi n'existe plus.");
   if (s.followup.enabled && !s.followup.message.trim()) out.push("Écris le message de relance (ou désactive la relance).");
   if (s.schedule.mode === "later" && (!s.schedule.at || s.schedule.at < Date.now() - MIN)) out.push("Choisis une date d'envoi dans le futur.");

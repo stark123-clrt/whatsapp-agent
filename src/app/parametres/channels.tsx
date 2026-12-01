@@ -3,6 +3,7 @@
 import { Icon as UiIcon, type IconName } from "@/app/icons";
 
 import { useCallback, useEffect, useState } from "react";
+import type { Quota } from "@/lib/broadcasts";
 import type { WhatsAppState } from "@/lib/whatsapp";
 import { AgentActivity } from "../agent-activity";
 import { InstagramCard } from "./instagram-card";
@@ -12,6 +13,7 @@ import { Sparkline, WidgetCard } from "./widget-card";
 export function ChannelsSection() {
   const [wa, setWa] = useState<WhatsAppState | null>(null);
   const [volume, setVolume] = useState<{ day: string; count: number }[]>([]);
+  const [quota, setQuota] = useState<Quota | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [showLog, setShowLog] = useState(false);
 
@@ -26,6 +28,10 @@ export function ChannelsSection() {
       void fetch("/api/channels/stats", { cache: "no-store" })
         .then((r) => r.json())
         .then((d) => setVolume(d.whatsapp ?? []))
+        .catch(() => {});
+      void fetch("/api/broadcasts", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => setQuota(d.quota ?? null))
         .catch(() => {});
     }, 0);
     const id = setInterval(load, connecting ? 2000 : 8000);
@@ -71,7 +77,7 @@ export function ChannelsSection() {
 
         <Card
           title="WhatsApp Business API"
-          description="Numéros WhatsApp officiels de Meta (Cloud API) : la méthode officielle, sans risque de blocage, avec modèles de messages."
+          description="Numéros WhatsApp officiels de Meta (Cloud API), avec modèles de messages."
           action={<SoonButton label="Connecter WhatsApp" primary />}
         >
           <p className="text-sm text-zinc-500">Aucun numéro WhatsApp Business pour l&apos;instant.</p>
@@ -79,7 +85,7 @@ export function ChannelsSection() {
 
         <Card
           title="WhatsApp Web"
-          description="Associe ton WhatsApp en scannant un QR code, sans Business API. Évite d'écrire en masse à des inconnus avec un numéro récent."
+          description="Associe ton WhatsApp en scannant un QR code, aucune Business API requise. Ton numéro augmente progressivement sa limite d'envoi quotidienne."
           action={
             !connected && (
               <button
@@ -118,6 +124,7 @@ export function ChannelsSection() {
                 </div>
                 <Sparkline values={volume.map((v) => v.count)} />
               </div>
+              {quota && <Warmup q={quota} />}
             </>
           ) : (
             <p className="text-sm text-zinc-500">
@@ -214,6 +221,10 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
             <p className="mt-1.5 text-xs text-zinc-500">
               <UiIcon name="lock" size={13} className="mr-1 inline-block align-[-3px]" />Seul ce numéro pourra se connecter. Si un autre compte scanne, il sera déconnecté immédiatement.
             </p>
+            <p className="mt-3 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs text-zinc-600">
+              N&apos;importe quel numéro personnel ou professionnel fonctionne, tant que WhatsApp est installé sur le téléphone. Si c&apos;est aussi ton numéro perso, garde ton agent en
+              pause jusqu&apos;à ce que tu sois prêt : toute personne qui t&apos;écrit après la connexion reçoit une réponse de l&apos;IA.
+            </p>
             <div className="mt-5 grid gap-2">
               <button
                 onClick={() => start("qr")}
@@ -272,6 +283,64 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Montée en charge du numéro : limites du jour, de demain, et jours restants (comme une jauge de progression). */
+function Warmup({ q }: { q: Quota }) {
+  const [why, setWhy] = useState(false);
+  const done = q.day >= q.totalDays;
+  const bar = (v: number, max: number) => (
+    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-100">
+      <div className="h-full rounded-full bg-blue-500" style={{ width: `${Math.min(100, max ? (v / max) * 100 : 0)}%` }} />
+    </div>
+  );
+  return (
+    <div className="mt-5 space-y-3 border-t border-zinc-100 pt-4 text-sm">
+      <div className="flex items-center justify-between">
+        <span className="text-zinc-500">Montée en charge de ton numéro</span>
+        <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">{done ? "TERMINÉE" : `JOUR ${q.day} SUR ${q.totalDays}`}</span>
+      </div>
+      <div>
+        <div className="flex justify-between">
+          <span>Messages envoyés aujourd&apos;hui</span>
+          <span className="font-semibold tabular-nums">
+            {q.sentToday} / {q.dailyCap}
+          </span>
+        </div>
+        {bar(q.sentToday, q.dailyCap)}
+      </div>
+      <div>
+        <div className="flex justify-between">
+          <span>Nouveaux contacts aujourd&apos;hui</span>
+          <span className="font-semibold tabular-nums">
+            {q.coldToday} / {q.coldCap}
+          </span>
+        </div>
+        {bar(q.coldToday, q.coldCap)}
+      </div>
+      {!done && (
+        <p className="text-xs text-zinc-500">
+          Limite de demain : {q.tomorrowDaily} messages / {q.tomorrowCold} nouveaux contacts · capacité maximale dans {q.totalDays - q.day} jour{q.totalDays - q.day > 1 ? "s" : ""}
+        </p>
+      )}
+      <button onClick={() => setWhy(!why)} className="text-xs font-semibold text-blue-700 hover:underline">
+        {why ? "▾" : "▸"} Pourquoi une limite ?
+      </button>
+      {why && (
+        <div className="space-y-2 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs text-zinc-600">
+          <p>
+            On démarre avec une petite limite d&apos;envoi quotidienne, puis on l&apos;augmente chaque jour à mesure que ton numéro gagne en réputation : c&apos;est la façon la plus
+            sûre de monter en volume.
+          </p>
+          <p>
+            <b>Messages</b> : les diffusions et leurs relances envoyées par Stark. <b>Nouveaux contacts</b> : les premiers messages à des personnes qui ne t&apos;ont encore jamais
+            écrit. Les réponses de l&apos;IA à tes clients ne sont jamais limitées.
+          </p>
+          <p>Les messages que tu écris toi-même sur ton téléphone ne sont pas comptés, et les vraies conversations sur ce numéro l&apos;aident à progresser.</p>
+        </div>
+      )}
     </div>
   );
 }

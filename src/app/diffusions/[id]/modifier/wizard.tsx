@@ -269,7 +269,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                 </div>
                 {quota && (
                   <p className="mt-3 text-xs text-zinc-500">
-                    Montée en charge pour protéger ton numéro : aujourd&apos;hui {quota.dailyCap} messages au maximum, dont {quota.coldCap} à des personnes qui ne t&apos;ont jamais écrit. Ces plafonds augmentent chaque jour pendant {quota.totalDays} jours.
+                    Montée en charge de ton numéro : aujourd&apos;hui {quota.dailyCap} messages au maximum, dont {quota.coldCap} à des personnes qui ne t&apos;ont jamais écrit. Ces plafonds augmentent chaque jour pendant {quota.totalDays} jours.
                   </p>
                 )}
               </Section>
@@ -409,10 +409,10 @@ export function BroadcastWizard({ id }: { id: number }) {
                 <p className="mt-2 text-xs text-zinc-400">JPG, PNG, WebP ou vidéo MP4, 10 Mo maximum.</p>
               </Section>
 
-              <Section title="Variantes de message (spintax)" hint="Chaque contact reçoit une version légèrement différente : les envois ne ressemblent plus à un même texte répété, ce qui évite que ton numéro soit signalé ou bloqué.">
+              <Section title="Variantes de message (spintax)" hint="Chaque contact reçoit une version légèrement différente : tes messages restent naturels et personnels.">
                 {!s.identical && versions < 2 && (
-                  <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
-                    <UiIcon name="alert" size={15} className="mr-1 inline-block align-[-3px]" />Requis avant le lancement : ce message partirait identique à chaque contact. C&apos;est ce qui fait restreindre les numéros WhatsApp.
+                  <p className="rounded-xl border border-blue-100 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
+                    Avant le lancement, ajoute quelques variantes : chaque contact recevra une version un peu différente de ton message.
                   </p>
                 )}
                 <p className="mt-3 text-sm text-zinc-600">
@@ -424,8 +424,8 @@ export function BroadcastWizard({ id }: { id: number }) {
                 </button>
                 <div className="mt-4 flex items-center justify-between gap-4 border-t border-zinc-100 pt-4">
                   <div>
-                    <Label>ENVOYER EXACTEMENT LE MÊME TEXTE À TOUT LE MONDE (DÉCONSEILLÉ)</Label>
-                    <p className="mt-0.5 text-xs text-zinc-500">N&apos;active ceci que si tu acceptes le risque d&apos;un message identique pour tous.</p>
+                    <Label>ENVOYER EXACTEMENT LE MÊME TEXTE À TOUT LE MONDE</Label>
+                    <p className="mt-0.5 text-xs text-zinc-500">Chaque contact reçoit ton message mot pour mot, sans variantes.</p>
                   </div>
                   <Switch checked={s.identical} onChange={(v) => setS({ ...s, identical: v })} label="Même texte pour tous" />
                 </div>
@@ -555,7 +555,7 @@ export function BroadcastWizard({ id }: { id: number }) {
               </Section>
               <Section title="Envoi urgent" hint="Par défaut, les messages partent un par un, toutes les 30 à 90 secondes, avec des pauses. N'active l'envoi rapide que si le message perd sa valeur en arrivant tard.">
                 <div className="flex items-center justify-between">
-                  <Label>ENVOYER PLUS VITE, J&apos;ACCEPTE LE RISQUE</Label>
+                  <Label>ENVOYER PLUS VITE</Label>
                   <Switch checked={s.urgent} onChange={(v) => setS({ ...s, urgent: v })} label="Envoi urgent" />
                 </div>
               </Section>

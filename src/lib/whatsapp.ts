@@ -118,13 +118,32 @@ export function ensureWhatsApp(): Promise<void> {
   return store.starting;
 }
 
+/**
+ * Version de WhatsApp Web annoncée à la connexion. WhatsApp refuse les versions trop anciennes (code 405) :
+ * on lit la version actuelle chez WhatsApp, sinon celle publiée par Baileys, sinon celle intégrée.
+ * WA_VERSION (ex. 2.3000.1056633114) permet de la forcer.
+ */
+async function currentWaVersion(): Promise<[number, number, number] | undefined> {
+  const forced = process.env.WA_VERSION?.match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if (forced) return [Number(forced[1]), Number(forced[2]), Number(forced[3])];
+  try {
+    const r = await fetch("https://web.whatsapp.com/sw.js", {
+      headers: { "sec-fetch-site": "none", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const rev = (await r.text()).match(/client_revision[^0-9]{0,10}(\d{6,})/)?.[1];
+    if (r.ok && rev) return [2, 3000, Number(rev)];
+  } catch {}
+  const latest = await fetchLatestBaileysVersion().catch(() => null);
+  return latest?.version;
+}
+
 async function connect() {
   setState({ status: "connecting", qrDataUrl: null, lastError: null });
 
   const { state: auth, saveCreds } = await loadAuthState(AUTH_DIR);
-  const { version } = await fetchLatestBaileysVersion().catch(() => ({
-    version: undefined,
-  }));
+  const version = await currentWaVersion();
+  console.log(`[whatsapp] connexion avec la version ${version?.join(".") ?? "intégrée"}`);
 
   const sock = makeWASocket({
     auth,
@@ -234,6 +253,13 @@ async function connect() {
         const msg = lastDisconnect?.error?.message ?? "connexion fermée";
         const fails = (store.failures = (store.failures ?? 0) + 1);
         console.warn(`[whatsapp] connexion fermée (code ${code ?? "?"}, essai ${fails}) : ${msg}`);
+        // 405 : version refusée par WhatsApp. Effacer la session n'y changerait rien.
+        if (code === 405) {
+          setState({ status: "connecting", qrDataUrl: null, lastError: "WhatsApp a refusé la version de connexion, nouvelle tentative…" });
+          store.failures = Math.min(fails, 2);
+          scheduleReconnect();
+          return;
+        }
         if (fails >= 3 && code !== DisconnectReason.restartRequired) {
           store.failures = 0;
           await clearSession();

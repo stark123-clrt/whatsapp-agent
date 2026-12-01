@@ -123,19 +123,28 @@ export function ensureWhatsApp(): Promise<void> {
  * on lit la version actuelle chez WhatsApp, sinon celle publiée par Baileys, sinon celle intégrée.
  * WA_VERSION (ex. 2.3000.1056633114) permet de la forcer.
  */
-async function currentWaVersion(): Promise<[number, number, number] | undefined> {
+// Dernière version connue de WhatsApp Web (relevée le 1er décembre 2026) : minimum annoncé à la connexion.
+const KNOWN_WA_VERSION: [number, number, number] = [2, 3000, 1056633114];
+
+async function currentWaVersion(): Promise<[number, number, number]> {
   const forced = process.env.WA_VERSION?.match(/^(\d+)\.(\d+)\.(\d+)$/);
   if (forced) return [Number(forced[1]), Number(forced[2]), Number(forced[3])];
+  const found: [number, number, number][] = [KNOWN_WA_VERSION];
   try {
     const r = await fetch("https://web.whatsapp.com/sw.js", {
       headers: { "sec-fetch-site": "none", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" },
       signal: AbortSignal.timeout(10_000),
     });
     const rev = (await r.text()).match(/client_revision[^0-9]{0,10}(\d{6,})/)?.[1];
-    if (r.ok && rev) return [2, 3000, Number(rev)];
-  } catch {}
+    if (r.ok && rev) found.push([2, 3000, Number(rev)]);
+    else console.warn(`[whatsapp] version WhatsApp Web illisible (HTTP ${r.status})`);
+  } catch (err) {
+    console.warn(`[whatsapp] version WhatsApp Web injoignable : ${err instanceof Error ? err.message : err}`);
+  }
   const latest = await fetchLatestBaileysVersion().catch(() => null);
-  return latest?.version;
+  if (latest?.version) found.push(latest.version as [number, number, number]);
+  // La plus récente l'emporte.
+  return found.sort((a, b) => b[2] - a[2])[0];
 }
 
 async function connect() {
@@ -143,7 +152,7 @@ async function connect() {
 
   const { state: auth, saveCreds } = await loadAuthState(AUTH_DIR);
   const version = await currentWaVersion();
-  console.log(`[whatsapp] connexion avec la version ${version?.join(".") ?? "intégrée"}`);
+  console.log(`[whatsapp] connexion avec la version ${version.join(".")}`);
 
   const sock = makeWASocket({
     auth,

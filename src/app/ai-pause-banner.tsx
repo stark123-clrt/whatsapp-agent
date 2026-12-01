@@ -7,7 +7,7 @@ import { Icon } from "./icons";
 /** Bandeau visible sur toutes les pages quand l'interrupteur général « pause de l'IA » est activé. */
 export function AiPauseBanner() {
   const pathname = usePathname();
-  const isPublic = pathname.startsWith("/w/") || pathname.startsWith("/r/") || pathname.startsWith("/invitation/") || pathname === "/login";
+  const isPublic = pathname.startsWith("/w/") || pathname.startsWith("/r/") || pathname === "/confidentialite" || pathname.startsWith("/invitation/") || pathname === "/login";
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
 

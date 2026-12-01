@@ -17,6 +17,7 @@ const PUBLIC = [
   /^\/widget\//,
   /^\/w\//,
   /^\/r\//, // page de réservation publique
+  /^\/confidentialite$/, // politique de confidentialité (exigée par Google)
   /^\/api\/public\//,
 ];
 

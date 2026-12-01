@@ -35,6 +35,9 @@ export async function register() {
   // Rendez-vous : rappels WhatsApp la veille et 1 h avant.
   const { startAppointmentScheduler } = await import("./lib/appointment-notify");
   startAppointmentScheduler();
+  // Google Agenda : relit les occupations toutes les 5 minutes (si un agenda est connecté).
+  const { startGoogleCalendarSync } = await import("./lib/google-calendar");
+  startGoogleCalendarSync();
 }
 
 /**

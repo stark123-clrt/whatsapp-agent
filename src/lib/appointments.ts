@@ -3,6 +3,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { db, getChat } from "./db";
 import { emitAuto } from "./automation-bus";
+import { gcalBusy } from "./google-calendar";
 
 /**
  * Rendez-vous : types d'événements (durée, horaires, préavis, capacité…), calcul des créneaux libres,
@@ -55,6 +56,12 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS appointments_start ON appointments (start_at);
   CREATE INDEX IF NOT EXISTS appointments_jid ON appointments (jid);
 `);
+// Google Agenda : identifiant de l'événement créé et lien Google Meet.
+for (const col of ["google_event_id TEXT", "meet_url TEXT"]) {
+  try {
+    db.exec(`ALTER TABLE appointments ADD COLUMN ${col}`);
+  } catch {}
+}
 
 // ---------- Heure de Paris ----------
 
@@ -278,6 +285,7 @@ export function freeSlots(t: EventType, fromDay: string, toDay: string, opts: { 
   const step = Math.min(t.duration, 30);
   const ids = calendarTypeIds(t);
   const taken = busy(ids, parisTs(fromDay, "00:00") - 86_400_000, parisTs(end, "23:59") + 86_400_000, opts.ignoreId);
+  const google = gcalBusy(); // occupations de Google Agenda (si connecté)
   const out: Slot[] = [];
   for (let day = fromDay; day <= end; day = addDays(day, 1)) {
     const ranges = t.overrides[day] ?? t.weekly[String(weekday(day))] ?? [];
@@ -288,6 +296,7 @@ export function freeSlots(t: EventType, fromDay: string, toDay: string, opts: { 
         if (start < earliest) continue;
         const s0 = start - t.bufferBefore * 60_000;
         const s1 = stop + t.bufferAfter * 60_000;
+        if (google.some(([g0, g1]) => g0 < s1 && g1 > s0)) continue;
         const overlapping = taken.filter((x) => x.start_at < s1 && x.end_at > s0).length;
         if (overlapping < t.capacity) out.push({ start, end: stop, day, time: toHm(m) });
       }
@@ -314,6 +323,8 @@ export type Appointment = {
   status: ApptStatus;
   source: "ia" | "manual" | "page";
   notes: string | null;
+  meetUrl: string | null;
+  inGoogle: boolean;
   createdAt: number;
 };
 
@@ -331,6 +342,8 @@ const toAppt = (r: Record<string, unknown>): Appointment => ({
   status: r.status as ApptStatus,
   source: r.source as Appointment["source"],
   notes: (r.notes as string | null) ?? null,
+  meetUrl: (r.meet_url as string | null) ?? null,
+  inGoogle: !!r.google_event_id,
   createdAt: r.created_at as number,
 });
 
@@ -384,7 +397,13 @@ export function bookAppointment(input: BookInput): Appointment {
     )
     .run(t.id, input.jid ?? null, name, phone, email, input.startAt, input.startAt + t.duration * 60_000, status, input.source, input.notes?.slice(0, 1000) ?? null, now, now);
   const appt = getAppointment(Number(res.lastInsertRowid))!;
-  void import("./appointment-notify").then((m) => m.notifyBooked(appt)).catch(() => {});
+  // Google Agenda d'abord (lien Meet éventuel), puis les e-mails de confirmation.
+  void import("./google-calendar")
+    .then((g) => g.syncAppointment(appt.id))
+    .catch(() => {})
+    .then(() => import("./appointment-notify"))
+    .then((m) => m.notifyBooked(getAppointment(appt.id) ?? appt))
+    .catch(() => {});
   emitAuto("appt_booked", appt.jid, apptEvent(appt));
   return appt;
 }
@@ -409,6 +428,7 @@ export function updateAppointment(id: number, patch: { status?: ApptStatus; star
   }
   if (patch.notes !== undefined) db.prepare(`UPDATE appointments SET notes = ?, updated_at = ? WHERE id = ?`).run(patch.notes?.slice(0, 1000) ?? null, Date.now(), id);
   const fresh = getAppointment(id)!;
+  if (fresh.startAt !== a.startAt || fresh.status !== a.status) void import("./google-calendar").then((g) => g.syncAppointment(id)).catch(() => {});
   if (fresh.startAt !== a.startAt) emitAuto("appt_rescheduled", fresh.jid, { ...apptEvent(fresh), previousWhen: whenLabel(a.startAt) });
   if (fresh.status === "cancelled" && a.status !== "cancelled") emitAuto("appt_cancelled", fresh.jid, apptEvent(fresh));
   return fresh;
@@ -420,7 +440,9 @@ function apptEvent(a: Appointment) {
 }
 
 export function deleteAppointment(id: number) {
+  const row = db.prepare(`SELECT google_event_id FROM appointments WHERE id = ?`).get(id) as { google_event_id: string | null } | undefined;
   db.prepare(`DELETE FROM appointments WHERE id = ?`).run(id);
+  if (row?.google_event_id) void import("./google-calendar").then((g) => g.removeGoogleEvent(row.google_event_id)).catch(() => {});
 }
 
 /** Nombre de rendez-vous pris (créés) entre deux instants, hors annulés. */

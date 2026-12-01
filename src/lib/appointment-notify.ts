@@ -18,6 +18,7 @@ function place(a: Appointment) {
   if (!t) return "";
   if (t.meeting === "in_person") return t.location ? `Lieu : ${t.location}` : "";
   if (t.meeting === "phone") return "Nous vous appellerons au numéro indiqué.";
+  if (t.meeting === "meet" && a.meetUrl) return `Google Meet : ${a.meetUrl}`;
   return t.location ? `${MEETING_LABEL[t.meeting]} : ${t.location}` : MEETING_LABEL[t.meeting];
 }
 
@@ -73,10 +74,10 @@ async function tick() {
     const now = Date.now();
     const rows = db
       .prepare(
-        `SELECT id, type_id, jid, name, start_at, created_at, reminded_day, reminded_hour FROM appointments
+        `SELECT id, type_id, jid, name, start_at, created_at, reminded_day, reminded_hour, meet_url FROM appointments
           WHERE status = 'confirmed' AND jid IS NOT NULL AND start_at > ? AND start_at < ? AND (reminded_day = 0 OR reminded_hour = 0)`,
       )
-      .all(now, now + 24 * 3_600_000) as { id: number; type_id: number; jid: string; name: string; start_at: number; created_at: number; reminded_day: number; reminded_hour: number }[];
+      .all(now, now + 24 * 3_600_000) as { id: number; type_id: number; jid: string; name: string; start_at: number; created_at: number; reminded_day: number; reminded_hour: number; meet_url: string | null }[];
     for (const r of rows.slice(0, 5)) {
       const t = getEventType(r.type_id);
       const chat = getChat(r.jid);
@@ -90,7 +91,7 @@ async function tick() {
       const hourDue = !r.reminded_hour && left <= 65 * 60_000;
       if (!dayDue && !hourDue) continue;
       const first = r.name.split(" ")[0];
-      const where = t.meeting === "in_person" && t.location ? ` (${t.location})` : "";
+      const where = t.meeting === "in_person" && t.location ? ` (${t.location})` : r.meet_url ? ` (lien Google Meet : ${r.meet_url})` : "";
       const text = hourDue
         ? `Bonjour ${first}, petit rappel : votre rendez-vous « ${t.name} » commence dans 1 heure, à ${whenLabel(r.start_at).split(" à ")[1]}${where}. À tout à l'heure !`
         : `Bonjour ${first}, nous vous rappelons votre rendez-vous « ${t.name} » ${whenLabel(r.start_at)}${where}. Si vous avez un empêchement, répondez simplement à ce message.`;

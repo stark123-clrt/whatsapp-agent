@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon, type IconName } from "../icons";
 import { BookModal, type Contact } from "./book-modal";
+import { GoogleCalendarCard } from "./google-calendar-card";
 import { colorOf, EventTypeModal, MEETINGS, type EventType } from "./event-type-modal";
 
 type Status = "confirmed" | "pending" | "cancelled" | "no_show" | "done";
@@ -21,6 +22,8 @@ type Appt = {
   status: Status;
   source: "ia" | "manual" | "page";
   notes: string | null;
+  meetUrl: string | null;
+  inGoogle: boolean;
 };
 type Data = { appointments: Appt[]; types: EventType[]; contacts: Contact[]; now: number };
 
@@ -166,6 +169,8 @@ export function AppointmentsClient() {
           </button>
         ))}
       </div>
+
+      <GoogleCalendarCard onChange={load} />
 
       {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
@@ -336,6 +341,12 @@ function ApptRow({ a, now, onAct, onMove }: { a: Appt; now: number; onAct: (id: 
           {a.typeName}
           <span className="text-zinc-400"> · {SOURCE[a.source]}</span>
           {a.notes && <span className="text-zinc-400"> · {a.notes}</span>}
+          {a.inGoogle && <span className="text-zinc-400"> · dans Google Agenda</span>}
+          {a.meetUrl && (
+            <a href={a.meetUrl} target="_blank" rel="noreferrer" className="ml-1 font-medium text-blue-700 hover:underline">
+              Lien Meet
+            </a>
+          )}
         </p>
       </div>
       <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS[a.status].cls}`}>{STATUS[a.status].label}</span>

@@ -23,7 +23,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS app_errors_last ON app_errors (last_at DESC);
 `);
 
-export type ErrorCategory = "canaux" | "ia" | "campagnes" | "diffusions" | "emails" | "systeme";
+export type ErrorCategory = "canaux" | "ia" | "campagnes" | "diffusions" | "emails" | "automatisations" | "systeme";
 
 export const CATEGORY_LABEL: Record<ErrorCategory, string> = {
   canaux: "Canaux",
@@ -31,6 +31,7 @@ export const CATEGORY_LABEL: Record<ErrorCategory, string> = {
   campagnes: "Campagnes",
   diffusions: "Diffusions",
   emails: "E-mails",
+  automatisations: "Automatisations",
   systeme: "Système",
 };
 
@@ -51,6 +52,7 @@ export const ERROR_CODES = {
   "APP-5102": { category: "campagnes", title: "Campagne mise en pause automatiquement", fix: "Plusieurs publications ont échoué d'affilée. Vérifie Instagram puis reprends la campagne.", href: "/campagnes", action: "Ouvrir les campagnes" },
   "APP-6101": { category: "diffusions", title: "Diffusion mise en pause automatiquement", fix: "Plusieurs envois ont échoué d'affilée. Vérifie que WhatsApp est connecté puis reprends la diffusion.", href: "/diffusions", action: "Ouvrir les diffusions" },
   "APP-7101": { category: "emails", title: "E-mail non envoyé", fix: "L'envoi d'e-mail a échoué. Vérifie SMTP_USER et SMTP_PASS (mot de passe d'application Gmail) dans Coolify.", href: "/parametres?section=profile", action: "Tester l'envoi" },
+  "APP-8101": { category: "automatisations", title: "Automatisation en échec", fix: "Une étape d'automatisation a échoué. Ouvre son historique pour voir l'étape et l'erreur exacte, corrige-la puis rejoue l'exécution.", href: "/automatisations", action: "Ouvrir les automatisations" },
 } satisfies Record<string, Def>;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

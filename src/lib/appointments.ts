@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 import { db, getChat } from "./db";
+import { emitAuto } from "./automation-bus";
 
 /**
  * Rendez-vous : types d'événements (durée, horaires, préavis, capacité…), calcul des créneaux libres,
@@ -384,6 +385,7 @@ export function bookAppointment(input: BookInput): Appointment {
     .run(t.id, input.jid ?? null, name, phone, email, input.startAt, input.startAt + t.duration * 60_000, status, input.source, input.notes?.slice(0, 1000) ?? null, now, now);
   const appt = getAppointment(Number(res.lastInsertRowid))!;
   void import("./appointment-notify").then((m) => m.notifyBooked(appt)).catch(() => {});
+  emitAuto("appt_booked", appt.jid, apptEvent(appt));
   return appt;
 }
 
@@ -406,7 +408,15 @@ export function updateAppointment(id: number, patch: { status?: ApptStatus; star
     db.prepare(`UPDATE appointments SET status = ?, updated_at = ? WHERE id = ?`).run(patch.status, Date.now(), id);
   }
   if (patch.notes !== undefined) db.prepare(`UPDATE appointments SET notes = ?, updated_at = ? WHERE id = ?`).run(patch.notes?.slice(0, 1000) ?? null, Date.now(), id);
-  return getAppointment(id)!;
+  const fresh = getAppointment(id)!;
+  if (fresh.startAt !== a.startAt) emitAuto("appt_rescheduled", fresh.jid, { ...apptEvent(fresh), previousWhen: whenLabel(a.startAt) });
+  if (fresh.status === "cancelled" && a.status !== "cancelled") emitAuto("appt_cancelled", fresh.jid, apptEvent(fresh));
+  return fresh;
+}
+
+/** Données d'un rendez-vous pour les automatisations. */
+function apptEvent(a: Appointment) {
+  return { appointmentId: a.id, typeId: a.typeId, appointment: { when: whenLabel(a.startAt), type: a.typeName, name: a.name, phone: a.phone ?? "", email: a.email ?? "" } };
 }
 
 export function deleteAppointment(id: number) {

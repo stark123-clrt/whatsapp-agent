@@ -3,6 +3,7 @@ import "server-only";
 import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { emitAuto } from "./automation-bus";
 
 /**
  * Base de données locale (SQLite intégré à Node.js) : discussions et messages.
@@ -336,6 +337,16 @@ export function saveMessage(m: Message): boolean {
        archived = CASE WHEN ? = 1 AND spam = 0 THEN 0 ELSE archived END
      WHERE jid = ?`,
   ).run(m.ts, incoming, incoming, m.jid);
+  // Automatisations : seulement les messages récents (pas l'historique rattrapé à la connexion).
+  if (Date.now() - m.ts < 120_000) {
+    const chat = db.prepare(`SELECT channel, agent_id FROM chats WHERE jid = ?`).get(m.jid) as { channel: string; agent_id: number | null } | undefined;
+    const data = { channel: chat?.channel, text: m.text ?? "", sender: m.sender, message: { text: m.text ?? "", sender: m.sender } };
+    if (incoming) {
+      const n = (db.prepare(`SELECT COUNT(*) AS n FROM messages WHERE jid = ?`).get(m.jid) as { n: number }).n;
+      if (n === 1) emitAuto("contact_new", m.jid, { channel: chat?.channel });
+      emitAuto("message_in", m.jid, data);
+    } else emitAuto("message_out", m.jid, data);
+  }
   return true;
 }
 
@@ -451,13 +462,23 @@ export function updateChat(jid: string, u: ChatUpdate) {
   if ("customName" in u) add("custom_name", text(u.customName));
   if ("email" in u) add("email", text(u.email));
   if ("notes" in u) add("notes", text(u.notes));
-  if (u.tags) add("tags", JSON.stringify([...new Set(u.tags.map((t) => t.trim()).filter(Boolean))].slice(0, 20)));
+  let tagDiff: { added: string[]; removed: string[] } | null = null;
+  if (u.tags) {
+    const next = [...new Set(u.tags.map((t) => t.trim()).filter(Boolean))].slice(0, 20);
+    const row = db.prepare(`SELECT tags FROM chats WHERE jid = ?`).get(jid) as { tags: string } | undefined;
+    const before = row ? parseTags(row.tags) : [];
+    const low = (a: string[]) => a.map((t) => t.toLowerCase());
+    tagDiff = { added: next.filter((t) => !low(before).includes(t.toLowerCase())), removed: before.filter((t) => !low(next).includes(t.toLowerCase())) };
+    add("tags", JSON.stringify(next));
+  }
   if (typeof u.dnd === "boolean") add("dnd", u.dnd ? 1 : 0);
   if (typeof u.archived === "boolean") add("archived", u.archived ? 1 : 0);
   if (typeof u.spam === "boolean") add("spam", u.spam ? 1 : 0);
   if (typeof u.testContact === "boolean") add("test_contact", u.testContact ? 1 : 0);
   if (typeof u.followups === "boolean") add("followups", u.followups ? 1 : 0);
   if (set.length) db.prepare(`UPDATE chats SET ${set.join(", ")} WHERE jid = ?`).run(...values, jid);
+  for (const tag of tagDiff?.added ?? []) emitAuto("tag_added", jid, { tag });
+  for (const tag of tagDiff?.removed ?? []) emitAuto("tag_removed", jid, { tag });
 }
 
 /** Supprime une discussion, ses messages et ses fichiers. */

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { db } from "./db";
+import { emitAuto } from "./automation-bus";
 
 /**
  * Tâches CRM : tableau Kanban avec étapes et types modifiables, priorités, échéances, liens
@@ -255,7 +256,9 @@ export function createTask(input: TaskInput & { title: string }, opts: { source?
       stage.kind === "done" ? now : null,
       now,
     );
-  return getTask(Number(r.lastInsertRowid))!;
+  const task = getTask(Number(r.lastInsertRowid))!;
+  emitAuto("task_created", task.jid, { taskId: task.id, typeId: task.typeId, task: { title: task.title, priority: PRIORITIES[task.priority] } });
+  return task;
 }
 
 export function updateTaskFull(id: number, input: TaskInput, userId: number | null): FullTask {
@@ -293,7 +296,9 @@ export function updateTaskFull(id: number, input: TaskInput, userId: number | nu
   }
   set("updated_at", Date.now());
   db.prepare(`UPDATE tasks SET ${sets.join(", ")} WHERE id = ?`).run(...vals, id);
-  return getTask(id)!;
+  const fresh = getTask(id)!;
+  if (fresh.done && !cur.done) emitAuto("task_done", fresh.jid, { taskId: fresh.id, typeId: fresh.typeId, task: { title: fresh.title } });
+  return fresh;
 }
 
 export function removeTask(id: number) {

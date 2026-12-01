@@ -2,6 +2,7 @@ import "server-only";
 
 import { db, getChat, updateChat } from "./db";
 import type { Deal, DealPriority, Pipeline, Stage, StageKind } from "./deals-types";
+import { emitAuto } from "./automation-bus";
 
 export type { Deal, DealPriority, Pipeline, Stage, StageKind } from "./deals-types";
 
@@ -313,6 +314,7 @@ export function createDeal(input: DealInput & { stageId: number }): Deal {
   );
   const deal = getDeal(id)!;
   syncContactTags(deal, stage);
+  emitAuto("deal_created", deal.jid, { dealId: deal.id, stageId: stage.id, deal: { title: deal.title, value: deal.value, stage: stage.name } });
   return deal;
 }
 
@@ -356,6 +358,15 @@ export function updateDeal(id: number, input: DealInput & { stageId?: number; po
   db.prepare(`UPDATE deals SET ${set.join(", ")} WHERE id = ?`).run(...values, id);
   const fresh = getDeal(id)!;
   if (moved || d.jid) syncContactTags(fresh, moved ?? getStage(fresh.stageId));
+  if (moved) {
+    emitAuto("deal_stage", fresh.jid, {
+      dealId: fresh.id,
+      stageId: moved.id,
+      fromStage: getStage(deal.stageId)?.name ?? "",
+      toStage: moved.name,
+      deal: { title: fresh.title, value: fresh.value, stage: moved.name },
+    });
+  }
   return fresh;
 }
 

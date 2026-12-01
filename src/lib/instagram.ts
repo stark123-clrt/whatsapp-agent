@@ -9,6 +9,7 @@ import { onInstagramMessage } from "./agent";
 import { publishedByMediaId } from "./campaign-context";
 import { DATA_DIR, db, getChat, markRead, messageExists, saveMessage, setAiPaused, upsertChat } from "./db";
 import { noteInteraction } from "./followers";
+import { emitAuto } from "./automation-bus";
 
 /**
  * Instagram (compte personnel, non officiel) : l'appli lance le petit service Python
@@ -124,7 +125,8 @@ async function refreshStatus() {
     }
     if (s.status !== "connected") stopPolling();
     // Journal des erreurs : vérification demandée, ou compte connecté qui décroche.
-    if (s.status === "connected" && was !== "connected") { resolveErrors("APP-1201"); resolveErrors("APP-1202"); }
+    if (s.status === "connected" && was !== "connected") { resolveErrors("APP-1201"); resolveErrors("APP-1202"); emitAuto("channel_connected", null, { channel: "instagram" }); }
+    if (was === "connected" && s.status !== "connected") emitAuto("channel_disconnected", null, { channel: "instagram", reason: s.error ?? s.status });
     const needsCheck = s.status === "challenge" || s.status === "two_factor" || (s.status === "error" && /vérif|challenge|confirme/i.test(s.error ?? ""));
     if (needsCheck && was !== s.status) logError("APP-1201", { detail: s.error ?? undefined });
     else if ((s.status === "error" || s.status === "logged_out") && was === "connected") logError("APP-1202", { detail: s.error ?? undefined });

@@ -37,7 +37,7 @@ const SECTIONS: { title?: string; items: Item[] }[] = [
     title: "Studio IA",
     items: [
       { label: "Agents IA", href: "/agents", icon: "chip" },
-      { label: "Automatisations", icon: "robot" },
+      { label: "Automatisations", href: "/automatisations", icon: "robot" },
       { label: "Base de connaissances", href: "/base-de-connaissances", icon: "book" },
       { label: "Modèles", icon: "file" },
       { label: "Médiathèque", icon: "image" },

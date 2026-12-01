@@ -30,7 +30,7 @@ import { channelAgent, noAgentReason, routeAgent } from "./routing";
 import { getAgent, getAgentMedia, setMessageAgent, type Agent } from "./kb";
 import { buildAgentPrompt, guardReply, modelOptions, parseAgentReply, type AgentAction } from "./knowledge";
 import { instagramConnected, sendInstagram } from "./instagram";
-import { getWhatsAppState } from "./whatsapp";
+import { getSocket, getWhatsAppState } from "./whatsapp";
 
 const accountOf = (id: string | null | undefined) => (id ?? "").split(/[:@]/)[0].replace(/\D/g, "") || null;
 
@@ -926,4 +926,55 @@ async function safeAgentReply(agent: Agent | null, messages: ChatMessage[], maxB
     }
   }
   throw new Error(`Réponse bloquée par le filtre de sécurité (${reason}) : rien n'a été envoyé.`);
+}
+
+// ---------- Automatisations ----------
+
+/**
+ * Automatisations : envoie un texte au contact sur son canal (WhatsApp, Instagram ou widget du site).
+ * Compte comme un message de l'IA : la discussion n'est pas mise en pause. Renvoie l'identifiant du message.
+ */
+export async function sendAutomationText(jid: string, text: string): Promise<string> {
+  const chat = getChat(jid);
+  if (!chat) throw new Error("Contact introuvable");
+  const agentId = agentOf(jid)?.id ?? null;
+  if (chat.channel === "whatsapp") {
+    const sock = getWhatsAppState().status === "open" ? getSocket() : null;
+    if (!sock) throw new Error("WhatsApp n'est pas connecté");
+    return sendBroadcastMessage(sock, jid, text, null, "ai", agentId);
+  }
+  if (chat.channel === "instagram") {
+    if (!instagramConnected()) throw new Error("Instagram n'est pas connecté");
+    const id = await sendInstagram(jid, text);
+    saveMessage({ id, jid, sender: "ai", type: "text", text, mediaFile: null, mime: null, ts: Date.now(), status: 4 });
+    if (agentId) setMessageAgent(id, agentId);
+    return id;
+  }
+  if (chat.channel === "web") {
+    const id = webMessageId();
+    saveMessage({ id, jid, sender: "ai", type: "text", text, mediaFile: null, mime: null, ts: Date.now(), status: 4 });
+    if (agentId) setMessageAgent(id, agentId);
+    return id;
+  }
+  throw new Error(`Canal non pris en charge : ${chat.channel}`);
+}
+
+/** Automatisations : l'agent du contact rédige un message selon des consignes (sans l'envoyer). */
+export async function aiWriteFor(jid: string, instructions: string): Promise<string> {
+  const agent = agentOf(jid);
+  const prompt = `${systemPromptFor(jid, agent)}
+
+Consigne de l'équipe pour ton prochain message : ${instructions}
+Écris UN message court au contact, dans la langue de la conversation, qui suit cette consigne. Pas d'action [[…]].`;
+  const { bubbles } = await safeAgentReply(agent, [{ role: "system", content: prompt }, ...(await buildHistory(jid))], 1);
+  const text = bubbles.join("\n\n").trim();
+  if (!text) throw new Error("L'IA n'a rien rédigé");
+  return text;
+}
+
+/** Conversation récente en texte simple (pour l'étape IA des automatisations). */
+export function transcriptFor(jid: string, limit = 20): string {
+  return getMessages(jid, limit)
+    .map((m) => `${m.sender === "contact" ? "Contact" : m.sender === "ai" ? "IA" : "Équipe"} : ${m.text ?? `[${m.type}]`}`)
+    .join("\n");
 }

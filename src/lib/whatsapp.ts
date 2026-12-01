@@ -14,6 +14,7 @@ import makeWASocket, {
 import pino from "pino";
 import QRCode from "qrcode";
 import { handleIncoming, onStatusUpdate } from "./agent";
+import { emitAuto } from "./automation-bus";
 
 /**
  * Connexion WhatsApp (non officielle, via WhatsApp Web) avec Baileys.
@@ -185,6 +186,7 @@ async function connect() {
       console.log(`[whatsapp] connecté (numéro se terminant par ${connected.slice(-4)})`);
       // Tâches de fond (réponses en attente, relances) : chargées ici pour éviter une boucle d'imports.
       void import("./scheduler").then((m) => m.startScheduler());
+      if (!expected && connected) emitAuto("channel_connected", null, { channel: "whatsapp" }); // nouveau numéro associé
       resolveErrors("APP-1101");
       resolveErrors("APP-1102");
       setState({
@@ -211,6 +213,7 @@ async function connect() {
         await clearSession();
         setState({ me: null, lastError: "Session déconnectée depuis le téléphone." });
         logError("APP-1101", { detail: "Session déconnectée depuis le téléphone." });
+        emitAuto("channel_disconnected", null, { channel: "whatsapp", reason: "Session déconnectée depuis le téléphone" });
         scheduleReconnect();
       } else if (code === DisconnectReason.connectionReplaced) {
         // Session ouverte ailleurs. Cas courant : pendant une mise à jour, l'ancienne version de l'appli

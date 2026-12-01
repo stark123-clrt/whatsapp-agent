@@ -5,6 +5,9 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.NEXT_PHASE === "phase-production-build") return;
   await resetIfRequested();
+  // Automatisations : abonnement aux événements de l'appli (avant WhatsApp) et reprise des délais.
+  const { startAutomationEngine } = await import("./lib/automations");
+  startAutomationEngine();
   const { ensureWhatsApp } = await import("./lib/whatsapp");
   // Sans attendre : le serveur doit pouvoir répondre pendant que WhatsApp se connecte.
   void ensureWhatsApp().catch(() => {});

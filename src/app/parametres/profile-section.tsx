@@ -8,7 +8,7 @@ const input = "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 t
 
 function Box({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="border-b border-zinc-100 px-6 py-4">
         <h3 className="font-semibold">{title}</h3>
         {hint && <p className="mt-0.5 text-sm text-zinc-500">{hint}</p>}
@@ -102,7 +102,7 @@ export function ProfileSection() {
               const d = (await r.json().catch(() => ({}))) as { to?: string; error?: string };
               setMsg(r.ok ? { ok: true, text: `E-mail de test envoyé à ${d.to}. Regarde ta boîte (et les spams).` } : { ok: false, text: d.error ?? "Envoi impossible." });
             }}
-            className="mt-4 rounded-xl border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50"
+            className="mt-4 rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50"
           >
             M&apos;envoyer un e-mail de test
           </button>

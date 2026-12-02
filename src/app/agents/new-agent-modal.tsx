@@ -171,7 +171,7 @@ export function NewAgentModal({
 
           {mode === "site" ? (
             <Block title="Ton site web" hint="Nous allons lire ces pages ainsi que les documents ajoutés pour configurer l'agent.">
-              <label className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+              <label className="text-sm font-medium text-zinc-500">
                 Adresse du site web <span className="text-red-500">*</span>
               </label>
               <div className="mt-1.5 flex gap-2">
@@ -188,7 +188,7 @@ export function NewAgentModal({
                 <button
                   onClick={findPages}
                   disabled={!website.trim() || finding}
-                  className="rounded-xl border border-zinc-200 px-4 text-sm text-zinc-700 hover:bg-zinc-50 disabled:text-zinc-400"
+                  className="rounded-lg border border-zinc-200 px-4 text-sm text-zinc-700 hover:bg-zinc-50 disabled:text-zinc-400"
                 >
                   {finding ? "Recherche…" : "Trouver des pages"}
                 </button>
@@ -196,7 +196,7 @@ export function NewAgentModal({
               <p className="mt-1 text-xs text-zinc-500">L&apos;adresse suffit — inutile d&apos;ajouter https://</p>
 
               {pages && (
-                <div className="mt-4 rounded-xl border border-zinc-200">
+                <div className="mt-4 rounded-lg border border-zinc-200">
                   <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-2 text-sm">
                     <span>
                       <strong>{picked.size}</strong> page{picked.size > 1 ? "s" : ""} sur {pages.length} (25 max)
@@ -249,7 +249,7 @@ export function NewAgentModal({
           )}
 
           <Block title="Documents" hint="Optionnel. Listes de prix, brochures, FAQ — tout ce que l'agent doit savoir (fichiers .txt, .md ou .csv pour l'instant).">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 px-4 py-2 text-sm hover:bg-zinc-50">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm hover:bg-zinc-50">
               ＋ Ajouter un document
               <input type="file" multiple accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" className="hidden" onChange={(e) => addDocuments(e.target.files)} />
             </label>
@@ -268,7 +268,7 @@ export function NewAgentModal({
           </Block>
 
           <Block title="Détails">
-            <label className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+            <label className="text-sm font-medium text-zinc-500">
               Nom de l&apos;agent <span className="text-red-500">*</span>
             </label>
             <input
@@ -277,7 +277,7 @@ export function NewAgentModal({
               placeholder="ex. Assistant commercial"
               className="mt-1.5 w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600"
             />
-            <label className="mt-4 block text-xs font-semibold tracking-wide text-zinc-500 uppercase">Langue</label>
+            <label className="mt-4 block text-sm font-medium text-zinc-500">Langue</label>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
@@ -292,7 +292,7 @@ export function NewAgentModal({
             <p className="mt-1 text-xs text-zinc-500">
               La langue principale de l&apos;agent, utilisée pour ses instructions. Il répond automatiquement dans la langue du contact.
             </p>
-            <p className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <p className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
               <UiIcon name="info" size={15} className="mr-1.5 inline-block align-[-3px]" />Un agent répond aux personnes qui te contactent. Il n&apos;écrit jamais en premier.
             </p>
           </Block>
@@ -323,7 +323,7 @@ export function NewAgentModal({
 function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{title}</h3>
+      <h3 className="text-sm font-medium text-zinc-500">{title}</h3>
       {hint && <p className="mt-1 text-sm text-zinc-500">{hint}</p>}
       <div className="mt-3">{children}</div>
     </section>

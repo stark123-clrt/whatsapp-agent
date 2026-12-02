@@ -53,10 +53,10 @@ export function TeamSection() {
         <h2 className="text-2xl font-bold">Équipe</h2>
         <p className="mt-1 text-sm text-zinc-500">Les personnes qui ont accès à l&apos;espace. Tout le monde voit les mêmes discussions, contacts et agents.</p>
       </div>
-      {error && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>}
 
       {admin && (
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+        <section className="rounded-lg border border-zinc-200 bg-white p-5">
           <h3 className="font-semibold">Inviter quelqu&apos;un</h3>
           <p className="mt-0.5 text-sm text-zinc-500">
             {d.emailEnabled ? "La personne reçoit un e-mail avec un lien pour créer son compte." : "Tu obtiens un lien à envoyer à la personne (WhatsApp, e-mail…). Il est valable 7 jours."}
@@ -69,7 +69,7 @@ export function TeamSection() {
               placeholder="adresse@exemple.com"
               className="min-w-64 flex-1 rounded-md border border-zinc-300 px-3.5 py-2 text-sm outline-none focus:border-blue-600"
             />
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm">
+            <select value={role} onChange={(e) => setRole(e.target.value as Role)} className="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm">
               <option value="member">Membre</option>
               <option value="admin">Administrateur</option>
             </select>
@@ -79,7 +79,7 @@ export function TeamSection() {
           </div>
           <p className="mt-2 text-xs text-zinc-500">Membre : utilise l&apos;appli. Administrateur : peut en plus inviter, changer les rôles et retirer des personnes.</p>
           {link && (
-            <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm">
+            <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm">
               <p className="font-medium text-blue-900">{link.emailed ? "Invitation envoyée par e-mail. Le lien, au cas où :" : "Invitation créée : envoie ce lien à la personne."}</p>
               <div className="mt-2 flex gap-2">
                 <input readOnly value={link.url} className="flex-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 font-mono text-xs" onFocus={(e) => e.target.select()} />
@@ -99,14 +99,14 @@ export function TeamSection() {
         </section>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-100 text-xs font-semibold tracking-wide text-zinc-500">
+          <thead className="border-b border-zinc-100 text-sm font-medium text-zinc-500">
             <tr>
-              <th className="px-5 py-3">MEMBRE</th>
-              <th className="px-3 py-3">RÔLE</th>
-              <th className="px-3 py-3">DERNIÈRE CONNEXION</th>
-              {admin && <th className="px-5 py-3 text-right">ACTIONS</th>}
+              <th className="px-5 py-3">Membre</th>
+              <th className="px-3 py-3">Rôle</th>
+              <th className="px-3 py-3">Dernière connexion</th>
+              {admin && <th className="px-5 py-3 text-right">Actions</th>}
             </tr>
           </thead>
           <tbody>

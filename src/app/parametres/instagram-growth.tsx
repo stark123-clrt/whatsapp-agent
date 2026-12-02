@@ -99,7 +99,7 @@ export function InstagramGrowth() {
   const preview = text.replace(/\{pr[ée]nom\}/gi, "Sarah");
 
   return (
-    <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
+    <div className="mt-5 rounded-lg border border-zinc-200 bg-zinc-50/60 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold">Croissance du compte</p>
@@ -154,7 +154,7 @@ export function InstagramGrowth() {
       </div>
 
       {s.welcome && (
-        <div className="mt-3 rounded-xl border border-zinc-200 bg-white p-3">
+        <div className="mt-3 rounded-lg border border-zinc-200 bg-white p-3">
           <label className="text-xs font-medium text-zinc-600">
             Texte du message <span className="font-normal text-zinc-400">— {"{prénom}"} est remplacé par le prénom de la personne</span>
           </label>
@@ -170,7 +170,7 @@ export function InstagramGrowth() {
               Aperçu : <span className="text-zinc-700">« {preview} »</span>
             </p>
             {(text !== s.welcomeText || flash) && (
-              <button onClick={() => save({ welcomeText: text })} disabled={busy || text === s.welcomeText} className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60">
+              <button onClick={() => save({ welcomeText: text })} disabled={busy || text === s.welcomeText} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60">
                 {flash ? "✓ Enregistré" : "Enregistrer le message"}
               </button>
             )}
@@ -206,7 +206,7 @@ export function InstagramGrowth() {
         <p className="mt-2 text-xs text-zinc-500">Montée en douceur : les plafonds augmentent chaque jour pendant les 2 premières semaines (aujourd&apos;hui {o.today.followCap} abonnements, {o.today.welcomeCap} bienvenues).</p>
       )}
 
-      <details className="mt-4 rounded-xl border border-zinc-200 bg-white">
+      <details className="mt-4 rounded-lg border border-zinc-200 bg-white">
         <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-zinc-700">Réglages avancés (rythme, délais, heures de repos)</summary>
         <div className="grid gap-4 border-t border-zinc-100 p-4 text-sm sm:grid-cols-2">
           <NumField label="Relevé des nouveaux abonnés toutes les" unit="h" step={0.25} value={s.scanHours} hint="2 h" onCommit={(v) => save({ scanHours: v })} />
@@ -262,7 +262,7 @@ export function InstagramGrowth() {
       </details>
 
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
-        <div className="rounded-xl border border-zinc-200 bg-white p-3">
+        <div className="rounded-lg border border-zinc-200 bg-white p-3">
           <p className="text-xs font-semibold text-zinc-700">
             Ce que l&apos;agent prépare <span className="font-normal text-zinc-400">({o.queue.follows} abonnement{o.queue.follows > 1 ? "s" : ""}, {o.queue.welcomes} bienvenue{o.queue.welcomes > 1 ? "s" : ""})</span>
           </p>
@@ -283,7 +283,7 @@ export function InstagramGrowth() {
             <p className="mt-2 text-xs text-zinc-400">Rien en attente pour l&apos;instant.{o.lastScanAt ? ` Dernier relevé ${ago(o.lastScanAt)}.` : ""}</p>
           )}
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white p-3">
+        <div className="rounded-lg border border-zinc-200 bg-white p-3">
           <p className="text-xs font-semibold text-zinc-700">
             Nouveaux abonnés <span className="font-normal text-zinc-400">({o.totals.newFollowers} en 30 jours)</span>
           </p>

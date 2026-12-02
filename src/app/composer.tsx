@@ -154,7 +154,7 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
         {emojiOpen && (
           <>
             <button className="fixed inset-0 z-10 cursor-default" aria-label="Fermer" onClick={() => setEmojiOpen(false)} />
-            <div className="absolute bottom-12 left-0 z-20 grid w-80 grid-cols-10 gap-0.5 rounded-xl border border-zinc-200 bg-white p-2 shadow-lg">
+            <div className="absolute bottom-12 left-0 z-20 grid w-80 grid-cols-10 gap-0.5 rounded-lg border border-zinc-200 bg-white p-2 shadow-lg">
               {EMOJIS.map((e) => (
                 <button
                   key={e}

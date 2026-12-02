@@ -68,7 +68,7 @@ export function FaqTab({ agent, settings: s, update, notify }: TabProps) {
         }
       >
         {adding && (
-          <div className="mb-4 space-y-2 rounded-xl border border-zinc-200 p-4">
+          <div className="mb-4 space-y-2 rounded-lg border border-zinc-200 p-4">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Question" className={inputClass} autoFocus />
             <textarea value={a} onChange={(e) => setA(e.target.value)} rows={3} placeholder="Réponse" className={inputClass} />
             <div className="flex justify-end">
@@ -90,7 +90,7 @@ export function FaqTab({ agent, settings: s, update, notify }: TabProps) {
         {data?.linked.length === 0 && <p className="text-sm text-zinc-500">Aucune source liée.</p>}
         <ul className="space-y-2">
           {data?.linked.map((src) => (
-            <li key={src.id} className="rounded-xl border border-zinc-200">
+            <li key={src.id} className="rounded-lg border border-zinc-200">
               <div className="flex items-center justify-between px-4 py-2.5 text-sm">
                 <span className="font-medium">
                   <UiIcon name={src.kind === "site" ? "globe" : "file"} size={15} className="mr-1 inline-block align-[-3px] text-zinc-400" />{src.name}
@@ -361,7 +361,7 @@ export function TagsTab({ agent, settings: s, update, saveNow, notify }: TabProp
           {s.tagRules.map((rule) => {
             const set = (p: Partial<TagRule>) => setRules((r) => r.map((x) => (x.id === rule.id ? { ...x, ...p } : x)));
             return (
-              <li key={rule.id} className="space-y-3 rounded-xl border border-zinc-200 p-4">
+              <li key={rule.id} className="space-y-3 rounded-lg border border-zinc-200 p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold"><UiIcon name="tag" size={14} className="mr-1 inline-block align-[-3px] text-zinc-400" />{rule.name || "Nouveau tag"}</span>
                   <button onClick={() => setRules((r) => r.filter((x) => x.id !== rule.id))} className="text-zinc-400 hover:text-red-600" aria-label="Supprimer le tag">

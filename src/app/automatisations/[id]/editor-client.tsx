@@ -412,7 +412,7 @@ function Editor({ id }: { id: number }) {
                                 draggable
                                 onDragStart={(e) => e.dataTransfer.setData("application/auto-node", n.kind)}
                                 onClick={() => addNode(n)}
-                                className="mt-1 flex w-full items-start gap-2 rounded-xl border border-zinc-200 px-2 py-2 text-left hover:border-blue-200 hover:bg-blue-50/40"
+                                className="mt-1 flex w-full items-start gap-2 rounded-lg border border-zinc-200 px-2 py-2 text-left hover:border-blue-200 hover:bg-blue-50/40"
                               >
                                 <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg ${FAMILY[n.family].chip}`}>
                                   <Icon name={ICONS[n.icon] ?? "spark"} size={14} />
@@ -472,7 +472,7 @@ function Editor({ id }: { id: number }) {
             </ReactFlow>
             {auto && !nodes.length && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="max-w-sm rounded-2xl border border-dashed border-zinc-300 bg-white/90 px-6 py-6 text-center">
+                <div className="max-w-sm rounded-lg border border-dashed border-zinc-300 bg-white/90 px-6 py-6 text-center">
                   <p className="font-semibold">Commence par un déclencheur</p>
                   <p className="mt-1 text-sm text-zinc-500">Choisis dans la colonne de gauche l&apos;événement qui lance l&apos;automatisation, puis ajoute les actions à la suite.</p>
                 </div>
@@ -480,7 +480,7 @@ function Editor({ id }: { id: number }) {
             )}
 
             {/* Barre de test */}
-            <div className="absolute bottom-4 left-1/2 z-10 flex w-[min(760px,calc(100%-2rem))] -translate-x-1/2 flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-3 py-2 shadow-lg">
+            <div className="absolute bottom-4 left-1/2 z-10 flex w-[min(760px,calc(100%-2rem))] -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-lg">
               <span className="text-xs font-semibold text-zinc-500">Tester avec</span>
               <select value={testJid} onChange={(e) => setTestJid(e.target.value)} className="max-w-48 rounded-lg border border-zinc-200 px-2 py-1 text-xs">
                 <option value="">Sans contact</option>
@@ -509,7 +509,7 @@ function Editor({ id }: { id: number }) {
               )}
             </div>
             {journal && run && (
-              <div className="absolute right-4 bottom-20 z-10 max-h-[60%] w-96 overflow-y-auto rounded-2xl border border-zinc-200 bg-zinc-50 p-4 shadow-xl">
+              <div className="absolute right-4 bottom-20 z-10 max-h-[60%] w-96 overflow-y-auto rounded-lg border border-zinc-200 bg-zinc-50 p-4 shadow-xl">
                 <div className="mb-2 flex items-center justify-between">
                   <p className="text-sm font-semibold">Journal du test</p>
                   <button onClick={() => setJournal(false)} className="text-zinc-400 hover:text-zinc-700" aria-label="Fermer">
@@ -548,7 +548,7 @@ function Editor({ id }: { id: number }) {
                     <FieldInput key={f.key} f={f} value={sel.data.config[f.key]} options={options} vars={vars} onChange={(v) => updateNode(sel.id, { config: { ...sel.data.config, [f.key]: v } })} />
                   ))}
                 {sel.data.kind === "webhook" && (
-                  <div className="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+                  <div className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-900">
                     <p className="font-semibold">Adresse du webhook (POST, JSON)</p>
                     <code className="mt-1 block break-all">{`${options?.baseUrl ?? ""}/api/public/automations/${auto?.webhookKey ?? ""}`}</code>
                     <button onClick={() => navigator.clipboard.writeText(`${options?.baseUrl ?? ""}/api/public/automations/${auto?.webhookKey ?? ""}`)} className="mt-1.5 font-semibold underline">
@@ -557,9 +557,9 @@ function Editor({ id }: { id: number }) {
                     <p className="mt-1.5 text-blue-800">Si les données contiennent « phone » ou « email », le contact correspondant est retrouvé. Toutes les données sont disponibles avec {"{{trigger.body.…}}"}. L&apos;automatisation doit être activée.</p>
                   </div>
                 )}
-                {sel.data.kind === "manual" && <p className="rounded-xl bg-zinc-50 px-3 py-2 text-xs text-zinc-600">Lance-la avec la barre « Tester avec » en bas du canevas, en choisissant le contact.</p>}
+                {sel.data.kind === "manual" && <p className="rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-600">Lance-la avec la barre « Tester avec » en bas du canevas, en choisissant le contact.</p>}
                 {selDef.vars && selDef.family !== "trigger" && (
-                  <div className="rounded-xl bg-zinc-50 px-3 py-2 text-[11px] text-zinc-500">
+                  <div className="rounded-lg bg-zinc-50 px-3 py-2 text-[11px] text-zinc-500">
                     Résultat réutilisable dans les étapes suivantes :{" "}
                     {selDef.vars.map((v) => (
                       <code key={v.path} className="mr-1 rounded bg-white px-1">{`{{nodes.${sel.id}.${v.path}}}`}</code>
@@ -591,7 +591,7 @@ function SettingsModal({ auto, onClose, onSave }: { auto: Automation; onClose: (
   const [s, setS] = useState<AutomationSettings>(auto.settings);
   const [description, setDescription] = useState(auto.description ?? "");
   const row = (key: "reentry" | "stopOnReply" | "quietHours", title: string, help: string) => (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-zinc-200 px-4 py-3">
+    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-zinc-200 px-4 py-3">
       <span>
         <span className="block text-sm font-semibold">{title}</span>
         <span className="block text-xs text-zinc-500">{help}</span>
@@ -611,7 +611,7 @@ function SettingsModal({ auto, onClose, onSave }: { auto: Automation; onClose: (
           {row("reentry", "Autoriser la réentrée", "Activé : un contact repasse dans l'automatisation à chaque déclenchement. Désactivé : une seule fois par contact.")}
           {row("stopOnReply", "Arrêter à la réponse", "Si le contact écrit pendant un délai, l'exécution s'arrête pour lui. Idéal pour les séquences de relance.")}
           {row("quietHours", "Respecter les heures creuses", "Aucun message entre 20 h et 8 h (heure de Paris) : ils partent à 8 h. Les autres étapes ne sont pas retardées.")}
-          <div className="rounded-xl border border-zinc-200 px-4 py-3">
+          <div className="rounded-lg border border-zinc-200 px-4 py-3">
             <label className="flex cursor-pointer items-start justify-between gap-4">
               <span>
                 <span className="block text-sm font-semibold">Exécuter uniquement pendant ces heures</span>

@@ -18,7 +18,7 @@ export function Card({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white">
+    <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-start justify-between gap-4 border-b border-zinc-100 px-6 py-4">
         <div>
           <h3 className="flex items-center gap-2 font-semibold">
@@ -60,7 +60,7 @@ export function ToggleRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-6 rounded-xl border border-zinc-100 bg-zinc-50/50 px-4 py-3.5">
+    <div className="flex items-start justify-between gap-6 rounded-lg border border-zinc-100 bg-zinc-50/50 px-4 py-3.5">
       <div>
         <p className="text-sm font-medium text-zinc-900">{title}</p>
         {description && <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">{description}</p>}
@@ -73,7 +73,7 @@ export function ToggleRow({
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</span>
+      <span className="text-sm font-medium text-zinc-500">{label}</span>
       <div className="mt-1.5">{children}</div>
       {hint && <span className="mt-1 block text-xs text-zinc-500">{hint}</span>}
     </label>
@@ -84,7 +84,7 @@ export const inputClass = "w-full rounded-xl border border-zinc-200 bg-white px-
 
 export function Warning({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       <UiIcon name="alert" size={16} className="mt-0.5 shrink-0 text-amber-600" />
       <div>{children}</div>
     </div>
@@ -93,7 +93,7 @@ export function Warning({ children }: { children: React.ReactNode }) {
 
 export function Info({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+    <div className="flex gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
       <UiIcon name="info" size={16} className="mt-0.5 shrink-0 text-blue-700" />
       <div>{children}</div>
     </div>
@@ -103,7 +103,7 @@ export function Info({ children }: { children: React.ReactNode }) {
 export function Empty({ icon, title, text, children }: { icon: IconName; title: string; text: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center py-8 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-500">
+      <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">
         <UiIcon name={icon} size={26} />
       </span>
       <p className="mt-3 font-semibold">{title}</p>
@@ -115,7 +115,7 @@ export function Empty({ icon, title, text, children }: { icon: IconName; title: 
 
 export function Soon({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-dashed border-zinc-200 px-4 py-3 text-sm text-zinc-500">
+    <div className="flex items-center justify-between rounded-lg border border-dashed border-zinc-200 px-4 py-3 text-sm text-zinc-500">
       {children}
       <span className="text-xs font-medium text-zinc-400">Bientôt</span>
     </div>

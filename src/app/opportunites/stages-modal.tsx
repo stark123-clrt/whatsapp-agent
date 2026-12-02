@@ -105,7 +105,7 @@ export function StagesModal({
       </div>
       <div className="space-y-2">
         {group(kind).map((r, i, arr) => (
-          <div key={r.key} className="rounded-xl border border-zinc-200 bg-white">
+          <div key={r.key} className="rounded-lg border border-zinc-200 bg-white">
             <div className="flex items-center gap-2 px-3 py-2">
               <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-zinc-100" title="Couleur">
                 <StageIcon kind={r.kind} color={r.color} size={17} />
@@ -127,7 +127,7 @@ export function StagesModal({
                   </button>
                 </>
               )}
-              <button onClick={() => update(r.key, { open: !r.open })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase hover:bg-zinc-50 hover:text-zinc-700">
+              <button onClick={() => update(r.key, { open: !r.open })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-zinc-500 hover:bg-zinc-50 hover:text-zinc-700">
                 Avancé <Icon d={r.open ? ICONS.up : ICONS.down} size={13} />
               </button>
               {kind === "open" && arr.length > 1 && (
@@ -219,7 +219,7 @@ export function StagesModal({
               {pipeline?.isMain ? "Ton pipeline principal. Il peut être renommé mais pas supprimé." : "Par exemple : Ventes, Avis clients, Partenariats."}
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-100 bg-zinc-50/70 p-4">
+          <div className="rounded-lg border border-zinc-100 bg-zinc-50/70 p-4">
             <div className="flex gap-1.5">
               <StageIcon kind="open" color="#3b82f6" size={20} />
               <StageIcon kind="won" color="#2a6cdc" size={20} />
@@ -237,7 +237,7 @@ export function StagesModal({
           {section("won", "Gagné", "#2257b8", "vente conclue")}
           {section("lost", "Perdu", "#dc2626", "abandonnée")}
 
-          <div className="rounded-xl border border-zinc-200 p-4">
+          <div className="rounded-lg border border-zinc-200 p-4">
             <div className="flex items-start justify-between gap-5">
               <div>
                 <p className="text-sm font-semibold">Synchroniser les étiquettes des contacts avec les étapes</p>

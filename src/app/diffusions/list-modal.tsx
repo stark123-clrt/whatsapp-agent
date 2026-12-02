@@ -63,7 +63,7 @@ export function ListModal({ contacts, tags, onClose, onCreated }: { contacts: Li
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]">
         <div className="flex items-start gap-3 border-b border-zinc-200 p-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><UiIcon name="users" size={20} className="" /></span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><UiIcon name="users" size={20} className="" /></span>
           <div className="flex-1">
             <p className="font-semibold">{kind === "smart" ? "Nouvelle liste intelligente" : "Nouvelle liste de contacts"}</p>
             <p className="text-sm text-zinc-500">{kind === "smart" ? "Les contacts sont ajoutés et retirés automatiquement, selon des règles." : "Regroupe des contacts pour leur envoyer une diffusion."}</p>
@@ -103,7 +103,7 @@ export function ListModal({ contacts, tags, onClose, onCreated }: { contacts: Li
               <p className="text-xs font-semibold text-zinc-500">CONTACTS ({picked.size} SÉLECTIONNÉ{picked.size > 1 ? "S" : ""})</p>
               <p className="mt-0.5 text-xs text-zinc-500">Contacts WhatsApp uniquement (les diffusions partent de ton numéro).</p>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher des contacts…" className={`${input} mt-2`} />
-              <div className="mt-2 max-h-64 divide-y divide-zinc-100 overflow-y-auto rounded-xl border border-zinc-200">
+              <div className="mt-2 max-h-64 divide-y divide-zinc-100 overflow-y-auto rounded-lg border border-zinc-200">
                 {shown.length > 1 && (
                   <button
                     onClick={() => setPicked(shown.every((c) => picked.has(c.jid)) ? new Set([...picked].filter((j) => !shown.some((c) => c.jid === j))) : new Set([...picked, ...shown.map((c) => c.jid)]))}
@@ -143,7 +143,7 @@ export function ListModal({ contacts, tags, onClose, onCreated }: { contacts: Li
               <p className="mt-0.5 text-xs text-zinc-500">Les contacts qui correspondent sont dans la liste, recalculée à chaque diffusion.</p>
               <div className="mt-3 flex items-center gap-3 text-sm">
                 <span className="font-medium">Correspondance</span>
-                <div className="flex rounded-xl bg-zinc-100 p-1">
+                <div className="flex rounded-lg bg-zinc-100 p-1">
                   {(
                     [
                       ["all", "Toutes les règles"],
@@ -158,7 +158,7 @@ export function ListModal({ contacts, tags, onClose, onCreated }: { contacts: Li
               </div>
               <div className="mt-3 space-y-3">
                 {rules.map((r, i) => (
-                  <div key={i} className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3">
+                  <div key={i} className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
                     <div className="flex gap-2">
                       <select className={`${select} flex-1`} value={r.field} onChange={(e) => setRule(i, newRule(e.target.value as RuleField))}>
                         {Object.entries(RULE_FIELDS).map(([k, v]) => (
@@ -213,10 +213,10 @@ export function ListModal({ contacts, tags, onClose, onCreated }: { contacts: Li
                   </div>
                 ))}
               </div>
-              <button onClick={() => setRules([...rules, newRule()])} className="mt-3 rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium hover:bg-zinc-50">
+              <button onClick={() => setRules([...rules, newRule()])} className="mt-3 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium hover:bg-zinc-50">
                 ＋ Ajouter une règle
               </button>
-              <div className="mt-3 rounded-xl border border-zinc-200 p-3 text-sm">
+              <div className="mt-3 rounded-lg border border-zinc-200 p-3 text-sm">
                 {preview ? (
                   <>
                     <p>

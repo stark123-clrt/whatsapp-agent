@@ -184,16 +184,16 @@ export function TasksClient() {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tâches</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Tâches</h1>
           <p className="mt-1 text-zinc-500">
             {openCount} tâche{openCount > 1 ? "s" : ""} ouverte{openCount > 1 ? "s" : ""} · l&apos;IA en crée quand l&apos;agent promet ce qu&apos;il ne peut pas faire seul.
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setListEditor("stages")} className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+          <button onClick={() => setListEditor("stages")} className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
             Étapes
           </button>
-          <button onClick={() => setListEditor("types")} className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+          <button onClick={() => setListEditor("types")} className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
             Types
           </button>
           <button onClick={() => setEdit({ stageId: data.stages.find((s) => s.kind === "open")?.id })} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -217,7 +217,7 @@ export function TasksClient() {
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher une tâche, un contact, un tag…" className="h-10 w-72 rounded-md border border-zinc-300 bg-white px-3.5 text-sm outline-none focus:border-blue-400" />
-        <select value={typeFilter} onChange={(e) => setTypeFilter(Number(e.target.value))} className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm">
+        <select value={typeFilter} onChange={(e) => setTypeFilter(Number(e.target.value))} className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm">
           <option value={0}>Tous les types</option>
           {data.types.map((t) => (
             <option key={t.id} value={t.id}>
@@ -225,7 +225,7 @@ export function TasksClient() {
             </option>
           ))}
         </select>
-        <div className="ml-auto flex rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 text-sm">
+        <div className="ml-auto flex rounded-lg border border-zinc-200 bg-zinc-100/80 p-1 text-sm">
           {(
             [
               ["kanban", "Kanban"],
@@ -253,7 +253,7 @@ export function TasksClient() {
                   const t = data.tasks.find((x) => x.id === dragId);
                   if (t) void move(t, s.id);
                 }}
-                className="flex w-72 shrink-0 flex-col rounded-2xl border border-zinc-200 bg-zinc-50/80 p-3"
+                className="flex w-72 shrink-0 flex-col rounded-lg border border-zinc-200 bg-zinc-50/80 p-3"
               >
                 <div className="mb-3 flex items-center gap-2 px-1">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
@@ -264,7 +264,7 @@ export function TasksClient() {
                   {col.map((t) => (
                     <Card key={t.id} t={t} />
                   ))}
-                  {!col.length && <p className="rounded-xl border border-dashed border-zinc-300 px-3 py-6 text-center text-xs text-zinc-400">Fais glisser une tâche ici ou ajoute-en une.</p>}
+                  {!col.length && <p className="rounded-lg border border-dashed border-zinc-300 px-3 py-6 text-center text-xs text-zinc-400">Fais glisser une tâche ici ou ajoute-en une.</p>}
                 </div>
                 <button onClick={() => setEdit({ stageId: s.id })} className="mt-2 rounded-lg px-2 py-1.5 text-left text-sm text-zinc-500 hover:bg-white hover:text-zinc-800">
                   <Icon name="plus" size={14} className="mr-1 inline-block align-[-2px]" />
@@ -277,17 +277,17 @@ export function TasksClient() {
       )}
 
       {view === "list" && (
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-zinc-200 bg-white">
           <table className="w-full min-w-[52rem] text-left text-sm">
-            <thead className="border-b border-zinc-200 text-xs font-semibold tracking-wide text-zinc-500">
+            <thead className="border-b border-zinc-200 text-sm font-medium text-zinc-500">
               <tr>
-                <th className="px-5 py-3">TÂCHE</th>
-                <th className="px-3 py-3">TYPE</th>
-                <th className="px-3 py-3">PRIORITÉ</th>
-                <th className="px-3 py-3">ÉTAPE</th>
-                <th className="px-3 py-3">ÉCHÉANCE</th>
-                <th className="px-3 py-3">CONTACT</th>
-                <th className="px-3 py-3">RESPONSABLE</th>
+                <th className="px-5 py-3">Tâche</th>
+                <th className="px-3 py-3">Type</th>
+                <th className="px-3 py-3">Priorité</th>
+                <th className="px-3 py-3">Étape</th>
+                <th className="px-3 py-3">Échéance</th>
+                <th className="px-3 py-3">Contact</th>
+                <th className="px-3 py-3">Responsable</th>
               </tr>
             </thead>
             <tbody>
@@ -344,7 +344,7 @@ function Calendar({ tasks, now, onOpen }: { tasks: Task[]; now: number; onOpen: 
   const todayKey = key(new Date(now));
   const noDate = tasks.filter((t) => !t.dueAt && !t.done).length;
   return (
-    <div className="mt-5 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+    <div className="mt-5 rounded-lg border border-zinc-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between">
         <button onClick={() => setMonth(month.m ? { ...month, m: month.m - 1 } : { y: month.y - 1, m: 11 })} className="rounded-lg px-3 py-1 text-zinc-500 hover:bg-zinc-100" aria-label="Mois précédent">
           ‹
@@ -354,7 +354,7 @@ function Calendar({ tasks, now, onOpen }: { tasks: Task[]; now: number; onOpen: 
           ›
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200 text-xs">
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 text-xs">
         {["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map((d) => (
           <div key={d} className="bg-zinc-50 px-2 py-1.5 font-semibold text-zinc-500">
             {d}
@@ -492,7 +492,7 @@ function TaskModal({ data, task, onClose, onSaved }: { data: Data; task: Partial
             <span className={label}>DATE D&apos;ÉCHÉANCE</span>
             <input type="datetime-local" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} className={`${input} mt-1.5`} />
           </label>
-          <div className="rounded-xl border border-zinc-200 p-3">
+          <div className="rounded-lg border border-zinc-200 p-3">
             <p className={label}>ENREGISTREMENTS LIÉS</p>
             <div className="mt-2 grid gap-3 sm:grid-cols-3">
               <label className="block text-xs text-zinc-600">
@@ -543,7 +543,7 @@ function TaskModal({ data, task, onClose, onSaved }: { data: Data; task: Partial
             <span className={label}>NOTES</span>
             <textarea value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} rows={2} className={`${input} mt-1.5 resize-none`} />
           </label>
-          <label className="flex items-start justify-between gap-4 rounded-xl border border-zinc-200 p-3 text-sm">
+          <label className="flex items-start justify-between gap-4 rounded-lg border border-zinc-200 p-3 text-sm">
             <span>
               <span className="font-medium">Privée, visible uniquement par moi</span>
               <span className="mt-0.5 block text-xs text-zinc-500">Personne d&apos;autre dans l&apos;équipe ne voit cette tâche, administrateurs compris.</span>
@@ -554,7 +554,7 @@ function TaskModal({ data, task, onClose, onSaved }: { data: Data; task: Partial
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-zinc-200 p-4">
           {editing ? (
-            <button onClick={remove} className="rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+            <button onClick={remove} className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
               Supprimer
             </button>
           ) : (
@@ -622,7 +622,7 @@ function ListEditor({ kind, data, onClose, onSaved }: { kind: "stages" | "types"
             </div>
           ))}
         </div>
-        <button onClick={() => setItems([...items, { name: "", color: "#2a6cdc", kind: "open" }])} className="mt-3 rounded-xl border border-zinc-200 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50">
+        <button onClick={() => setItems([...items, { name: "", color: "#2a6cdc", kind: "open" }])} className="mt-3 rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50">
           <Icon name="plus" size={14} className="mr-1 inline-block align-[-2px]" />
           Ajouter
         </button>

@@ -56,7 +56,7 @@ function VarMenu({ vars, onPick }: { vars: VarItem[]; onPick: (path: string) => 
         {"{ }"} Variable
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-1 max-h-72 w-72 overflow-auto rounded-xl border border-zinc-200 bg-white p-1 shadow-xl">
+        <div className="absolute right-0 z-30 mt-1 max-h-72 w-72 overflow-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-xl">
           {groups.map((g) => (
             <div key={g}>
               <p className="px-2 pt-2 pb-1 text-[10px] font-semibold tracking-wide text-zinc-400 uppercase">{g}</p>

@@ -9,7 +9,7 @@ export type Contact = { jid: string; name: string; phone: string | null; channel
 export type Appt = { id: number; typeId: number; name: string; startAt: number };
 
 const input = "w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-blue-400";
-const label = "block text-xs font-semibold tracking-wide text-zinc-500 uppercase";
+const label = "block text-sm text-zinc-800";
 
 function todayParis() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(Date.now());
@@ -49,7 +49,7 @@ export function SlotPicker({ typeId, ignore, value, onChange }: { typeId: number
   const count = (d: string) => slots?.filter((s) => s.day === d).length ?? 0;
 
   return (
-    <div className="rounded-xl border border-zinc-200 p-3">
+    <div className="rounded-lg border border-zinc-200 p-3">
       <div className="flex items-center gap-1">
         <button disabled={from <= todayParis()} onClick={() => setFrom(shift(from, -7))} className="rounded px-2 py-1 text-lg leading-none text-zinc-500 hover:bg-zinc-100 disabled:opacity-30" aria-label="Semaine précédente">
           ‹
@@ -163,7 +163,7 @@ export function BookModal({ types, contacts, appt, onClose, onDone }: { types: E
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
           {!active.length ? (
-            <p className="rounded-xl border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">Crée d&apos;abord un type d&apos;événement (onglet « Types d&apos;événements »).</p>
+            <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">Crée d&apos;abord un type d&apos;événement (onglet « Types d&apos;événements »).</p>
           ) : (
             <>
               {!appt && (

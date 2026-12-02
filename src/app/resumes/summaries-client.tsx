@@ -90,22 +90,22 @@ export function SummariesClient({ initialDay }: { initialDay: string | null }) {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Résumés quotidiens</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Résumés quotidiens</h1>
           <p className="mt-1 text-zinc-500">Ce qui s&apos;est passé dans ta boîte de réception, rédigé par l&apos;IA chaque soir.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setTrends(true)} className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50">
+          <button onClick={() => setTrends(true)} className="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50">
             <Icon name="chart" size={16} className="mr-1.5 inline-block align-[-3px]" />
             Tendances
           </button>
-          <button onClick={() => setSettings(true)} title="Réglages des résumés" aria-label="Réglages des résumés" className="rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-zinc-600 shadow-sm hover:bg-zinc-50">
+          <button onClick={() => setSettings(true)} title="Réglages des résumés" aria-label="Réglages des résumés" className="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-zinc-600 hover:bg-zinc-50">
             <Icon name="gear" size={18} />
           </button>
         </div>
       </div>
 
       {cfg && !cfg.enabled && (
-        <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mt-5 flex items-center justify-between gap-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span>Les résumés automatiques sont désactivés. Tu peux toujours en rédiger un à la main.</span>
           <button onClick={() => setSettings(true)} className="shrink-0 font-semibold underline">
             Réglages
@@ -136,7 +136,7 @@ export function SummariesClient({ initialDay }: { initialDay: string | null }) {
 
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
             {tiles.map((t) => (
-              <div key={t.label} className="rounded-2xl border border-zinc-200 bg-white px-4 py-3">
+              <div key={t.label} className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
                 <Icon name={t.icon} size={16} className="text-blue-600" />
                 <p className="mt-2 text-2xl font-bold tabular-nums">{t.value}</p>
                 <p className="text-xs text-zinc-500">{t.label}</p>
@@ -192,7 +192,7 @@ export function SummariesClient({ initialDay }: { initialDay: string | null }) {
 
 function Empty({ icon, title, text, children }: { icon: IconName; title: string; text: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white px-6 py-14 text-center">
+    <div className="rounded-lg border border-zinc-200 bg-white px-6 py-14 text-center">
       <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
         <Icon name={icon} size={22} />
       </span>
@@ -208,7 +208,7 @@ function SummaryView({ s, cfg, onRegenerate }: { s: Summary; cfg: Config; onRege
   const sections = cfg.sections.filter((x) => x.enabled && x.id in c.sections);
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white px-6 py-5">
+      <div className="rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white px-6 py-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="max-w-3xl text-lg font-semibold text-zinc-900">{c.headline}</p>
           <button onClick={onRegenerate} className="shrink-0 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50">
@@ -220,7 +220,7 @@ function SummaryView({ s, cfg, onRegenerate }: { s: Summary; cfg: Config; onRege
 
       <div className="grid gap-4 lg:grid-cols-2">
         {sections.map((sec) => (
-          <section key={sec.id} className="rounded-2xl border border-zinc-200 bg-white px-5 py-4">
+          <section key={sec.id} className="rounded-lg border border-zinc-200 bg-white px-5 py-4">
             <h3 className="flex items-center gap-2 font-semibold">
               <Icon name={SECTION_ICON[sec.id] ?? "note"} size={16} className="text-blue-600" />
               {sec.title}
@@ -242,7 +242,7 @@ function SummaryView({ s, cfg, onRegenerate }: { s: Summary; cfg: Config; onRege
       </div>
 
       {c.actions.length > 0 && (
-        <section className="rounded-2xl border border-zinc-200 bg-white px-5 py-4">
+        <section className="rounded-lg border border-zinc-200 bg-white px-5 py-4">
           <h3 className="flex items-center gap-2 font-semibold">
             <Icon name="checkCircle" size={16} className="text-blue-600" />
             Actions à faire
@@ -359,7 +359,7 @@ function SettingsModal({ cfg, onClose, onSaved }: { cfg: Config; onClose: () => 
         onChange={(v) => setC({ ...c, createTasks: v })}
       />
 
-      <p className="pt-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Sections</p>
+      <p className="pt-2 text-sm font-medium text-zinc-500">Sections</p>
       {c.sections.map((s, i) => (
         <div key={s.id} className={`rounded-xl border border-zinc-200 p-3 ${s.enabled ? "" : "opacity-60"}`}>
           <div className="flex items-center gap-1">
@@ -444,11 +444,11 @@ function TrendsModal({ onClose }: { onClose: () => void }) {
         <>
           <p className="text-sm text-zinc-500">{res.analyzed} jours de résumés analysés.</p>
           {res.trends.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">Aucune tendance nette sur cette période.</p>
+            <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">Aucune tendance nette sur cette période.</p>
           ) : (
             <ul className="space-y-2">
               {res.trends.map((t, i) => (
-                <li key={i} className="rounded-xl border border-zinc-200 px-4 py-3">
+                <li key={i} className="rounded-lg border border-zinc-200 px-4 py-3">
                   <p className="flex items-center justify-between gap-2 font-medium">
                     {t.title}
                     <span className="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 text-xs text-blue-700">{t.days} jours</span>

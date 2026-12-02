@@ -94,7 +94,7 @@ export function FunctionsClient() {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Fonctions personnalisées</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Fonctions personnalisées</h1>
           <p className="mt-1 max-w-2xl text-zinc-500">
             Appels vers vos autres applications que l&apos;IA peut effectuer pendant une discussion : prendre des rendez-vous, mettre à jour votre CRM, effectuer des
             recherches.
@@ -108,8 +108,8 @@ export function FunctionsClient() {
       {!data ? (
         <p className="mt-10 text-sm text-zinc-400">Chargement…</p>
       ) : data.functions.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center rounded-2xl border border-zinc-200 bg-white px-6 py-14 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <div className="mt-8 flex flex-col items-center rounded-lg border border-zinc-200 bg-white px-6 py-14 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon name="code" size={30} />
           </span>
           <p className="mt-4 text-lg font-semibold">Aucune fonction personnalisée pour le moment</p>
@@ -119,9 +119,9 @@ export function FunctionsClient() {
           </p>
         </div>
       ) : (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        <div className="mt-6 overflow-hidden rounded-lg border border-zinc-200 bg-white">
           <table className="w-full text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50/60 text-left text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+            <thead className="border-b border-zinc-200 bg-zinc-50/60 text-left text-sm font-medium text-zinc-500">
               <tr>
                 <th className="px-5 py-3">Nom</th>
                 <th className="px-5 py-3">Description</th>
@@ -200,7 +200,7 @@ export function FunctionsClient() {
           }}
         />
       )}
-      {toast && <div className="fixed right-6 bottom-6 z-50 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm text-white shadow-lg">{toast}</div>}
+      {toast && <div className="fixed right-6 bottom-6 z-50 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm text-white shadow-lg">{toast}</div>}
     </main>
   );
 }
@@ -221,7 +221,7 @@ function SigningCard({ signing, onChange, notify }: { signing: Data["signing"]; 
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5">
+    <section className="mt-6 rounded-lg border border-zinc-200 bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
           <h2 className="flex items-center gap-2 font-semibold">
@@ -261,7 +261,7 @@ function SigningCard({ signing, onChange, notify }: { signing: Data["signing"]; 
         </div>
       )}
       {help && (
-        <div className="mt-4 rounded-xl bg-zinc-50 p-4 text-sm text-zinc-600">
+        <div className="mt-4 rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
           <p>
             Chaque requête reçoit <code className={mono}>X-Stark-Timestamp</code> (secondes) et <code className={mono}>X-Stark-Signature</code> ={" "}
             <code className={mono}>sha256=</code> + HMAC-SHA256 en hexadécimal de <code className={mono}>timestamp + &quot;.&quot; + corps brut</code>, avec ton secret.
@@ -385,15 +385,15 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
       <div className="flex max-h-[94vh] w-full max-w-2xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-3 border-b border-zinc-200 px-6 py-5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon name="code" size={20} />
           </span>
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-lg font-medium text-zinc-800">{fn ? "Modifier la fonction" : "Nouvelle fonction personnalisée"}</h2>
-              <div className="flex rounded-xl bg-zinc-100 p-0.5 text-xs font-semibold">
+              <div className="flex rounded-lg bg-zinc-100 p-0.5 text-xs font-semibold">
                 {(["visual", "json"] as const).map((m) => (
-                  <button key={m} onClick={() => switchMode(m)} className={`rounded-lg px-3 py-1.5 ${mode === m ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500"}`}>
+                  <button key={m} onClick={() => switchMode(m)} className={`rounded-lg px-3 py-1.5 ${mode === m ? "bg-blue-50 text-blue-600" : "text-zinc-500"}`}>
                     {m === "visual" ? "Visuel" : "</> JSON"}
                   </button>
                 ))}
@@ -521,7 +521,7 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
                 {def.params.map((p, i) => {
                   const upd = (patch: Partial<Param>) => set("params", def.params.map((x, j) => (j === i ? { ...x, ...patch } : x)));
                   return (
-                    <div key={i} className="space-y-2 rounded-xl border border-zinc-200 p-4">
+                    <div key={i} className="space-y-2 rounded-lg border border-zinc-200 p-4">
                       <div className="flex items-end gap-2">
                         <div className="flex-1">
                           <Label>Nom</Label>
@@ -541,7 +541,7 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
                           <Icon name="trash" size={15} />
                         </button>
                       </div>
-                      <label className="flex items-center justify-between text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                      <label className="flex items-center justify-between text-sm font-medium text-zinc-500">
                         Requis
                         <input type="checkbox" checked={p.required} onChange={(e) => upd({ required: e.target.checked })} className="h-4 w-4 accent-blue-600" />
                       </label>
@@ -652,7 +652,7 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
                   ))}
               </div>
             )}
-            <button onClick={runTest} disabled={testing} className="flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2 text-sm font-semibold hover:bg-zinc-50 disabled:opacity-60">
+            <button onClick={runTest} disabled={testing} className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold hover:bg-zinc-50 disabled:opacity-60">
               <Icon name="play" size={14} /> {testing ? "Exécution…" : "Exécuter le test"}
             </button>
             {test && (
@@ -667,7 +667,7 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
                 </p>
                 {test.body !== null && test.body !== undefined && (
                   <>
-                    <p className="mt-2 text-xs font-semibold text-zinc-500 uppercase">Réponse brute</p>
+                    <p className="mt-2 text-sm font-medium text-zinc-500">Réponse brute</p>
                     <pre className={`${mono} mt-1 max-h-60 overflow-auto rounded-lg bg-zinc-900 p-3 text-zinc-100`}>
                       {typeof test.body === "string" ? test.body : JSON.stringify(test.body, null, 2)}
                     </pre>
@@ -692,7 +692,7 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
                 )}
                 {test.ok && !test.job && def.mapping.length > 0 && (
                   <>
-                    <p className="mt-2 text-xs font-semibold text-zinc-500 uppercase">Ce que l&apos;IA reçoit (après mappage)</p>
+                    <p className="mt-2 text-sm font-medium text-zinc-500">Ce que l&apos;IA reçoit (après mappage)</p>
                     <pre className={`${mono} mt-1 max-h-40 overflow-auto rounded-lg bg-zinc-100 p-3`}>{JSON.stringify(test.forAi, null, 2)}</pre>
                   </>
                 )}
@@ -718,14 +718,14 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-bold tracking-wide text-zinc-800 uppercase">{title}</h3>
+      <h3 className="text-sm font-medium text-zinc-900">{title}</h3>
       {children}
     </section>
   );
 }
 function Label({ children, required }: { children: React.ReactNode; required?: boolean }) {
   return (
-    <p className="pt-1 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+    <p className="pt-1 text-sm font-medium text-zinc-500">
       {children}
       {required && <span className="text-red-500"> *</span>}
     </p>
@@ -743,7 +743,7 @@ function AddButton({ onClick, children }: { onClick: () => void; children: React
 }
 function ToggleLine({ title, text, checked, onChange }: { title: string; text: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-zinc-200 px-4 py-3">
+    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-zinc-200 px-4 py-3">
       <span>
         <span className="block text-sm font-medium">{title}</span>
         <span className="block text-xs text-zinc-500">{text}</span>

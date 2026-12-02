@@ -567,7 +567,7 @@ export function ContactsClient() {
       {tagging && <TagModal allTags={allTags} count={selected.size} onClose={() => setTagging(false)} onSave={addTag} />}
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl bg-zinc-900 px-5 py-3 text-sm text-white shadow-xl">
+        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-zinc-900 px-5 py-3 text-sm text-white shadow-xl">
           ✓ {toast.text}
           {toast.jid && (
             <Link href={`/?c=${encodeURIComponent(toast.jid)}`} className="font-semibold text-blue-400 hover:underline">

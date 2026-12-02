@@ -17,7 +17,7 @@ const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="border-b border-zinc-100 px-6 py-4">
         <h3 className="font-semibold">{title}</h3>
         {hint && <p className="mt-0.5 text-sm text-zinc-500">{hint}</p>}
@@ -35,7 +35,7 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: 
   );
 }
 
-const Label = ({ children }: { children: React.ReactNode }) => <p className="text-xs font-semibold tracking-wide text-zinc-500">{children}</p>;
+const Label = ({ children }: { children: React.ReactNode }) => <p className="text-sm font-medium text-zinc-500">{children}</p>;
 
 /** Tirage pseudo-aléatoire reproductible (même aperçu tant qu'on ne demande pas « Autre version »). */
 function seeded(seed: number) {
@@ -246,11 +246,11 @@ export function BroadcastWizard({ id }: { id: number }) {
               </Section>
               <Section title="Canal" hint="Le canal utilisé pour cette diffusion.">
                 <div className="grid gap-3 md:grid-cols-3">
-                  <div className="rounded-xl border border-zinc-200 p-3 opacity-60">
+                  <div className="rounded-lg border border-zinc-200 p-3 opacity-60">
                     <p className="text-sm font-semibold">WhatsApp Business (API)</p>
                     <p className="text-xs text-zinc-500">Bientôt</p>
                   </div>
-                  <div className="rounded-xl border border-blue-400 bg-blue-50 p-3">
+                  <div className="rounded-lg border border-blue-400 bg-blue-50 p-3">
                     <p className="text-sm font-semibold">WhatsApp Web</p>
                     {connected ? (
                       quota && (
@@ -262,7 +262,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                       <p className="text-xs text-amber-700">Non connecté : les envois attendront la connexion.</p>
                     )}
                   </div>
-                  <div className="rounded-xl border border-zinc-200 p-3 opacity-60">
+                  <div className="rounded-lg border border-zinc-200 p-3 opacity-60">
                     <p className="text-sm font-semibold">SMS</p>
                     <p className="text-xs text-zinc-500">Bientôt</p>
                   </div>
@@ -278,7 +278,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                   <Label>
                     LISTE DE CONTACTS <span className="text-red-500">*</span>
                   </Label>
-                  <button onClick={() => setListModal(true)} className="rounded-xl border border-zinc-200 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50">
+                  <button onClick={() => setListModal(true)} className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50">
                     {lists.length ? "Nouvelle liste" : "Créer ta première liste"}
                   </button>
                 </div>
@@ -313,7 +313,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                 <h2 className="text-lg font-semibold">Message</h2>
                 <p className="text-sm text-zinc-500">Le message d&apos;ouverture. Reste court, personnel, et termine par une question : c&apos;est ce qui fait répondre.</p>
               </div>
-              <section className="grid gap-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm md:grid-cols-[1.4fr_1fr]">
+              <section className="grid gap-5 rounded-lg border border-zinc-200 bg-white p-5 md:grid-cols-[1.4fr_1fr]">
                 <div>
                   <textarea
                     ref={textRef}
@@ -345,8 +345,8 @@ export function BroadcastWizard({ id }: { id: number }) {
                     )}
                   </div>
                   <p className="mt-2 text-xs text-zinc-500">Pour {exampleContact.name}</p>
-                  <div className="mt-2 rounded-2xl bg-zinc-100 p-3">
-                    <div className="ml-auto max-w-[95%] whitespace-pre-wrap rounded-xl rounded-tr-sm bg-blue-50 px-3 py-2 text-sm shadow-sm">
+                  <div className="mt-2 rounded-lg bg-zinc-100 p-3">
+                    <div className="ml-auto max-w-[95%] whitespace-pre-wrap rounded-lg rounded-tr-sm bg-blue-50 px-3 py-2 text-sm shadow-sm">
                       {s.media && s.media.mime.startsWith("image/") && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={`/api/broadcasts/media?file=${s.media.file}`} alt="" className="mb-2 max-h-40 w-full rounded-lg object-cover" />
@@ -374,17 +374,17 @@ export function BroadcastWizard({ id }: { id: number }) {
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    <label className="cursor-pointer rounded-xl border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+                    <label className="cursor-pointer rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
                       {busy === "media" ? "Envoi…" : "Envoyer une photo ou une vidéo"}
                       <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
                     </label>
-                    <button onClick={openCatalog} className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+                    <button onClick={openCatalog} className="rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
                       <UiIcon name="bag" size={15} className="mr-1 inline-block align-[-3px]" />Choisir un produit du catalogue
                     </button>
                   </div>
                 )}
                 {products && (
-                  <div className="mt-3 rounded-xl border border-zinc-200 p-3">
+                  <div className="mt-3 rounded-lg border border-zinc-200 p-3">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium">Catalogue</p>
                       <button onClick={() => setProducts(null)} className="text-xs text-zinc-500">
@@ -411,7 +411,7 @@ export function BroadcastWizard({ id }: { id: number }) {
 
               <Section title="Variantes de message (spintax)" hint="Chaque contact reçoit une version légèrement différente : tes messages restent naturels et personnels.">
                 {!s.identical && versions < 2 && (
-                  <p className="rounded-xl border border-blue-100 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
+                  <p className="rounded-lg border border-blue-100 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
                     Avant le lancement, ajoute quelques variantes : chaque contact recevra une version un peu différente de ton message.
                   </p>
                 )}
@@ -419,7 +419,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                   Écris des variantes avec des accolades et des barres, comme <code className="rounded bg-zinc-100 px-1">{"{Salut|Bonjour|Coucou}"}</code> : une option est tirée au hasard pour chaque contact. Ou laisse l&apos;IA les ajouter.
                 </p>
                 {versions > 1 && <p className="mt-2 text-sm font-semibold text-blue-700">Ce message peut être envoyé sous {versions.toLocaleString("fr-FR")} versions différentes.</p>}
-                <button onClick={variants} disabled={busy === "variants" || !s.message.trim()} className="mt-3 rounded-xl border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50">
+                <button onClick={variants} disabled={busy === "variants" || !s.message.trim()} className="mt-3 rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50">
                   {busy === "variants" ? "L'IA ajoute des variantes…" : "Ajouter des variantes avec l'IA"}
                 </button>
                 <div className="mt-4 flex items-center justify-between gap-4 border-t border-zinc-100 pt-4">
@@ -439,7 +439,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                 <h2 className="text-lg font-semibold">Réponses</h2>
                 <p className="text-sm text-zinc-500">Qui gère les conversations lancées par cette diffusion.</p>
               </div>
-              <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <section className="rounded-lg border border-zinc-200 bg-white p-5">
                 <div className="grid gap-3 md:grid-cols-2">
                   <button onClick={() => setS({ ...s, agentId: null })} className={`rounded-xl border p-4 text-left ${s.agentId === null ? "border-blue-400 bg-blue-50" : "border-zinc-200 hover:border-zinc-300"}`}>
                     <p className="font-semibold"><UiIcon name="users" size={16} className="mr-1 inline-block align-[-3px] text-zinc-500" />L&apos;équipe gère les réponses</p>
@@ -519,7 +519,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                       type="datetime-local"
                       value={toLocalInput(s.schedule.at)}
                       onChange={(e) => setS({ ...s, schedule: { ...s.schedule, at: e.target.value ? new Date(e.target.value).getTime() : null } })}
-                      className="rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                      className="rounded-lg border border-zinc-200 px-3 py-2 text-sm"
                     />
                   )}
                 </div>
@@ -615,7 +615,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                 {problems.length ? (
                   <div className="space-y-2">
                     {problems.map((p) => (
-                      <p key={p} className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                      <p key={p} className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
                         <UiIcon name="alert" size={14} className="mr-1 inline-block align-[-3px]" />{p}{" "}
                         <button onClick={() => setStep(p.includes("liste") ? 0 : p.includes("relance") ? 2 : p.includes("date") ? 3 : 1)} className="font-semibold underline">
                           Corriger
@@ -639,8 +639,8 @@ export function BroadcastWizard({ id }: { id: number }) {
 
       {step < 4 && (
         <div className="sticky bottom-4 z-20 mx-auto mt-6 max-w-4xl">
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white/95 px-5 py-3 shadow-lg backdrop-blur">
-            <button onClick={() => (step ? setStep(step - 1) : router.push("/diffusions"))} className="rounded-xl border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-zinc-200 bg-white/95 px-5 py-3 shadow-lg backdrop-blur">
+            <button onClick={() => (step ? setStep(step - 1) : router.push("/diffusions"))} className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
               ‹ Retour
             </button>
             <div className="flex items-center gap-4">

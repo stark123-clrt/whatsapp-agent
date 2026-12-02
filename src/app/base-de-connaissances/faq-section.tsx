@@ -104,17 +104,17 @@ export function FaqSection({
         </h2>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {notice && <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700">{notice}</span>}
-          <button onClick={dedupe} className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50">
+          <button onClick={dedupe} className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50">
             <UiIcon name="sparkles" size={15} className="mr-1 inline-block align-[-3px]" />Dédupliquer
           </button>
           <div className="relative">
-            <button onClick={() => setIoOpen((o) => !o)} className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50">
+            <button onClick={() => setIoOpen((o) => !o)} className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50">
               ⇄ Importer / Exporter
             </button>
             {ioOpen && (
               <>
                 <button className="fixed inset-0 z-10 cursor-default" aria-label="Fermer" onClick={() => setIoOpen(false)} />
-                <div className="absolute right-0 z-20 mt-1 w-64 rounded-xl border border-zinc-200 bg-white py-1.5 text-sm shadow-xl">
+                <div className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-zinc-200 bg-white py-1.5 text-sm shadow-xl">
                   <button
                     onClick={() => {
                       setIoOpen(false);
@@ -158,7 +158,7 @@ export function FaqSection({
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4">
+      <div className="mt-4 rounded-lg border border-zinc-200 bg-white p-4">
         <input
           value={search}
           onChange={(e) => {
@@ -175,13 +175,13 @@ export function FaqSection({
               setOrigin(e.target.value as Origin);
               setPage(0);
             }}
-            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm"
           >
             <option value="all">Toutes les origines</option>
             <option value="source">Depuis une source</option>
             <option value="manual">Ajoutées à la main</option>
           </select>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm">
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm">
             <option value="recent">Plus récentes d&apos;abord</option>
             <option value="old">Plus anciennes d&apos;abord</option>
             <option value="used">Plus utilisées d&apos;abord</option>
@@ -189,7 +189,7 @@ export function FaqSection({
         </div>
       </div>
 
-      <div className="mt-3 rounded-2xl border border-zinc-200 bg-white">
+      <div className="mt-3 rounded-lg border border-zinc-200 bg-white">
         <div className="flex items-center gap-3 border-b border-zinc-200 px-5 py-3 text-sm">
           <input
             type="checkbox"
@@ -378,7 +378,7 @@ function NewFaqModal({ agents, onClose, onCreated }: { agents: { id: number; nam
         <div className="mt-4 space-y-3">
           <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus placeholder="Question (ex. Livrez-vous en Belgique ?)" className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600" />
           <textarea value={a} onChange={(e) => setA(e.target.value)} rows={4} placeholder="Réponse" className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600" />
-          <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm">
+          <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm">
             <option value="">Pour tous les agents</option>
             {agents.map((ag) => (
               <option key={ag.id} value={ag.id}>

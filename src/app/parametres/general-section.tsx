@@ -33,7 +33,7 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
 function Card({ title, text, children }: { title: string; text?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white">
+    <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="border-b border-zinc-100 px-6 py-4">
         <h3 className="font-semibold">{title}</h3>
         {text && <p className="mt-0.5 text-sm text-zinc-500">{text}</p>}
@@ -152,9 +152,9 @@ export function GeneralSection() {
           onChange={(v) => update({ quickRepliesShown: v })}
         />
         <div className="space-y-2">
-          {items.length === 0 && <p className="rounded-xl border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-400">Aucune réponse rapide pour l&apos;instant.</p>}
+          {items.length === 0 && <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-400">Aucune réponse rapide pour l&apos;instant.</p>}
           {items.map((it, i) => (
-            <div key={i} className="flex gap-2 rounded-xl border border-zinc-200 p-3">
+            <div key={i} className="flex gap-2 rounded-lg border border-zinc-200 p-3">
               <div className="flex-1 space-y-2">
                 <input
                   value={it.label}
@@ -254,7 +254,7 @@ export function GeneralSection() {
             Archive les discussions sans nouveau message depuis la durée choisie. Rien n&apos;est supprimé : dès que le contact réécrit, la discussion revient dans la boîte de réception.
           </p>
           <label className="text-sm">
-            <span className="block text-xs font-semibold tracking-wide text-zinc-500 uppercase">Archiver</span>
+            <span className="block text-sm font-medium text-zinc-500">Archiver</span>
             <select value={g.autoArchiveDays} onChange={(e) => update({ autoArchiveDays: Number(e.target.value) })} className="mt-1 rounded-lg border border-zinc-200 px-3 py-1.5">
               {ARCHIVE.map((a) => (
                 <option key={a.v} value={a.v}>

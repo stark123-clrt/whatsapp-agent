@@ -73,7 +73,7 @@ export function CampaignComments({ campaignId, enabled, approval }: { campaignId
               : "Réponses aux commentaires désactivées dans les réglages de la campagne (étape « Les interactions »)."}
           </p>
         </div>
-        <div className="flex gap-1 rounded-xl border border-zinc-200 bg-white p-1 text-sm">
+        <div className="flex gap-1 rounded-lg border border-zinc-200 bg-white p-1 text-sm">
           <button onClick={() => setFilter("todo")} className={`rounded-lg px-3 py-1 ${filter === "todo" ? "bg-zinc-100 font-semibold" : "text-zinc-500"}`}>
             À traiter {todo.length > 0 && <span className="ml-1 rounded-md bg-amber-100 px-1.5 text-xs text-amber-700">{todo.length}</span>}
           </button>
@@ -84,7 +84,7 @@ export function CampaignComments({ campaignId, enabled, approval }: { campaignId
       </div>
 
       {list && shown.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-8 text-center text-sm text-zinc-500">
+        <div className="rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-8 text-center text-sm text-zinc-500">
           {filter === "todo" ? "Rien à traiter pour l'instant." : "Aucun commentaire pour l'instant sous les publications de cette campagne."}
         </div>
       )}
@@ -161,7 +161,7 @@ function CommentCard({ c, onDone }: { c: Comment; onDone: () => void }) {
         </div>
       ) : (
         (c.replyText || c.dmText) && (
-          <div className="mt-3 space-y-1.5 rounded-xl bg-zinc-50 p-3 text-sm">
+          <div className="mt-3 space-y-1.5 rounded-lg bg-zinc-50 p-3 text-sm">
             {c.replyText && (
               <p>
                 <span className="text-xs font-semibold text-zinc-500">Réponse : </span>

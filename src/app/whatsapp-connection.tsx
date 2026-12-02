@@ -50,7 +50,7 @@ export function WhatsAppConnection() {
   const status = state?.status ?? "idle";
 
   return (
-    <section className="w-full rounded-xl border border-zinc-200 bg-white p-6">
+    <section className="w-full rounded-lg border border-zinc-200 bg-white p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-zinc-900">Compte WhatsApp</h2>
         <span className="flex items-center gap-2 text-sm text-zinc-600">
@@ -113,7 +113,7 @@ export function WhatsAppConnection() {
           <button
             onClick={() => post("/api/whatsapp/connect")}
             disabled={busy}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
             Reconnecter
           </button>

@@ -167,7 +167,7 @@ export function ConversationMenu({ chat, knownTags, onChanged, onClose, notify }
             <button className="fixed inset-0 z-30 cursor-default" aria-label="Fermer le menu" onClick={() => setOpen(false)} />
             <div
               role="menu"
-              className="absolute top-11 right-0 z-40 max-h-[75vh] w-80 overflow-y-auto rounded-xl border border-zinc-200 bg-white py-1.5 shadow-xl"
+              className="absolute top-11 right-0 z-40 max-h-[75vh] w-80 overflow-y-auto rounded-lg border border-zinc-200 bg-white py-1.5 shadow-xl"
             >
               {sections.map((items, i) => (
                 <div key={i} className={i > 0 ? "mt-1.5 border-t border-zinc-100 pt-1.5" : ""}>
@@ -217,7 +217,7 @@ export function ConversationMenu({ chat, knownTags, onChanged, onClose, notify }
           </p>
           <p className="mt-2 text-sm text-zinc-600">Conseil : télécharge d&apos;abord la transcription pour garder une trace.</p>
           <div className="mt-5 flex flex-col gap-2">
-            <button onClick={() => remove(true)} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800">
+            <button onClick={() => remove(true)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
               <UiIcon name="file" size={15} className="mr-1.5 inline-block align-[-3px]" />Exporter la transcription puis supprimer
             </button>
             <button onClick={() => remove(false)} className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">

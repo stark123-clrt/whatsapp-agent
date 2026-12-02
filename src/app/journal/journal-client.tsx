@@ -76,11 +76,11 @@ export function JournalClient() {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Journal des erreurs</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Journal des erreurs</h1>
           <p className="mt-1 text-zinc-500">Ce qui a empêché l&apos;application de travailler (canal déconnecté, réponse IA bloquée, publication ratée…) et comment le régler.</p>
         </div>
         {status !== "resolved" && openCount > 0 && (
-          <button onClick={() => resolve("all")} className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50">
+          <button onClick={() => resolve("all")} className="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50">
             <Icon name="check" size={16} className="mr-1 inline-block align-[-3px]" />
             Tout marquer comme réglé
           </button>
@@ -109,7 +109,7 @@ export function JournalClient() {
         </select>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+      <div className="mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-white">
         {errors === null ? (
           <p className="p-8 text-center text-sm text-zinc-400">Chargement…</p>
         ) : errors.length === 0 ? (

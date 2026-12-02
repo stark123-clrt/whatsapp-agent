@@ -59,7 +59,7 @@ export function AgentsClient() {
     <main className="mx-auto w-full max-w-6xl px-8 py-10">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Agents IA</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Agents IA</h1>
           <p className="mt-1 text-zinc-600">Tes agents IA : leurs instructions, leurs connaissances et leur façon de répondre.</p>
         </div>
         <button onClick={() => setCreating(true)} className="rounded-md bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700">
@@ -82,7 +82,7 @@ export function AgentsClient() {
           placeholder="Rechercher des agents…"
           className="w-64 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-600"
         />
-        <div className="flex rounded-xl border border-zinc-200 bg-white p-1 text-sm">
+        <div className="flex rounded-lg border border-zinc-200 bg-white p-1 text-sm">
           {(["all", "active", "paused"] as const).map((f) => (
             <button
               key={f}
@@ -95,10 +95,10 @@ export function AgentsClient() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-200 bg-white">
         <table className="w-full text-sm whitespace-nowrap">
           <thead>
-            <tr className="border-b border-zinc-200 text-left text-xs tracking-wide text-zinc-500 uppercase">
+            <tr className="border-b border-zinc-200 text-left text-sm font-medium text-zinc-500">
               <th className="px-5 py-3 font-semibold">Agent</th>
               <th className="px-3 py-3 font-semibold">Langue</th>
               <th className="px-3 py-3 font-semibold">Modèle</th>
@@ -241,7 +241,7 @@ function DeleteAgentModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
       <div className="w-full max-w-lg rounded-lg bg-white p-7 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-medium text-zinc-800">Supprimer l&apos;agent « {agent.name} » ?</h2>
-        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
           <UiIcon name="bulb" size={15} className="mr-1 inline-block align-[-3px]" /><strong>Tu peux plutôt le désactiver</strong> : il ne répond plus, mais tu gardes ses instructions et ses connaissances pour le réactiver plus tard.
           <button onClick={deactivate} disabled={busy} className="mt-2 block rounded-lg bg-white px-3 py-1.5 font-medium ring-1 ring-blue-300 hover:bg-blue-100">
             Désactiver plutôt
@@ -253,7 +253,7 @@ function DeleteAgentModal({
         </p>
         <label className="mt-4 block text-sm font-medium text-zinc-700">
           Qui reprend ses {chatCount ?? "…"} discussion{chatCount === 1 ? "" : "s"} ?
-          <select value={target} onChange={(e) => setTarget(e.target.value)} className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm">
+          <select value={target} onChange={(e) => setTarget(e.target.value)} className="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm">
             {others.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -266,7 +266,7 @@ function DeleteAgentModal({
           <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={remove} disabled={busy} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:bg-red-300">
+          <button onClick={remove} disabled={busy} className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:bg-red-300">
             Supprimer l&apos;agent
           </button>
         </div>
@@ -296,12 +296,12 @@ function Preparation({ a }: { a: AgentWithStats }) {
 
 function Card({ label, value, icon }: { label: string; value: number; icon: IconName }) {
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white px-5 py-4">
+    <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-5 py-4">
       <div>
-        <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
+        <p className="text-sm font-medium text-zinc-500">{label}</p>
         <p className="mt-1 text-2xl font-bold">{value}</p>
       </div>
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-50 text-zinc-600"><UiIcon name={icon} size={20} className="" /></span>
+      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-zinc-50 text-zinc-600"><UiIcon name={icon} size={20} className="" /></span>
     </div>
   );
 }
@@ -359,7 +359,7 @@ function WhoAnswers({ agents }: { agents: AgentWithStats[] }) {
   const autoLabel = main ? `Automatique : agent principal (${main.name}${main.status === "paused" ? ", en pause" : ""})` : active.length === 1 ? `Automatique (${active[0].name})` : "Automatique (personne)";
 
   return (
-    <section className="mt-4 rounded-2xl border border-zinc-200 bg-white">
+    <section className="mt-4 rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-3.5">
         <div>
           <p className="font-semibold">Qui répond aux nouvelles conversations</p>

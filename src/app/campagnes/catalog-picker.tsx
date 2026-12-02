@@ -96,7 +96,7 @@ export function CatalogPicker({
   if (!agentId) return <p className="text-sm text-zinc-500">Choisis d&apos;abord l&apos;agent (étape 1).</p>;
 
   return (
-    <div className="rounded-xl border border-zinc-200">
+    <div className="rounded-lg border border-zinc-200">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold">Produits du site</p>
@@ -134,7 +134,7 @@ export function CatalogPicker({
           <input className={field} placeholder="Lien de la fiche produit" value={manual.url} onChange={(e) => setManual({ ...manual, url: e.target.value })} />
           <input className={`${field} col-span-2`} placeholder="Lien de la photo (clic droit sur l'image du site → Copier l'adresse de l'image)" value={manual.imageUrl} onChange={(e) => setManual({ ...manual, imageUrl: e.target.value })} />
           <div className="col-span-2 flex justify-end">
-            <button type="button" onClick={addManual} disabled={!manual.title.trim()} className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40">
+            <button type="button" onClick={addManual} disabled={!manual.title.trim()} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40">
               Ajouter le produit
             </button>
           </div>

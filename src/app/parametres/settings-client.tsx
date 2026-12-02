@@ -55,11 +55,11 @@ export function SettingsClient({ section }: { section: string }) {
   return (
     <div className="flex min-h-full shrink-0">
       <aside className="sticky top-0 h-svh w-72 shrink-0 self-start overflow-y-auto border-r border-zinc-200/80 bg-white/80 px-5 py-8 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <h1 className="text-2xl font-bold">Paramètres</h1>
+        <h1 className="text-2xl font-medium text-zinc-900">Paramètres</h1>
         <p className="mt-1 text-sm text-zinc-500">Configure ton espace de travail.</p>
         {GROUPS.map((g) => (
           <div key={g.title} className="mt-6">
-            <p className="px-3 text-xs font-semibold tracking-wide text-zinc-400 uppercase">{g.title}</p>
+            <p className="px-3 text-sm font-medium text-zinc-500">{g.title}</p>
             <ul className="mt-2 space-y-0.5">
               {g.items.map((s) => (
                 <li key={s.id}>
@@ -97,7 +97,7 @@ export function SettingsClient({ section }: { section: string }) {
         ) : (
           <div>
             <h2 className="text-2xl font-bold">{current.label}</h2>
-            <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center text-sm text-zinc-500">
+            <div className="mt-6 rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-12 text-center text-sm text-zinc-500">
               Cette section arrive bientôt.
             </div>
           </div>

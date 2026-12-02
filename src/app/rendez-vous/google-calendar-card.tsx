@@ -51,9 +51,9 @@ export function GoogleCalendarCard({ onChange }: { onChange: () => void }) {
   if (!s) return null;
 
   return (
-    <div className="mt-5 rounded-2xl border border-zinc-200 bg-white px-4 py-3">
+    <div className="mt-5 rounded-lg border border-zinc-200 bg-white px-4 py-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+        <span className="flex size-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
           <Icon name="calendar" size={18} />
         </span>
         <div className="min-w-0 flex-1">

@@ -16,7 +16,7 @@ const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("fr
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3">
+    <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
       <p className="text-xs text-zinc-500">{label}</p>
       <p className="mt-0.5 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">{value}</p>
       {hint && <p className="text-[11px] text-zinc-400">{hint}</p>}
@@ -136,7 +136,7 @@ export function InstagramDashboard() {
   const t = s.totals;
   const gained = s.gained ?? t.newFollowers;
   return (
-    <section className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+    <section className="mt-6 rounded-lg border border-zinc-200 bg-white p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">Performances Instagram</h2>
         <div className="flex items-center gap-3 text-xs text-zinc-500">
@@ -157,7 +157,7 @@ export function InstagramDashboard() {
       </div>
 
       {table ? (
-        <div className="mt-5 max-h-80 overflow-auto rounded-xl border border-zinc-100">
+        <div className="mt-5 max-h-80 overflow-auto rounded-lg border border-zinc-100">
           <table className="w-full text-left text-xs tabular-nums">
             <thead className="sticky top-0 bg-zinc-50 text-zinc-500">
               <tr>

@@ -163,7 +163,7 @@ export function WidgetManager({
         <button
           onClick={() => setS(saved)}
           disabled={!dirty || busy}
-          className="rounded-xl px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 disabled:hover:bg-transparent"
+          className="rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 disabled:hover:bg-transparent"
         >
           Annuler les modifications
         </button>
@@ -257,7 +257,7 @@ export function WidgetManager({
                       (s.name || "?").charAt(0).toUpperCase()
                     )}
                   </span>
-                  <label className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+                  <label className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
                     {s.logo ? "Changer" : "Importer un logo"}
                     <input
                       type="file"
@@ -365,7 +365,7 @@ export function WidgetManager({
                 }}
               />
               {s.proactive.enabled && (
-                <div className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
+                <div className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50/60 p-4">
                   <Labeled label="Message">
                     <textarea className={`${inputClass} resize-none`} rows={2} maxLength={200} value={s.proactive.message} onChange={(e) => set({ proactive: { ...s.proactive, message: e.target.value } })} />
                   </Labeled>
@@ -440,7 +440,7 @@ export function WidgetManager({
                 }}
               />
               {s.lead.enabled && (
-                <div className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
+                <div className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50/60 p-4">
                   <Labeled label="Titre">
                     <input className={inputClass} maxLength={60} value={s.lead.title} onChange={(e) => set({ lead: { ...s.lead, title: e.target.value } })} />
                   </Labeled>
@@ -496,7 +496,7 @@ export function WidgetManager({
         {/* Aperçu */}
         <aside className="hidden w-[460px] shrink-0 flex-col border-l border-zinc-200 bg-zinc-100/70 p-5 xl:flex">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Aperçu en direct</p>
+            <p className="text-sm font-medium text-zinc-500">Aperçu en direct</p>
             <Segmented
               value={view === "open" && leadPreview && s.lead.enabled ? "lead" : view}
               onChange={(v) => {
@@ -546,7 +546,7 @@ function Section({ id, title, text, danger, children }: { id: string; title: str
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 py-2 hover:border-zinc-300">
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-zinc-200 px-2.5 py-2 hover:border-zinc-300">
       <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-7 w-7 shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0" />
       <span className="min-w-0">
         <span className="block truncate text-xs text-zinc-600">{label}</span>
@@ -585,13 +585,13 @@ function RowsEditor({ values, max, placeholder, onChange }: { values: string[]; 
             placeholder={placeholder}
             onChange={(e) => onChange(values.map((x, j) => (j === i ? e.target.value : x)))}
           />
-          <button onClick={() => onChange(values.filter((_, j) => j !== i))} aria-label="Retirer" className="rounded-xl px-3 text-zinc-400 hover:bg-red-50 hover:text-red-600">
+          <button onClick={() => onChange(values.filter((_, j) => j !== i))} aria-label="Retirer" className="rounded-lg px-3 text-zinc-400 hover:bg-red-50 hover:text-red-600">
             ✕
           </button>
         </div>
       ))}
       {values.length < max && (
-        <button onClick={() => onChange([...values, ""])} className="rounded-xl border border-dashed border-zinc-300 px-3.5 py-2 text-sm text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50">
+        <button onClick={() => onChange([...values, ""])} className="rounded-lg border border-dashed border-zinc-300 px-3.5 py-2 text-sm text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50">
           + Ajouter une question
         </button>
       )}
@@ -607,7 +607,7 @@ function TagInput({ values, placeholder, onChange }: { values: string[]; placeho
     setDraft("");
   };
   return (
-    <div className="flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2 py-1.5 focus-within:border-zinc-400">
+    <div className="flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2 py-1.5 focus-within:border-zinc-400">
       {values.map((v) => (
         <span key={v} className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 py-1 pr-1 pl-2.5 text-xs font-medium text-zinc-700">
           {v}
@@ -649,7 +649,7 @@ function ActionsEditor({ values, onChange }: { values: ActionButton[]; onChange:
           </select>
           <input className={inputClass} placeholder="Libellé" maxLength={30} value={a.label} onChange={(e) => update(i, { label: e.target.value })} />
           <input className={inputClass} placeholder={ACTION_KINDS.find((k) => k.value === a.kind)?.placeholder} value={a.value} onChange={(e) => update(i, { value: e.target.value })} />
-          <button onClick={() => onChange(values.filter((_, j) => j !== i))} aria-label="Retirer" className="rounded-xl px-3 text-zinc-400 hover:bg-red-50 hover:text-red-600">
+          <button onClick={() => onChange(values.filter((_, j) => j !== i))} aria-label="Retirer" className="rounded-lg px-3 text-zinc-400 hover:bg-red-50 hover:text-red-600">
             ✕
           </button>
         </div>
@@ -657,7 +657,7 @@ function ActionsEditor({ values, onChange }: { values: ActionButton[]; onChange:
       {values.length < 3 && (
         <button
           onClick={() => onChange([...values, { id: Math.random().toString(36).slice(2, 10), kind: "call", label: "Nous appeler", value: "" }])}
-          className="rounded-xl border border-dashed border-zinc-300 px-3.5 py-2 text-sm text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50"
+          className="rounded-lg border border-dashed border-zinc-300 px-3.5 py-2 text-sm text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50"
         >
           + Ajouter un bouton
         </button>
@@ -670,19 +670,19 @@ function CopyBlock({ value, open }: { value: string; open?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-stretch gap-2">
-      <code className="min-w-0 flex-1 truncate rounded-xl bg-zinc-950 px-4 py-3 font-mono text-[12.5px] text-blue-300">{value}</code>
+      <code className="min-w-0 flex-1 truncate rounded-lg bg-zinc-950 px-4 py-3 font-mono text-[12.5px] text-blue-300">{value}</code>
       <button
         onClick={async () => {
           await navigator.clipboard.writeText(value);
           setCopied(true);
           setTimeout(() => setCopied(false), 1600);
         }}
-        className="shrink-0 rounded-xl border border-zinc-200 px-3.5 text-sm font-medium hover:bg-zinc-50"
+        className="shrink-0 rounded-lg border border-zinc-200 px-3.5 text-sm font-medium hover:bg-zinc-50"
       >
         {copied ? "✓ Copié" : "Copier"}
       </button>
       {open && (
-        <a href={value} target="_blank" rel="noreferrer" className="flex shrink-0 items-center rounded-xl border border-zinc-200 px-3.5 text-sm font-medium hover:bg-zinc-50">
+        <a href={value} target="_blank" rel="noreferrer" className="flex shrink-0 items-center rounded-lg border border-zinc-200 px-3.5 text-sm font-medium hover:bg-zinc-50">
           Ouvrir ↗
         </a>
       )}
@@ -703,7 +703,7 @@ function DangerZone({ onDeleted }: { onDeleted: () => void }) {
       </div>
       {confirming ? (
         <div className="flex shrink-0 gap-2">
-          <button onClick={() => setConfirming(false)} className="rounded-xl px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={() => setConfirming(false)} className="rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
             Annuler
           </button>
           <button
@@ -713,13 +713,13 @@ function DangerZone({ onDeleted }: { onDeleted: () => void }) {
               await fetch("/api/widget", { method: "DELETE" });
               onDeleted();
             }}
-            className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
           >
             {busy ? "Suppression…" : "Oui, supprimer"}
           </button>
         </div>
       ) : (
-        <button onClick={() => setConfirming(true)} className="shrink-0 rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+        <button onClick={() => setConfirming(true)} className="shrink-0 rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
           Supprimer
         </button>
       )}

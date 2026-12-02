@@ -170,11 +170,11 @@ export function DealModal({
                     if (id) set({ stageId: id });
                     setNewStage(null);
                   }}
-                  className="shrink-0 rounded-xl bg-zinc-900 px-3 text-sm font-medium text-white disabled:opacity-40"
+                  className="shrink-0 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white disabled:opacity-40"
                 >
                   Créer
                 </button>
-                <button type="button" onClick={() => setNewStage(null)} className="shrink-0 rounded-xl px-2 text-zinc-400 hover:text-zinc-700">
+                <button type="button" onClick={() => setNewStage(null)} className="shrink-0 rounded-lg px-2 text-zinc-400 hover:text-zinc-700">
                   ✕
                 </button>
               </div>
@@ -182,7 +182,7 @@ export function DealModal({
           </div>
           <div>
             <span className={label}>Priorité</span>
-            <div className="grid grid-cols-4 gap-1 rounded-xl bg-zinc-100 p-1">
+            <div className="grid grid-cols-4 gap-1 rounded-lg bg-zinc-100 p-1">
               {(Object.keys(PRIORITY) as DealPriority[]).map((p) => (
                 <button
                   key={p}
@@ -284,7 +284,7 @@ function ContactPicker({ contacts, value, onChange }: { contacts: ContactLite[];
         )}
       </button>
       {open && (
-        <div className="absolute top-full right-0 left-0 z-10 mt-1.5 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl">
+        <div className="absolute top-full right-0 left-0 z-10 mt-1.5 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xl">
           <div className="border-b border-zinc-100 p-2">
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un contact…" className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-600" />
           </div>
@@ -330,7 +330,7 @@ export function Tags({ values, onChange, placeholder = "+ Ajouter des étiquette
     setDraft("");
   };
   return (
-    <div className="flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2 py-1.5 focus-within:border-blue-500">
+    <div className="flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2 py-1.5 focus-within:border-blue-500">
       {values.map((v) => (
         <span key={v} className="inline-flex items-center gap-1 rounded-lg border border-blue-100 bg-blue-50 py-0.5 pr-1 pl-2 text-xs font-medium text-blue-700">
           {v}

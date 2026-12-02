@@ -144,7 +144,7 @@ export function AppointmentsClient() {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Rendez-vous</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Rendez-vous</h1>
           <p className="mt-1 text-zinc-500">Tes types de rendez-vous, les réservations prises par l&apos;IA, par ton équipe ou sur ta page de réservation.</p>
         </div>
         <button
@@ -156,7 +156,7 @@ export function AppointmentsClient() {
         </button>
       </div>
 
-      <div className="mt-6 inline-flex rounded-xl border border-zinc-200 bg-white p-1">
+      <div className="mt-6 inline-flex rounded-lg border border-zinc-200 bg-white p-1">
         {(
           [
             ["appointments", "Rendez-vous", "calendar"],
@@ -181,7 +181,7 @@ export function AppointmentsClient() {
       ) : (
         <>
           {!data.types.length && (
-            <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <div className="mt-5 flex items-center justify-between gap-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
               <span>Commence par créer un type de rendez-vous (durée, horaires) : ton agent IA pourra ensuite proposer des créneaux libres à tes contacts.</span>
               <button onClick={() => (setTab("types"), setEditing("new"))} className="shrink-0 font-semibold underline">
                 Créer un type
@@ -191,12 +191,12 @@ export function AppointmentsClient() {
 
           <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
             {stats.map((s) => (
-              <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3">
+              <div key={s.label} className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-3">
                 <span className={`flex size-10 items-center justify-center rounded-xl ${s.cls}`}>
                   <Icon name={s.icon} size={18} />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{s.label}</p>
+                  <p className="text-sm font-medium text-zinc-500">{s.label}</p>
                   <p className="text-2xl font-bold tabular-nums">{s.value}</p>
                 </div>
               </div>
@@ -251,7 +251,7 @@ export function AppointmentsClient() {
               onMove={setMoving}
             />
           ) : !filtered.length ? (
-            <div className="mt-4 rounded-2xl border border-zinc-200 bg-white px-6 py-14 text-center">
+            <div className="mt-4 rounded-lg border border-zinc-200 bg-white px-6 py-14 text-center">
               <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
                 <Icon name="calendar" size={22} />
               </span>
@@ -266,7 +266,7 @@ export function AppointmentsClient() {
                     {d === today ? "Aujourd'hui · " : ""}
                     {longDay(d)}
                   </h3>
-                  <ul className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+                  <ul className="divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200 bg-white">
                     {list.map((a) => (
                       <ApptRow key={a.id} a={a} now={now} onAct={act} onMove={() => setMoving(a)} />
                     ))}
@@ -362,7 +362,7 @@ function ApptRow({ a, now, onAct, onMove }: { a: Appt; now: number; onAct: (id: 
         {menu && (
           <>
             <button className="fixed inset-0 z-10 cursor-default" aria-label="Fermer" onClick={() => setMenu(false)} />
-            <div className="absolute right-0 z-20 mt-1 w-52 rounded-xl border border-zinc-200 bg-white py-1 shadow-lg">
+            <div className="absolute right-0 z-20 mt-1 w-52 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
               {items.map(([l, fn]) => (
                 <button
                   key={l}
@@ -391,7 +391,7 @@ function WeekView({ appts, monday, today, setMonday, onMove }: { appts: Appt[]; 
   const days = Array.from({ length: 7 }, (_, i) => shift(monday, i));
   const label = `${new Date(`${days[0]}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" })} – ${new Date(`${days[6]}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`;
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+    <div className="mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-center gap-2 border-b border-zinc-100 px-4 py-2.5">
         <button onClick={() => setMonday(shift(monday, -7))} className="rounded-lg border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50" aria-label="Semaine précédente">
           ‹
@@ -467,7 +467,7 @@ function TypesTab({
 }) {
   if (!types.length) {
     return (
-      <div className="mt-5 rounded-2xl border border-zinc-200 bg-white px-6 py-14 text-center">
+      <div className="mt-5 rounded-lg border border-zinc-200 bg-white px-6 py-14 text-center">
         <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
           <Icon name="clock" size={22} />
         </span>

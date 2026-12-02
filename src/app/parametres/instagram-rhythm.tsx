@@ -49,7 +49,7 @@ export function InstagramRhythm() {
   const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => i + from);
 
   return (
-    <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
+    <div className="mt-5 rounded-lg border border-zinc-200 bg-zinc-50/60 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold">Plafonds de sécurité (toutes campagnes)</p>
@@ -111,7 +111,7 @@ export function InstagramRhythm() {
       </p>
       {(dirty || flash) && (
         <div className="mt-3 flex justify-end">
-          <button onClick={save} disabled={busy || !dirty} className="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60">
+          <button onClick={save} disabled={busy || !dirty} className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white disabled:opacity-60">
             {flash ? "✓ Enregistré" : busy ? "Enregistrement…" : "Enregistrer les plafonds"}
           </button>
         </div>

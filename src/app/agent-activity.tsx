@@ -37,7 +37,7 @@ export function AgentActivity() {
   const { settings, aiConfigured, log } = data;
 
   return (
-    <section className="w-full rounded-xl border border-zinc-200 bg-white p-6">
+    <section className="w-full rounded-lg border border-zinc-200 bg-white p-6">
       <h2 className="text-lg font-semibold text-zinc-900">Activité de l&apos;agent</h2>
 
       <dl className="mt-4 space-y-1 text-sm">

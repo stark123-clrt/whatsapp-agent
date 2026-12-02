@@ -19,7 +19,7 @@ export type AgentLite = { id: number; name: string; status: "active" | "paused";
 
 const STEPS = ["L'essentiel", "Le contenu", "Les interactions", "La validation"];
 const field = "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15";
-const label = "mb-1.5 block text-[11px] font-semibold tracking-wide text-zinc-500 uppercase";
+const label = "mb-1.5 block text-sm text-zinc-800";
 /** « ubfparis.com » → « https://ubfparis.com » */
 const withScheme = (v: string | null | undefined) => {
   const t = (v ?? "").trim();
@@ -178,7 +178,7 @@ export function CampaignWizard({
                   <input className={field} value={s.link} onChange={(e) => set({ link: e.target.value.trim() })} onBlur={() => set({ link: withScheme(s.link) })} placeholder="https://votre-site.fr/collection" />
                   <p className="mt-1 text-xs text-zinc-500">Ajouté en autocollant cliquable sur les stories, et envoyé en message privé. Un suivi est ajouté pour mesurer les visites venues d&apos;Instagram.</p>
                 </div>
-                <div className="rounded-xl border border-zinc-200 p-4">
+                <div className="rounded-lg border border-zinc-200 p-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <p className="text-sm font-medium">Mettre en avant une offre</p>
@@ -239,7 +239,7 @@ export function CampaignWizard({
                   </div>
                   <div>
                     <span className={label}>Rythme</span>
-                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1">
+                    <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1">
                       {(
                         [
                           ["auto", "Automatique"],
@@ -254,7 +254,7 @@ export function CampaignWizard({
                   </div>
                 </div>
                 {s.rhythm === "auto" ? (
-                  <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-blue-900">
+                  <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-blue-900">
                     <UiIcon name="robot" size={15} className="mr-1 inline-block align-[-3px]" /><strong>L&apos;agent décide</strong> combien publier chaque jour, sous les plafonds du compte (par défaut jusqu&apos;à 3 publications et 10 stories) : il
                     démarre doucement les 2 premières semaines, publie plus quand l&apos;engagement est bon, ralentit quand l&apos;audience décroche. Publications aux heures de forte
                     audience, stories réparties de 9 h à 21 h 30.
@@ -263,7 +263,7 @@ export function CampaignWizard({
                   <>
                     <div>
                       <span className={label}>Contenus par jour</span>
-                      <div className="grid w-80 grid-cols-8 gap-1 rounded-xl bg-zinc-100 p-1">
+                      <div className="grid w-80 grid-cols-8 gap-1 rounded-lg bg-zinc-100 p-1">
                         {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                           <button key={n} type="button" onClick={() => set({ perDay: n })} className={`rounded-lg py-1.5 text-sm ${s.perDay === n ? "bg-white font-semibold shadow-sm" : "text-zinc-500"}`}>
                             {n}
@@ -293,7 +293,7 @@ export function CampaignWizard({
                 </div>
                   </>
                 )}
-                <div className="flex items-start justify-between gap-5 rounded-xl border border-zinc-200 p-4">
+                <div className="flex items-start justify-between gap-5 rounded-lg border border-zinc-200 p-4">
                   <div>
                     <p className="text-sm font-medium">Attirer avant de vendre</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">
@@ -311,14 +311,14 @@ export function CampaignWizard({
                     <p className="mt-1 text-xs text-zinc-500">Chaque contenu montre un produit réel (photo, nom, prix), en rotation. Les stories renvoient vers la fiche du produit.</p>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 py-3 text-sm text-zinc-600">
+                  <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 px-4 py-3 text-sm text-zinc-600">
                     <UiIcon name="palette" size={15} className="mr-1 inline-block align-[-3px]" />Visuels : <strong>cartes aux couleurs de ta marque</strong>, avec ton logo. (Choisis l&apos;objectif « Vendre » pour montrer tes vrais produits.)
                   </div>
                 )}
                 <div>
                   <span className={label}>Logo de la marque (option)</span>
                   <div className="flex items-center gap-3">
-                    <label className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+                    <label className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
                       {logoBusy ? "Envoi…" : s.brand.logo ? "Changer le logo" : "Importer un logo"}
                       <input
                         type="file"
@@ -360,7 +360,7 @@ export function CampaignWizard({
                   </div>
                   <div>
                     <span className={label}>Texte sur la couleur</span>
-                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1">
+                    <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1">
                       {(
                         [
                           ["#ffffff", "Blanc"],
@@ -402,7 +402,7 @@ export function CampaignWizard({
 
             {step === 2 && (
               <>
-                <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+                <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
                   <UiIcon name="chat" size={15} className="mr-1 inline-block align-[-3px]" />L&apos;IA lit les commentaires sous tes publications (toutes les 3 minutes), répond en public et écrit en privé avec le lien. Avec « Je valide chaque contenu », chaque réponse attend aussi ta validation.
                 </div>
                 <Line title="Répondre aux commentaires" text="L'IA répond publiquement, avec le contexte de l'entreprise." checked={s.interactions.replyComments} onChange={(v) => set({ interactions: { ...s.interactions, replyComments: v } })} />
@@ -450,7 +450,7 @@ export function CampaignWizard({
                     </button>
                   ))}
                 </div>
-                <div className="rounded-xl bg-zinc-50 p-4 text-sm leading-relaxed text-zinc-700">
+                <div className="rounded-lg bg-zinc-50 p-4 text-sm leading-relaxed text-zinc-700">
                   <p className="font-semibold text-zinc-900">Résumé</p>
                   <p className="mt-1">
                     « {f.name || "Sans nom"} » avec l&apos;agent <strong>{agent?.name ?? "?"}</strong>, du {f.startsOn} au {f.endsOn}. Objectif : {OBJECTIVES[s.objective].toLowerCase()}.
@@ -468,7 +468,7 @@ export function CampaignWizard({
 
           <div className="flex items-center gap-2 border-t border-zinc-200 px-7 py-3.5">
             {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
-            <button onClick={step === 0 ? onClose : () => setStep(step - 1)} className="ml-auto rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+            <button onClick={step === 0 ? onClose : () => setStep(step - 1)} className="ml-auto rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
               {step === 0 ? "Annuler" : "← Retour"}
             </button>
             {step < STEPS.length - 1 ? (
@@ -484,7 +484,7 @@ export function CampaignWizard({
         </div>
 
         <aside className="hidden w-80 shrink-0 flex-col border-l border-zinc-200 bg-zinc-50 p-5 lg:flex">
-          <p className="text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Aperçu d&apos;une carte</p>
+          <p className="text-sm font-medium text-zinc-500">Aperçu d&apos;une carte</p>
           <Preview brand={agent?.name ?? f.name ?? "Votre marque"} settings={s} productId={s.objective === "sales" ? (products.filter(usable).find((p) => !s.productIds.length || s.productIds.includes(p.id))?.id ?? null) : null} />
           <p className="mt-3 text-xs leading-relaxed text-zinc-500">
             Le texte réel est écrit par l&apos;IA pour chaque contenu.{s.objective === "sales" ? " Le prix affiché est revérifié sur le site juste avant chaque publication." : ""}
@@ -497,7 +497,7 @@ export function CampaignWizard({
 
 function Line({ title, text, checked, onChange }: { title: string; text: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div className="flex items-start justify-between gap-5 rounded-xl border border-zinc-200 p-4">
+    <div className="flex items-start justify-between gap-5 rounded-lg border border-zinc-200 p-4">
       <div>
         <p className="text-sm font-medium">{title}</p>
         <p className="mt-0.5 text-xs text-zinc-500">{text}</p>
@@ -550,7 +550,7 @@ function Preview({ brand, settings: s, productId }: { brand: string; settings: C
     // eslint-disable-next-line react-hooks/exhaustive-deps -- « key » résume toutes les valeurs utilisées
   }, [key]);
   return (
-    <div className="mt-3 overflow-hidden rounded-xl bg-zinc-200 shadow-sm" style={{ aspectRatio: "4 / 5" }}>
+    <div className="mt-3 overflow-hidden rounded-lg bg-zinc-200 shadow-sm" style={{ aspectRatio: "4 / 5" }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- image générée à la volée */}
       {src && <img src={src} alt="Aperçu" className="h-full w-full object-cover" />}
     </div>

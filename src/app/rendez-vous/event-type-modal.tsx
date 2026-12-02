@@ -99,7 +99,7 @@ export const NEW_TYPE: Omit<EventType, "id" | "slug"> = {
 };
 
 const input = "w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-blue-400";
-const label = "block text-xs font-semibold tracking-wide text-zinc-500 uppercase";
+const label = "block text-sm text-zinc-800";
 
 function Ranges({ value, onChange }: { value: Range[]; onChange: (v: Range[]) => void }) {
   if (!value.length) {
@@ -300,7 +300,7 @@ export function EventTypeModal({ initial, onClose, onSaved }: { initial: EventTy
               </div>
             </div>
             {tab === "weekly" ? (
-              <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200">
+              <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
                 {DAYS.map(([k, l]) => (
                   <div key={k} className="flex items-start gap-4 px-4 py-2.5">
                     <span className="w-24 pt-1 text-sm font-medium">{l}</span>
@@ -314,7 +314,7 @@ export function EventTypeModal({ initial, onClose, onSaved }: { initial: EventTy
                 {Object.keys(t.overrides)
                   .sort()
                   .map((d) => (
-                    <div key={d} className="flex items-start gap-4 rounded-xl border border-zinc-200 px-4 py-2.5">
+                    <div key={d} className="flex items-start gap-4 rounded-lg border border-zinc-200 px-4 py-2.5">
                       <span className="w-40 pt-1 text-sm font-medium first-letter:uppercase">{new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
                       <div className="flex-1">
                         <Ranges value={t.overrides[d]} onChange={(v) => set({ overrides: { ...t.overrides, [d]: v } })} />

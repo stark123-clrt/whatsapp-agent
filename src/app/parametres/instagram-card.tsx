@@ -38,7 +38,7 @@ export function InstagramCard() {
   const connected = s?.status === "connected";
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-start justify-between gap-6 px-6 py-5">
         <div>
           <h3 className="flex items-center gap-2 font-semibold">
@@ -49,7 +49,7 @@ export function InstagramCard() {
           </p>
         </div>
         {!connected && !s?.disabled && (
-          <button onClick={() => setOpen(true)} className="shrink-0 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50">
+          <button onClick={() => setOpen(true)} className="shrink-0 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50">
             Connecter
           </button>
         )}
@@ -151,7 +151,7 @@ function ConnectInstagram({ state, onClose, onChanged }: { state: State | null; 
           <div className="mt-6 text-center">
             <p className="font-medium text-blue-700"><UiIcon name="checkCircle" size={16} className="mr-1 inline-block align-[-3px]" />Connecté : @{state?.username}</p>
             <p className="mt-2 text-sm text-zinc-500">Les messages privés arrivent dans Discussions. Choisis l&apos;agent d&apos;Instagram dans Agents IA → Qui répond.</p>
-            <button onClick={onClose} className="mt-5 rounded-xl bg-zinc-900 px-5 py-2 text-sm font-medium text-white">
+            <button onClick={onClose} className="mt-5 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white">
               Fermer
             </button>
           </div>
@@ -163,7 +163,7 @@ function ConnectInstagram({ state, onClose, onChanged }: { state: State | null; 
                 : "Instagram veut vérifier que c'est bien toi : saisis le code qu'il vient d'envoyer par e-mail ou par SMS."}
             </p>
             <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" placeholder="123456" className={`${input} text-center font-mono text-2xl tracking-[0.3em]`} />
-            <button disabled={sending || code.replace(/\D/g, "").length < 4} className="mt-4 w-full rounded-xl bg-zinc-900 py-2.5 text-sm font-semibold text-white disabled:bg-zinc-300">
+            <button disabled={sending || code.replace(/\D/g, "").length < 4} className="mt-4 w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white disabled:opacity-50">
               {sending ? "Vérification…" : "Valider le code"}
             </button>
           </form>
@@ -174,10 +174,10 @@ function ConnectInstagram({ state, onClose, onChanged }: { state: State | null; 
           </div>
         ) : (
           <form onSubmit={login} className="mt-5 space-y-4">
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
               <UiIcon name="alert" size={15} className="mr-1 inline-block align-[-3px]" />Connexion <strong>non officielle</strong> : Instagram peut limiter un compte trop automatisé. Commence avec un <strong>compte de test</strong>, et laisse l&apos;IA répondre seulement aux personnes qui t&apos;écrivent.
             </div>
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 text-sm">
+            <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1 text-sm">
               {(
                 [
                   ["password", "Identifiant"],
@@ -230,7 +230,7 @@ function ConnectInstagram({ state, onClose, onChanged }: { state: State | null; 
               </>
             ) : (
               <div className="space-y-3">
-                <ol className="list-decimal space-y-1 rounded-xl bg-zinc-50 py-3 pr-3 pl-8 text-xs leading-relaxed text-zinc-600">
+                <ol className="list-decimal space-y-1 rounded-lg bg-zinc-50 py-3 pr-3 pl-8 text-xs leading-relaxed text-zinc-600">
                   <li>
                     Sur un ordinateur, ouvre <strong>instagram.com</strong> dans Chrome et connecte-toi au compte.
                   </li>
@@ -252,7 +252,7 @@ function ConnectInstagram({ state, onClose, onChanged }: { state: State | null; 
               <UiIcon name="lock" size={13} className="mr-1 inline-block align-[-3px]" />{method === "password" ? "Le mot de passe sert uniquement à la connexion et n'est jamais enregistré" : "La session n'est jamais affichée ni partagée"} : seule la session Instagram est conservée, sur ton serveur.
             </p>
             {(error || state?.error) && <p className="text-sm text-red-600">{error ?? state?.error}</p>}
-            <button disabled={sending || (method === "password" ? !username.trim() || !password : sessionid.trim().length < 20)} className="w-full rounded-xl bg-gradient-to-r from-amber-500 via-pink-500 to-blue-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+            <button disabled={sending || (method === "password" ? !username.trim() || !password : sessionid.trim().length < 20)} className="w-full rounded-lg bg-gradient-to-r from-amber-500 via-pink-500 to-blue-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
               {sending ? "Connexion…" : "Se connecter"}
             </button>
           </form>
@@ -260,7 +260,7 @@ function ConnectInstagram({ state, onClose, onChanged }: { state: State | null; 
 
         {status !== "connected" && (
           <div className="mt-4 text-center">
-            <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+            <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
               Fermer
             </button>
           </div>

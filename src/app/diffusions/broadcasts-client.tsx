@@ -79,17 +79,17 @@ export function BroadcastsClient() {
   const count = (st: BroadcastStatus) => all.filter((b) => b.status === st).length;
   const shown = all.filter((b) => (tab === "all" || b.status === tab) && (!q.trim() || b.name.toLowerCase().includes(q.trim().toLowerCase())));
   const tiles = [
-    { label: "TOTAL", value: all.length, icon: "megaphone" as const, cls: "bg-blue-50 text-blue-700" },
-    { label: "EN COURS D'ENVOI", value: count("sending"), icon: "spark" as const, cls: "bg-blue-50 text-blue-700" },
-    { label: "PROGRAMMÉES", value: count("scheduled"), icon: "calendar" as const, cls: "bg-sky-50 text-sky-700" },
-    { label: "BROUILLONS", value: count("draft"), icon: "pen" as const, cls: "bg-zinc-100 text-zinc-600" },
+    { label: "Total", value: all.length, icon: "megaphone" as const, cls: "bg-blue-50 text-blue-700" },
+    { label: "En cours d'envoi", value: count("sending"), icon: "spark" as const, cls: "bg-blue-50 text-blue-700" },
+    { label: "Programmées", value: count("scheduled"), icon: "calendar" as const, cls: "bg-sky-50 text-sky-700" },
+    { label: "Brouillons", value: count("draft"), icon: "pen" as const, cls: "bg-zinc-100 text-zinc-600" },
   ];
 
   return (
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Diffusions</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Diffusions</h1>
           <p className="mt-1 text-zinc-500">Envois groupés sur WhatsApp : audience, message, réponses et planification au même endroit.</p>
         </div>
         <button onClick={create} disabled={busy} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
@@ -98,7 +98,7 @@ export function BroadcastsClient() {
       </div>
 
       {data && !data.whatsapp.connected && (
-        <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mt-5 flex items-center justify-between gap-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span>WhatsApp n&apos;est pas connecté : tu peux préparer des diffusions, elles partiront à la reconnexion.</span>
           <Link href="/parametres?section=channels" className="shrink-0 font-semibold underline">
             Connecter
@@ -108,9 +108,9 @@ export function BroadcastsClient() {
 
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+          <div key={t.label} className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white p-4">
             <div>
-              <p className="text-xs font-semibold tracking-wide text-zinc-500">{t.label}</p>
+              <p className="text-sm font-medium text-zinc-500">{t.label}</p>
               <p className="mt-1 text-3xl font-bold tabular-nums">{t.value}</p>
             </div>
             <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${t.cls}`}>
@@ -127,29 +127,29 @@ export function BroadcastsClient() {
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher des diffusions…" className="h-10 w-72 rounded-md border border-zinc-300 bg-white px-3.5 text-sm outline-none focus:border-blue-600" />
-        <div className="flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 text-sm">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-200 bg-zinc-100/80 p-1 text-sm">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)} className={`rounded-lg px-3 py-1 font-medium ${tab === t.id ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"}`}>
+            <button key={t.id} onClick={() => setTab(t.id)} className={`rounded-lg px-3 py-1 font-medium ${tab === t.id ? "bg-blue-50 text-blue-600" : "text-zinc-500 hover:text-zinc-800"}`}>
               {t.label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-200 bg-white">
         <table className="w-full min-w-[56rem] text-left text-sm">
-          <thead className="border-b border-zinc-100 text-xs font-semibold tracking-wide text-zinc-500">
+          <thead className="border-b border-zinc-100 text-sm font-medium text-zinc-500">
             <tr>
-              <th className="px-5 py-3">DIFFUSION</th>
-              <th className="px-3 py-3 text-right">AUDIENCE</th>
-              <th className="px-3 py-3 text-right">ENVOYÉS</th>
-              <th className="px-3 py-3 text-right">LUS</th>
-              <th className="px-3 py-3 text-right">RÉPONSES</th>
-              <th className="px-3 py-3 text-right">TAUX</th>
-              <th className="px-3 py-3">STATUT</th>
-              <th className="px-3 py-3">CRÉÉE</th>
-              <th className="px-3 py-3">MODIFIÉE</th>
-              <th className="px-5 py-3 text-right">ACTIONS</th>
+              <th className="px-5 py-3">Diffusion</th>
+              <th className="px-3 py-3 text-right">Audience</th>
+              <th className="px-3 py-3 text-right">Envoyés</th>
+              <th className="px-3 py-3 text-right">Lus</th>
+              <th className="px-3 py-3 text-right">Réponses</th>
+              <th className="px-3 py-3 text-right">Taux</th>
+              <th className="px-3 py-3">Statut</th>
+              <th className="px-3 py-3">Créée</th>
+              <th className="px-3 py-3">Modifiée</th>
+              <th className="px-5 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>

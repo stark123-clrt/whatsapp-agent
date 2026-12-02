@@ -42,7 +42,7 @@ export function CampaignsClient() {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Campagnes</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Campagnes</h1>
           <p className="mt-1 text-zinc-500">L&apos;IA publie pour ta marque sur Instagram : publications et stories, à ton rythme.</p>
         </div>
         <button onClick={() => setCreating(true)} disabled={!data} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -51,7 +51,7 @@ export function CampaignsClient() {
       </div>
 
       {data && !data.instagram.connected && (
-        <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mt-5 flex items-center justify-between gap-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span><UiIcon name="instagram" size={15} className="mr-1 inline-block align-[-3px]" />Instagram n&apos;est pas connecté : tu peux préparer des campagnes, mais rien ne sera publié tant que le compte n&apos;est pas connecté.</span>
           <Link href="/parametres?section=channels" className="shrink-0 font-semibold underline">
             Connecter
@@ -62,8 +62,8 @@ export function CampaignsClient() {
       {data?.instagram.connected && <InstagramDashboard />}
 
       {data && data.campaigns.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center rounded-2xl border border-zinc-200 bg-white px-6 py-16 text-center shadow-sm">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><UiIcon name="sparkles" size={26} className="" /></span>
+        <div className="mt-6 flex flex-col items-center rounded-lg border border-zinc-200 bg-white px-6 py-16 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><UiIcon name="sparkles" size={26} className="" /></span>
           <p className="mt-4 text-lg font-semibold">Aucune campagne pour le moment</p>
           <p className="mt-1 max-w-md text-sm text-zinc-500">
             Crée ta première campagne : l&apos;IA, qui connaît déjà ton entreprise, prépare tes contenus chaque jour avec leurs visuels. Tu valides, elle publie.
@@ -75,12 +75,12 @@ export function CampaignsClient() {
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {!data &&
-            [0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-2xl bg-white" />)}
+            [0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-lg bg-white" />)}
           {data?.campaigns.map((c) => {
             const n = data.counts[c.id] ?? {};
             const agent = data.agents.find((a) => a.id === c.agentId);
             return (
-              <Link key={c.id} href={`/campagnes/${c.id}`} className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <Link key={c.id} href={`/campagnes/${c.id}`} className="group rounded-lg border border-zinc-200 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-lg font-semibold group-hover:text-blue-700">{c.name}</p>
@@ -122,7 +122,7 @@ export function CampaignsClient() {
 
 function Stat({ n, label, tone = "" }: { n: number; label: string; tone?: string }) {
   return (
-    <div className="rounded-xl bg-zinc-50 py-2">
+    <div className="rounded-lg bg-zinc-50 py-2">
       <p className={`text-xl font-bold tabular-nums ${tone}`}>{n}</p>
       <p className="text-[11px] text-zinc-500">{label}</p>
     </div>

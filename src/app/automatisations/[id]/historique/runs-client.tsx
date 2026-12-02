@@ -47,7 +47,7 @@ export function RunsClient({ id }: { id: number }) {
       <Link href={`/automatisations/${id}`} className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800">
         ‹ Retour à l&apos;éditeur
       </Link>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">Historique des exécutions</h1>
+      <h1 className="mt-2 text-2xl font-medium text-zinc-900">Historique des exécutions</h1>
       <p className="mt-1 text-zinc-500">{auto?.name ?? "…"}</p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -60,9 +60,9 @@ export function RunsClient({ id }: { id: number }) {
       {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
           <table className="w-full text-sm">
-            <thead className="bg-zinc-50 text-left text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+            <thead className="bg-zinc-50 text-left text-sm font-medium text-zinc-500">
               <tr>
                 <th className="px-4 py-3">Statut</th>
                 <th className="px-4 py-3">Déclencheur</th>
@@ -100,7 +100,7 @@ export function RunsClient({ id }: { id: number }) {
             </tbody>
           </table>
         </div>
-        <aside className="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4">
+        <aside className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-4">
           {run ? (
             <RunDetail run={run} onAction={(a) => act(run.id, a)} />
           ) : (

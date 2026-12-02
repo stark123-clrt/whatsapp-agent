@@ -71,10 +71,10 @@ export function BroadcastDetail({ id }: { id: number }) {
   const toSend = b.stats.total - b.stats.skipped;
   const pct = toSend ? Math.round((done / toSend) * 100) : 0;
   const tiles = [
-    { label: "AUDIENCE", value: b.stats.total || "—", hint: b.stats.skipped ? `${b.stats.skipped} exclus (STOP, pas WhatsApp…)` : b.listName ?? "" },
-    { label: "ENVOYÉS", value: b.stats.sent, hint: b.stats.failed ? `${b.stats.failed} échec(s)` : `${b.stats.pending} en attente` },
-    { label: "LUS", value: b.stats.read, hint: `${b.stats.delivered} livrés` },
-    { label: "RÉPONSES", value: b.stats.replied, hint: b.stats.sent ? `${Math.round((b.stats.replied / b.stats.sent) * 100)} % · ${b.stats.optout} STOP` : "" },
+    { label: "Audience", value: b.stats.total || "—", hint: b.stats.skipped ? `${b.stats.skipped} exclus (STOP, pas WhatsApp…)` : b.listName ?? "" },
+    { label: "Envoyés", value: b.stats.sent, hint: b.stats.failed ? `${b.stats.failed} échec(s)` : `${b.stats.pending} en attente` },
+    { label: "Lus", value: b.stats.read, hint: `${b.stats.delivered} livrés` },
+    { label: "Réponses", value: b.stats.replied, hint: b.stats.sent ? `${Math.round((b.stats.replied / b.stats.sent) * 100)} % · ${b.stats.optout} STOP` : "" },
   ];
 
   return (
@@ -90,12 +90,12 @@ export function BroadcastDetail({ id }: { id: number }) {
         </div>
         <div className="flex gap-2">
           {b.status === "draft" && (
-            <Link href={`/diffusions/${id}/modifier`} className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+            <Link href={`/diffusions/${id}/modifier`} className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
               <UiIcon name="pen" size={14} className="mr-1 inline-block align-[-3px]" />Continuer la configuration
             </Link>
           )}
           {b.status === "sending" && (
-            <button onClick={() => act("pause")} disabled={busy} className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
+            <button onClick={() => act("pause")} disabled={busy} className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
               <UiIcon name="pause" size={14} className="mr-1 inline-block align-[-3px]" />Mettre en pause
             </button>
           )}
@@ -105,14 +105,14 @@ export function BroadcastDetail({ id }: { id: number }) {
             </button>
           )}
           {["scheduled", "sending", "paused"].includes(b.status) && (
-            <button onClick={() => act("cancel")} disabled={busy} className="rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+            <button onClick={() => act("cancel")} disabled={busy} className="rounded-lg border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
               Annuler
             </button>
           )}
         </div>
       </div>
 
-      <div className="mt-5 rounded-2xl border border-zinc-200 bg-white px-6 py-4 shadow-sm">
+      <div className="mt-5 rounded-lg border border-zinc-200 bg-white px-6 py-4">
         <ol className="flex items-center">
           {PHASES.map((p, i) => (
             <li key={p.id} className="flex flex-1 items-center last:flex-none">
@@ -126,12 +126,12 @@ export function BroadcastDetail({ id }: { id: number }) {
         </ol>
       </div>
 
-      {b.note && <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">{b.note}</p>}
+      {b.note && <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">{b.note}</p>}
 
       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold tracking-wide text-zinc-500">{t.label}</p>
+          <div key={t.label} className="rounded-lg border border-zinc-200 bg-white p-4">
+            <p className="text-sm font-medium text-zinc-500">{t.label}</p>
             <p className="mt-1 text-3xl font-bold tabular-nums">{t.value}</p>
             <p className="truncate text-xs text-zinc-500">{t.hint}</p>
           </div>
@@ -140,15 +140,15 @@ export function BroadcastDetail({ id }: { id: number }) {
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_22rem]">
         <div className="space-y-4">
-          <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold tracking-wide text-zinc-500">MESSAGE D&apos;OUVERTURE</p>
+          <section className="rounded-lg border border-zinc-200 bg-white p-5">
+            <p className="text-sm font-medium text-zinc-500">MESSAGE D&apos;OUVERTURE</p>
             <p className="mt-2 whitespace-pre-wrap text-sm">{s.message || "—"}</p>
             {s.media && <p className="mt-2 text-xs text-zinc-500"><UiIcon name="clip" size={13} className="mr-1 inline-block align-[-3px]" />{s.media.name}</p>}
           </section>
 
-          <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <section className="rounded-lg border border-zinc-200 bg-white p-5">
             <div className="flex items-baseline justify-between">
-              <p className="text-xs font-semibold tracking-wide text-zinc-500">PROGRESSION</p>
+              <p className="text-sm font-medium text-zinc-500">PROGRESSION</p>
               {toSend > 0 && (
                 <p className="text-xs text-zinc-500 tabular-nums">
                   {done} / {toSend} · {pct} %
@@ -199,8 +199,8 @@ export function BroadcastDetail({ id }: { id: number }) {
         </div>
 
         <div className="space-y-4">
-          <section className="rounded-2xl border border-zinc-200 bg-white p-5 text-sm shadow-sm">
-            <p className="text-xs font-semibold tracking-wide text-zinc-500">DÉTAILS</p>
+          <section className="rounded-lg border border-zinc-200 bg-white p-5 text-sm">
+            <p className="text-sm font-medium text-zinc-500">DÉTAILS</p>
             <dl className="mt-3 space-y-2.5">
               <div className="flex justify-between gap-3">
                 <dt className="text-zinc-500">Canal</dt>
@@ -229,8 +229,8 @@ export function BroadcastDetail({ id }: { id: number }) {
               </div>
             </dl>
           </section>
-          <section className="rounded-2xl border border-zinc-200 bg-white p-5 text-sm shadow-sm">
-            <p className="text-xs font-semibold tracking-wide text-zinc-500">RÉPONSES</p>
+          <section className="rounded-lg border border-zinc-200 bg-white p-5 text-sm">
+            <p className="text-sm font-medium text-zinc-500">RÉPONSES</p>
             <p className="mt-2 font-medium"><UiIcon name={agent ? "robot" : "users"} size={15} className="mr-1.5 inline-block align-[-3px] text-zinc-500" />
               {agent ? `${agent.name} gère les réponses` : "L'équipe gère les réponses (sans IA)"}</p>
             {agent?.paused && <p className="mt-1 text-xs text-amber-700"><UiIcon name="alert" size={13} className="mr-1 inline-block align-[-3px]" />Cet agent est en pause : les réponses ne seront pas traitées tant que tu ne l&apos;auras pas réactivé.</p>}

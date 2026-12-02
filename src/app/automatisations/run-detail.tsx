@@ -77,10 +77,10 @@ export function RunDetail({ run, onAction }: { run: Run; onAction?: (action: "ca
       )}
 
       <div>
-        <p className="mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Étapes</p>
+        <p className="mb-2 text-sm font-medium text-zinc-500">Étapes</p>
         <ol className="space-y-2">
           {run.steps.map((s, i) => (
-            <li key={i} className="rounded-xl border border-zinc-200 bg-white px-3 py-2">
+            <li key={i} className="rounded-lg border border-zinc-200 bg-white px-3 py-2">
               <div className="flex items-center gap-2">
                 <span className="flex size-5 items-center justify-center rounded-full bg-zinc-100 text-[10px] font-bold text-zinc-600">{i + 1}</span>
                 <span className={`size-2 rounded-full ${STEP[s.status].dot}`} />
@@ -106,7 +106,7 @@ export function RunDetail({ run, onAction }: { run: Run; onAction?: (action: "ca
         </ol>
       </div>
 
-      <details className="rounded-xl border border-zinc-200 bg-white px-3 py-2">
+      <details className="rounded-lg border border-zinc-200 bg-white px-3 py-2">
         <summary className="cursor-pointer text-xs font-semibold text-zinc-600">Données du déclencheur</summary>
         <pre className="mt-2 max-h-64 overflow-auto text-[11px] whitespace-pre-wrap">{JSON.stringify(run.data, null, 2)}</pre>
       </details>

@@ -45,7 +45,7 @@ export function WidgetCard() {
   const s = widget?.settings;
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-start justify-between gap-6 px-6 py-5">
         <div>
           <h3 className="font-semibold">Widget de chat pour site web</h3>
@@ -54,16 +54,16 @@ export function WidgetCard() {
         <div className="flex shrink-0 gap-2">
           {widget ? (
             <>
-              <button onClick={copySnippet} className="rounded-xl border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
+              <button onClick={copySnippet} className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
                 {copied ? "✓ Copié" : "Copier le code"}
               </button>
-              <button onClick={() => setManaging(true)} className="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800">
+              <button onClick={() => setManaging(true)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 Gérer
               </button>
             </>
           ) : (
             loaded && (
-              <button onClick={() => setCreating(true)} className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50">
+              <button onClick={() => setCreating(true)} className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50">
                 Connecter
               </button>
             )
@@ -98,7 +98,7 @@ export function WidgetCard() {
               </div>
             </div>
             <div className="mt-5">
-              <div className="flex items-center justify-between text-xs font-semibold tracking-wide text-zinc-400 uppercase">
+              <div className="flex items-center justify-between text-sm font-medium text-zinc-500">
                 <span>Volume d&apos;envoi · 30 derniers jours</span>
                 <span className="normal-case">
                   {total} envoyé{total > 1 ? "s" : ""}
@@ -189,13 +189,13 @@ function CreateModal({ onClose, onCreated, onCustomize }: { onClose: () => void;
 
           {created ? (
             <div className="flex-1 space-y-4 overflow-y-auto px-7 py-6">
-              <pre className="rounded-xl bg-zinc-950 p-4 font-mono text-[12.5px] leading-relaxed break-all whitespace-pre-wrap text-blue-300">{snippetFor(created.key)}</pre>
+              <pre className="rounded-lg bg-zinc-950 p-4 font-mono text-[12.5px] leading-relaxed break-all whitespace-pre-wrap text-blue-300">{snippetFor(created.key)}</pre>
               <button
                 onClick={async () => {
                   await navigator.clipboard.writeText(snippetFor(created.key));
                   setCopied(true);
                 }}
-                className="w-full rounded-xl bg-zinc-900 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
+                className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
               >
                 {copied ? "✓ Code copié" : "Copier le code"}
               </button>
@@ -261,7 +261,7 @@ function CreateModal({ onClose, onCreated, onCustomize }: { onClose: () => void;
           )}
 
           <div className="flex justify-end gap-2 border-t border-zinc-200 px-7 py-4">
-            <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+            <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
               {created ? "Fermer" : "Annuler"}
             </button>
             {created ? (
@@ -301,7 +301,7 @@ export function WidgetStage({
   const bottom = Math.min(s.offsetY, 40);
   const r = RADIUS[s.corners];
   return (
-    <div className="flex h-full min-h-[600px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <div className="flex h-full min-h-[600px] flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
         <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
@@ -317,7 +317,7 @@ export function WidgetStage({
           <div className="h-3 w-1/2 rounded bg-zinc-100" />
           <div className="mt-6 grid grid-cols-3 gap-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-24 rounded-xl bg-zinc-100" />
+              <div key={i} className="h-24 rounded-lg bg-zinc-100" />
             ))}
           </div>
         </div>
@@ -328,7 +328,7 @@ export function WidgetStage({
           </div>
         ) : (
           s.proactive.enabled && (
-            <div className="absolute w-64 rounded-2xl bg-white p-3.5 text-sm shadow-xl" style={{ ...side, bottom: bottom + 74, borderRadius: Math.min(r.panel, 16) }}>
+            <div className="absolute w-64 rounded-lg bg-white p-3.5 text-sm shadow-xl" style={{ ...side, bottom: bottom + 74, borderRadius: Math.min(r.panel, 16) }}>
               <p className="flex items-center gap-2 text-[13px] font-semibold">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full text-[11px]" style={{ background: s.colors.brand, color: s.colors.brandText }}>
                   {(s.name || "?").charAt(0).toUpperCase()}
@@ -374,7 +374,7 @@ export function LauncherSvg({ icon, size }: { icon: WidgetSettings["launcherIcon
 export function Labeled({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
+      <p className="mb-1.5 text-sm font-medium text-zinc-500">{label}</p>
       {children}
       {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
     </div>
@@ -395,7 +395,7 @@ export function SwitchLine({ title, text, checked, onChange }: { title: string; 
 
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: React.ReactNode }[] }) {
   return (
-    <div className="inline-flex flex-wrap gap-1 rounded-xl bg-zinc-100 p-1">
+    <div className="inline-flex flex-wrap gap-1 rounded-lg bg-zinc-100 p-1">
       {options.map((o) => (
         <button
           key={o.value}

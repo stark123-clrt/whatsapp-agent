@@ -140,7 +140,7 @@ export function BuildProgress({
       )}
 
       {onBackground && !finished && (
-        <button onClick={onBackground} className="mt-7 rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+        <button onClick={onBackground} className="mt-7 rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
           Continuer en arrière-plan
         </button>
       )}

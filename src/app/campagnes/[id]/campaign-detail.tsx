@@ -124,7 +124,7 @@ export function CampaignDetail({ id }: { id: number }) {
       </Link>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight">
+          <h1 className="flex items-center gap-3 text-2xl font-medium text-zinc-900">
             {c.name}
             <span className={`rounded-md px-2 py-1 text-xs font-bold ${CAMPAIGN_STATUS[c.status].cls}`}>{CAMPAIGN_STATUS[c.status].label}</span>
           </h1>
@@ -134,11 +134,11 @@ export function CampaignDetail({ id }: { id: number }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setEditing(true)} className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-zinc-50">
+          <button onClick={() => setEditing(true)} className="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-zinc-50">
             Modifier
           </button>
           {c.status === "active" ? (
-            <button onClick={() => setStatus("paused")} disabled={busy === "status"} className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100">
+            <button onClick={() => setStatus("paused")} disabled={busy === "status"} className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100">
               <UiIcon name="pause" size={14} className="mr-1 inline-block align-[-3px]" />Mettre en pause
             </button>
           ) : (
@@ -152,7 +152,7 @@ export function CampaignDetail({ id }: { id: number }) {
       </div>
 
       {!data.instagram.connected && (
-        <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span><UiIcon name="instagram" size={15} className="mr-1 inline-block align-[-3px]" />Instagram n&apos;est pas connecté : les contenus se préparent, mais ne seront publiés qu&apos;une fois le compte connecté.</span>
           <Link href="/parametres?section=channels" className="shrink-0 font-semibold underline">
             Connecter
@@ -160,7 +160,7 @@ export function CampaignDetail({ id }: { id: number }) {
         </div>
       )}
       {c.status === "draft" && (
-        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
           Brouillon : rien n&apos;est publié. Essaie « Préparer une publication » pour voir ce que l&apos;IA propose, puis active la campagne.
         </div>
       )}
@@ -199,12 +199,12 @@ export function CampaignDetail({ id }: { id: number }) {
           )}
         </div>
         <div className="relative">
-          <button onClick={() => setMenu(!menu)} disabled={Boolean(busy)} className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50">
+          <button onClick={() => setMenu(!menu)} disabled={Boolean(busy)} className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50">
             {busy?.startsWith("new:") ? "Préparation…" : "Préparer un contenu ▾"}
           </button>
           {menu && (
-            <div className="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-zinc-200 bg-white py-1 text-sm shadow-xl" onMouseLeave={() => setMenu(false)}>
-              <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">Vendre</p>
+            <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-xl" onMouseLeave={() => setMenu(false)}>
+              <p className="px-3 pt-2 pb-1 text-sm font-medium text-zinc-500">Vendre</p>
               {c.settings.formats.post && (
                 <button onClick={() => prepareNow("post")} className="block w-full px-3 py-2 text-left hover:bg-zinc-50">
                   <UiIcon name="bag" size={15} className="mr-1 inline-block align-[-3px] text-zinc-400" />Publication {c.settings.objective === "sales" ? "produit" : "de marque"}
@@ -215,7 +215,7 @@ export function CampaignDetail({ id }: { id: number }) {
                   <UiIcon name="bag" size={15} className="mr-1 inline-block align-[-3px] text-zinc-400" />Story {c.settings.objective === "sales" ? "produit" : "de marque"}
                 </button>
               )}
-              <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">Attirer</p>
+              <p className="px-3 pt-2 pb-1 text-sm font-medium text-zinc-500">Attirer</p>
               {c.settings.formats.post && (
                 <>
                   <button onClick={() => prepareNow("post", "question")} className="block w-full px-3 py-2 text-left hover:bg-zinc-50">
@@ -244,7 +244,7 @@ export function CampaignDetail({ id }: { id: number }) {
       </div>
 
       {upcoming.length === 0 && (
-        <div className="mt-4 rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-10 text-center text-sm text-zinc-500">
+        <div className="mt-4 rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-10 text-center text-sm text-zinc-500">
           {c.status === "active" ? "Les prochains contenus apparaissent ici dans quelques minutes (préparés jusqu'à 36 h à l'avance)." : "Aucun contenu à venir."}
         </div>
       )}
@@ -272,14 +272,14 @@ export function CampaignDetail({ id }: { id: number }) {
 
       <CampaignComments campaignId={c.id} enabled={c.settings.interactions.replyComments || c.settings.interactions.dmCommenters} approval={c.settings.approval} />
 
-      <section className="mt-10 flex items-center justify-between gap-4 rounded-2xl border border-red-200 bg-white px-5 py-4">
+      <section className="mt-10 flex items-center justify-between gap-4 rounded-lg border border-red-200 bg-white px-5 py-4">
         <div>
           <p className="text-sm font-semibold text-red-700">Supprimer la campagne</p>
           <p className="text-xs text-zinc-500">Les contenus déjà publiés restent sur Instagram ; les brouillons et visuels sont effacés.</p>
         </div>
         {confirmDelete ? (
           <div className="flex gap-2">
-            <button onClick={() => setConfirmDelete(false)} className="rounded-xl px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+            <button onClick={() => setConfirmDelete(false)} className="rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
               Annuler
             </button>
             <button
@@ -287,13 +287,13 @@ export function CampaignDetail({ id }: { id: number }) {
                 await fetch(`/api/campaigns/${id}`, { method: "DELETE" });
                 router.push("/campagnes");
               }}
-              className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
             >
               Oui, supprimer
             </button>
           </div>
         ) : (
-          <button onClick={() => setConfirmDelete(true)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+          <button onClick={() => setConfirmDelete(true)} className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
             Supprimer
           </button>
         )}
@@ -331,7 +331,7 @@ export function CampaignDetail({ id }: { id: number }) {
 
 function Tile({ n, label, tone }: { n: number; label: string; tone: string }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm">
+    <div className="rounded-lg border border-zinc-200 bg-white px-5 py-4">
       <p className={`text-2xl font-bold tabular-nums ${tone}`}>{n}</p>
       <p className="text-xs text-zinc-500">{label}</p>
     </div>
@@ -455,7 +455,7 @@ function EditModal({ post, onClose, onSave }: { post: CampaignPost; onClose: () 
 function PollView({ poll, results }: { poll: { question: string; options: string[] }; results: { text: string; count: number }[] | null }) {
   const total = (results ?? []).reduce((n, r) => n + r.count, 0);
   return (
-    <div className="mt-2 space-y-1 rounded-xl bg-blue-50/60 p-2.5">
+    <div className="mt-2 space-y-1 rounded-lg bg-blue-50/60 p-2.5">
       {poll.options.map((o, i) => {
         const r = results?.find((x) => x.text === o) ?? results?.[i];
         const pct = total ? Math.round(((r?.count ?? 0) / total) * 100) : 0;

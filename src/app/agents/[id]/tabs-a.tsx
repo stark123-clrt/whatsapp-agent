@@ -35,7 +35,7 @@ export function OverviewTab({
           <h2 className="text-lg font-medium text-zinc-800">Vue d&apos;ensemble</h2>
           <p className="text-sm text-zinc-500">Ses chiffres sur la période, son état de préparation et l&apos;activité récente.</p>
         </div>
-        <div className="flex rounded-xl border border-zinc-200 bg-white p-1 text-sm">
+        <div className="flex rounded-lg border border-zinc-200 bg-white p-1 text-sm">
           {[7, 30, 90].map((d) => (
             <button key={d} onClick={() => setDays(d)} className={`rounded-lg px-3 py-1 ${days === d ? "bg-zinc-100 font-semibold" : "text-zinc-500"}`}>
               {d} j
@@ -181,8 +181,8 @@ export function OverviewTab({
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white px-5 py-4">
-      <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
+    <div className="rounded-lg border border-zinc-200 bg-white px-5 py-4">
+      <p className="text-sm font-medium text-zinc-500">{label}</p>
       <p className="mt-1 text-3xl font-bold">{value}</p>
     </div>
   );
@@ -190,7 +190,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 
 function Mini({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl bg-zinc-50 py-2">
+    <div className="rounded-lg bg-zinc-50 py-2">
       <p className="text-lg font-semibold">{value}</p>
       <p className="text-[11px] text-zinc-500">{label}</p>
     </div>
@@ -248,7 +248,7 @@ export function InstructionsTab({ agent, settings: s, update, reload, notify }: 
       </div>
 
       {!s.transparency && (
-        <div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+        <div className="flex items-start gap-4 rounded-lg border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
           <p className="flex-1">
             <UiIcon name="alert" size={15} className="mr-1 inline-block align-[-3px]" /><strong>La transparence de l&apos;IA est désactivée.</strong> Rien n&apos;indique aux contacts que les réponses sont rédigées par une IA. Tu confirmes que ton
             utilisation est conforme aux lois sur la transparence applicables (par exemple l&apos;AI Act de l&apos;UE). Active l&apos;interrupteur pour l&apos;annoncer.
@@ -313,7 +313,7 @@ export function InstructionsTab({ agent, settings: s, update, reload, notify }: 
                   className="flex w-full items-center justify-between text-left"
                 >
                   <span>
-                    <span className="text-xs font-semibold tracking-wide text-zinc-600 uppercase">{sec.title}</span>
+                    <span className="text-sm font-medium text-zinc-900">{sec.title}</span>
                     <span className="block text-xs text-zinc-400">{sec.hint}</span>
                   </span>
                   <span className="text-zinc-400">{isOpen ? "▾" : "▸"}</span>
@@ -433,7 +433,7 @@ export function HoursTab({ settings: s, update }: TabProps) {
                 ))}
               </select>
             </Field>
-            <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200">
+            <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
               {DAYS.map((d) => {
                 const day = s.hours.days[d.id];
                 const setDay = (p: Partial<typeof day>) => setHours({ days: { ...s.hours.days, [d.id]: { ...day, ...p } } });
@@ -520,7 +520,7 @@ export function MediaTab({ agent, notify }: TabProps) {
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
             {media?.map((m) => (
-              <li key={m.id} className="flex gap-3 rounded-xl border border-zinc-200 p-3">
+              <li key={m.id} className="flex gap-3 rounded-lg border border-zinc-200 p-3">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-2xl">
                   {m.mime.startsWith("image/") ? (
                     // eslint-disable-next-line @next/next/no-img-element -- fichier servi par l'API
@@ -618,10 +618,10 @@ function AddMediaModal({ agentId, onClose, onAdded }: { agentId: number; onClose
 
         <div className="mt-5 space-y-5">
           <div>
-            <p className="mb-1.5 text-xs font-semibold tracking-wide text-zinc-500 uppercase">1. Le fichier</p>
+            <p className="mb-1.5 text-sm font-medium text-zinc-500">1. Le fichier</p>
             <input ref={picker} type="file" accept="image/*,video/*,audio/*,application/pdf" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
             {file ? (
-              <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-3">
+              <div className="flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50/60 p-3">
                 {preview ? (
                   // eslint-disable-next-line @next/next/no-img-element -- aperçu local du fichier choisi
                   <img src={preview} alt="" className="h-14 w-14 rounded-lg object-cover" />

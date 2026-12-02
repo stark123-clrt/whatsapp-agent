@@ -652,7 +652,7 @@ function Rows({ view, stages, deals, contactOf, now, onOpen }: BoardProps & { vi
           const list = deals.filter((d) => d.stageId === s.id);
           if (!list.length) return null;
           return (
-            <section key={s.id} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            <section key={s.id} className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
               <header className="flex items-center gap-2 border-b border-zinc-100 px-5 py-3">
                 <StageIcon kind={s.kind} color={s.color} />
                 <span className="font-semibold">{s.name}</span>
@@ -686,17 +686,17 @@ function Rows({ view, stages, deals, contactOf, now, onOpen }: BoardProps & { vi
   });
   const th = (by: typeof sort.by, text: string, right?: boolean) => (
     <th className={`px-4 py-3 ${right ? "text-right" : ""}`}>
-      <button onClick={() => setSort((s) => ({ by, dir: s.by === by ? (s.dir === 1 ? -1 : 1) : -1 }))} className={`uppercase hover:text-zinc-800 ${sort.by === by ? "text-zinc-800" : ""}`}>
+      <button onClick={() => setSort((s) => ({ by, dir: s.by === by ? (s.dir === 1 ? -1 : 1) : -1 }))} className={`hover:text-zinc-800 ${sort.by === by ? "text-zinc-800" : ""}`}>
         {text} {sort.by === by ? (sort.dir === 1 ? "↑" : "↓") : ""}
       </button>
     </th>
   );
 
   return (
-    <div className="mt-5 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <div className="mt-5 overflow-x-auto rounded-lg border border-zinc-200 bg-white">
       <table className="w-full min-w-[900px] text-sm">
         <thead>
-          <tr className="border-b border-zinc-100 text-left text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">
+          <tr className="border-b border-zinc-100 text-left text-sm font-medium text-zinc-500">
             {th("title", "Opportunité")}
             <th className="px-4 py-3">Contact</th>
             <th className="px-4 py-3">Étape</th>

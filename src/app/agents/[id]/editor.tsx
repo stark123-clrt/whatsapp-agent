@@ -152,7 +152,7 @@ export function AgentEditor({ id }: { id: number }) {
         <Link href="/agents" className="text-sm text-zinc-500 hover:text-zinc-800">
           ← Agents IA
         </Link>
-        <div className="mt-6 rounded-2xl border border-zinc-200 bg-white px-8 py-10 shadow-sm">
+        <div className="mt-6 rounded-lg border border-zinc-200 bg-white px-8 py-10">
           <BuildProgress agentId={agent.id} onDone={() => void reload(true)} />
         </div>
       </main>
@@ -170,7 +170,7 @@ export function AgentEditor({ id }: { id: number }) {
           ← Agents IA
         </Link>
         <span className="text-zinc-300">/</span>
-        <h1 className="text-xl font-bold">{agent.name}</h1>
+        <h1 className="text-2xl font-medium text-zinc-900">{agent.name}</h1>
         <button
           onClick={() => patchAgent({ status: agent.status === "active" ? "paused" : "active" }, agent.status === "active" ? "Agent mis en pause." : "Agent activé.")}
           title="Cliquer pour changer"
@@ -186,10 +186,10 @@ export function AgentEditor({ id }: { id: number }) {
           ● {preparation.score} /100
         </span>
         <div className="ml-auto flex gap-2">
-          <button onClick={() => setVersionsOpen(true)} className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50">
+          <button onClick={() => setVersionsOpen(true)} className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50">
             <UiIcon name="clock" size={15} className="mr-1 inline-block align-[-3px]" />Historique des versions
           </button>
-          <button onClick={optimize} disabled={optimizing} className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50 disabled:text-zinc-400">
+          <button onClick={optimize} disabled={optimizing} className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm hover:bg-zinc-50 disabled:text-zinc-400">
             {optimizing ? "L'IA optimise…" : "Optimiser avec l'IA"}
           </button>
         </div>
@@ -204,7 +204,7 @@ export function AgentEditor({ id }: { id: number }) {
                 <button
                   onClick={() => goTo(t.id)}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm ${
-                    t.id === tab ? "bg-zinc-100 font-semibold text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"
+                    t.id === tab ? "bg-blue-50 font-medium text-blue-600" : "text-zinc-600 hover:bg-zinc-50"
                   }`}
                 >
                   <span>
@@ -234,11 +234,11 @@ export function AgentEditor({ id }: { id: number }) {
       </div>
 
       {/* Barre du bas */}
-      <div className="fixed right-8 bottom-5 left-[19rem] z-20 mx-auto flex max-w-6xl items-center gap-3 rounded-2xl border border-zinc-200 bg-white/95 px-5 py-3 shadow-lg backdrop-blur">
+      <div className="fixed right-8 bottom-5 left-[19rem] z-20 mx-auto flex max-w-6xl items-center gap-3 rounded-lg border border-zinc-200 bg-white/95 px-5 py-3 shadow-lg backdrop-blur">
         <button
           onClick={() => index > 0 && goTo(TABS[index - 1].id)}
           disabled={index === 0}
-          className="rounded-xl border border-zinc-200 px-4 py-2 text-sm hover:bg-zinc-50 disabled:text-zinc-300"
+          className="rounded-lg border border-zinc-200 px-4 py-2 text-sm hover:bg-zinc-50 disabled:text-zinc-300"
         >
           ← Retour
         </button>
@@ -247,7 +247,7 @@ export function AgentEditor({ id }: { id: number }) {
           <button
             onClick={() => saveNow()}
             disabled={!dirty || saving}
-            className="rounded-xl border border-zinc-200 px-4 py-2 text-sm hover:bg-zinc-50 disabled:text-zinc-400"
+            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm hover:bg-zinc-50 disabled:text-zinc-400"
           >
             {saving ? "Enregistrement…" : "Enregistrer les modifications"}
           </button>

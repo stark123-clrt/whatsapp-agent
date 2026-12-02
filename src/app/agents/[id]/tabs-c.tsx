@@ -30,7 +30,7 @@ export function FollowupsTab({ settings: s, update }: TabProps) {
           onChange={(v) => setFu({ enabled: v })}
         />
         <div className="mt-4">
-          <p className="rounded-xl bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
+          <p className="rounded-lg bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
             <strong>Conseil :</strong> sur un numéro tout neuf, active les relances après quelques semaines d&apos;échanges : ton numéro monte ainsi en volume en douceur.
           </p>
         </div>
@@ -41,7 +41,7 @@ export function FollowupsTab({ settings: s, update }: TabProps) {
             {fu.cycles.map((c, i) => {
               const setCycle = (p: Partial<typeof c>) => setFu({ cycles: fu.cycles.map((x, j) => (j === i ? { ...x, ...p } : x)) });
               return (
-                <div key={i} className="grid gap-4 rounded-xl border border-zinc-200 p-4 sm:grid-cols-[auto_1fr_1fr_2fr]">
+                <div key={i} className="grid gap-4 rounded-lg border border-zinc-200 p-4 sm:grid-cols-[auto_1fr_1fr_2fr]">
                   <span className="pt-7 text-sm font-semibold">Cycle {i + 1}</span>
                   <Field label="Délai (heures)">
                     <input type="number" min={1} max={720} value={c.delayHours} onChange={(e) => setCycle({ delayHours: Math.max(1, Math.min(720, Number(e.target.value) || 1)) })} className={inputClass} />
@@ -97,7 +97,7 @@ export function EntryTab({ settings: s, update }: TabProps) {
           {s.entryRules.map((rule) => {
             const set = (p: Partial<EntryRule>) => setRules((r) => r.map((x) => (x.id === rule.id ? { ...x, ...p } : x)));
             return (
-              <li key={rule.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 px-4 py-3">
+              <li key={rule.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3">
                 {rule.kind === "default" ? (
                   <div className="flex-1">
                     <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">◎ Canal par défaut</span>{" "}
@@ -242,7 +242,7 @@ export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
           }
         >
           <div className="flex h-[28rem] flex-col">
-            <div className="flex-1 space-y-2 overflow-y-auto rounded-xl bg-zinc-50 p-3">
+            <div className="flex-1 space-y-2 overflow-y-auto rounded-lg bg-zinc-50 p-3">
               {messages.length === 0 && <p className="py-10 text-center text-sm text-zinc-400">Écris un premier message comme si tu étais un client.</p>}
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>

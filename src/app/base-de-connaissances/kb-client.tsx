@@ -48,7 +48,7 @@ export function KbClient() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-8 py-10">
-      <h1 className="text-3xl font-bold">Base de connaissances</h1>
+      <h1 className="text-2xl font-medium text-zinc-900">Base de connaissances</h1>
       <p className="mt-1 text-zinc-600">Tout ce que ton IA utilise pour répondre : sources importées et bibliothèque de FAQ.</p>
 
       <div className="mt-8 flex items-end justify-between gap-4">
@@ -66,7 +66,7 @@ export function KbClient() {
         </button>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-zinc-200 bg-white">
+      <div className="mt-4 rounded-lg border border-zinc-200 bg-white">
         <div className="border-b border-zinc-200 p-4">
           <input
             value={search}
@@ -155,10 +155,10 @@ export function KbClient() {
 }
 
 const STATUS: Record<KbPage["status"], { label: string; className: string }> = {
-  pending: { label: "EN ATTENTE", className: "bg-zinc-100 text-zinc-600" },
+  pending: { label: "En attente", className: "bg-zinc-100 text-zinc-600" },
   processing: { label: "LECTURE…", className: "bg-sky-50 text-sky-700" },
-  ready: { label: "PRÊT", className: "bg-blue-50 text-blue-700" },
-  error: { label: "ERREUR", className: "bg-red-50 text-red-700" },
+  ready: { label: "Prêt", className: "bg-blue-50 text-blue-700" },
+  error: { label: "Erreur", className: "bg-red-50 text-red-700" },
 };
 
 function PageRow({
@@ -184,7 +184,7 @@ function PageRow({
   const st = STATUS[page.status];
 
   return (
-    <li className="mx-4 rounded-xl hover:bg-zinc-50/70">
+    <li className="mx-4 rounded-lg hover:bg-zinc-50/70">
       <div className="flex items-center gap-3 px-3 py-2.5">
         <button
           onClick={() => {
@@ -222,7 +222,7 @@ function PageRow({
         </button>
       </div>
       {open && faqs && (
-        <div className="mx-3 mb-3 divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white">
+        <div className="mx-3 mb-3 divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white">
           {faqs.map((f) => (
             <FaqItem
               key={f.id}
@@ -329,7 +329,7 @@ function AddSourceModal({ agents, onClose, onAdded }: { agents: { id: number; na
         <p className="text-sm text-zinc-500">Les pages choisies seront lues et transformées en FAQ pour l&apos;agent.</p>
         <label className="mt-5 block text-sm text-zinc-600">
           Agent
-          <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm">
+          <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm">
             {agents.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -339,12 +339,12 @@ function AddSourceModal({ agents, onClose, onAdded }: { agents: { id: number; na
         </label>
         <div className="mt-4 flex gap-2">
           <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="monsite.com" className="flex-1 rounded-md border border-zinc-300 px-4 py-2 font-mono text-sm outline-none focus:border-blue-600" />
-          <button onClick={find} disabled={!website.trim() || busy} className="rounded-xl border border-zinc-200 px-4 text-sm hover:bg-zinc-50 disabled:text-zinc-400">
+          <button onClick={find} disabled={!website.trim() || busy} className="rounded-lg border border-zinc-200 px-4 text-sm hover:bg-zinc-50 disabled:text-zinc-400">
             <UiIcon name="search" size={15} className="mr-1 inline-block align-[-3px]" />Trouver des pages
           </button>
         </div>
         {pages && (
-          <ul className="mt-3 max-h-60 overflow-y-auto rounded-xl border border-zinc-200 py-1">
+          <ul className="mt-3 max-h-60 overflow-y-auto rounded-lg border border-zinc-200 py-1">
             {pages.map((p) => (
               <li key={p}>
                 <label className="flex cursor-pointer items-center gap-3 px-4 py-1.5 text-sm hover:bg-zinc-50">

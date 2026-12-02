@@ -90,7 +90,7 @@ export function ChannelsSection() {
             !connected && (
               <button
                 onClick={() => setConnecting(true)}
-                className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50"
+                className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50"
               >
                 Connecter
               </button>
@@ -116,7 +116,7 @@ export function ChannelsSection() {
                 </button>
               </div>
               <div className="mt-5">
-                <div className="flex items-center justify-between text-xs font-semibold tracking-wide text-zinc-400 uppercase">
+                <div className="flex items-center justify-between text-sm font-medium text-zinc-500">
                   <span>Volume d&apos;envoi · 30 derniers jours</span>
                   <span className="normal-case">
                     {total} envoyé{total > 1 ? "s" : ""}
@@ -221,7 +221,7 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
             <p className="mt-1.5 text-xs text-zinc-500">
               <UiIcon name="lock" size={13} className="mr-1 inline-block align-[-3px]" />Seul ce numéro pourra se connecter. Si un autre compte scanne, il sera déconnecté immédiatement.
             </p>
-            <p className="mt-3 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs text-zinc-600">
+            <p className="mt-3 rounded-lg bg-zinc-50 px-3 py-2.5 text-xs text-zinc-600">
               N&apos;importe quel numéro personnel ou professionnel fonctionne, tant que WhatsApp est installé sur le téléphone. Si c&apos;est aussi ton numéro perso, garde ton agent en
               pause jusqu&apos;à ce que tu sois prêt : toute personne qui t&apos;écrit après la connexion reçoit une réponse de l&apos;IA.
             </p>
@@ -236,7 +236,7 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
               <button
                 onClick={() => start("code")}
                 disabled={busy || phone.replace(/\D/g, "").length < 8}
-                className="rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-medium hover:bg-zinc-50 disabled:text-zinc-400"
+                className="rounded-lg border border-zinc-200 px-4 py-2.5 text-sm font-medium hover:bg-zinc-50 disabled:text-zinc-400"
               >
                 {busy ? "Préparation…" : "Recevoir un code de connexion"}
               </button>
@@ -274,11 +274,11 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
         {wa?.lastError && wa.status !== "open" && <p className="mt-3 text-center text-xs text-amber-700">{wa.lastError}</p>}
         <div className="mt-6 flex justify-center gap-2">
           {step !== "form" && wa?.status !== "open" && (
-            <button onClick={() => setStep("form")} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+            <button onClick={() => setStep("form")} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
               ← Changer de méthode
             </button>
           )}
-          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
             Fermer
           </button>
         </div>
@@ -329,7 +329,7 @@ function Warmup({ q }: { q: Quota }) {
         {why ? "▾" : "▸"} Pourquoi une limite ?
       </button>
       {why && (
-        <div className="space-y-2 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs text-zinc-600">
+        <div className="space-y-2 rounded-lg bg-zinc-50 px-3 py-2.5 text-xs text-zinc-600">
           <p>
             On démarre avec une petite limite d&apos;envoi quotidienne, puis on l&apos;augmente chaque jour à mesure que ton numéro gagne en réputation : c&apos;est la façon la plus
             sûre de monter en volume.
@@ -347,7 +347,7 @@ function Warmup({ q }: { q: Quota }) {
 
 function Card({ title, description, action, children }: { title: string; description: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+    <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-start justify-between gap-6 px-6 py-5">
         <div>
           <h3 className="font-semibold">{title}</h3>

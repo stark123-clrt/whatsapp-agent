@@ -102,7 +102,7 @@ export function MediaLibraryClient() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl font-bold tracking-tight">Médiathèque</h1>
+            <h1 className="text-2xl font-medium text-zinc-900">Médiathèque</h1>
             <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">IA</span>
           </div>
           <p className="mt-1 max-w-2xl text-zinc-500">
@@ -121,9 +121,9 @@ export function MediaLibraryClient() {
             <Icon name="search" size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher un média…" className={`${input} pl-9`} />
           </div>
-          <label className="flex items-center gap-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+          <label className="flex items-center gap-2 text-sm font-medium text-zinc-500">
             Afficher
-            <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-normal tracking-normal text-zinc-800 normal-case">
+            <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-normal tracking-normal text-zinc-800 normal-case">
               <option value="all">Tous les agents</option>
               {data.agents.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -139,7 +139,7 @@ export function MediaLibraryClient() {
                 <button
                   key={v}
                   onClick={() => setGroupFilter(v)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${groupFilter === v ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"}`}
+                  className={`rounded-full px-3 py-1 text-xs font-medium ${groupFilter === v ? "bg-blue-600 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"}`}
                 >
                   {l}
                 </button>
@@ -155,8 +155,8 @@ export function MediaLibraryClient() {
       {!data ? (
         <p className="mt-10 text-sm text-zinc-400">Chargement…</p>
       ) : total === 0 ? (
-        <div className="mt-8 flex flex-col items-center rounded-2xl border border-zinc-200 bg-white px-6 py-16 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <div className="mt-8 flex flex-col items-center rounded-lg border border-zinc-200 bg-white px-6 py-16 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon name="sparkles" size={30} />
           </span>
           <p className="mt-4 text-lg font-semibold">Aucun média pour le moment</p>
@@ -181,7 +181,7 @@ export function MediaLibraryClient() {
             )}
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((m) => (
-                <li key={m.id} className="flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+                <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white">
                   <button onClick={() => setViewing(m)} className="relative flex h-40 items-center justify-center bg-zinc-100" aria-label={`Voir ${m.title}`}>
                     {m.kind === "image" || m.kind === "gif" ? (
                       // eslint-disable-next-line @next/next/no-img-element -- fichier servi par l'API
@@ -210,7 +210,7 @@ export function MediaLibraryClient() {
                     <p className="text-xs text-zinc-400">
                       {fmtSize(m.size)} · ajouté {ago(m.createdAt)}
                     </p>
-                    <p className="mt-2.5 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">Quand l&apos;envoyer</p>
+                    <p className="mt-2.5 text-sm font-medium text-zinc-500">Quand l&apos;envoyer</p>
                     <p className="line-clamp-2 text-sm text-zinc-700">{m.whenToSend || "—"}</p>
                     {m.caption && (
                       <p className="mt-1.5 line-clamp-2 text-xs text-zinc-500 italic">
@@ -254,7 +254,7 @@ export function MediaLibraryClient() {
         />
       )}
       {viewing && <Viewer media={viewing} onClose={() => setViewing(null)} />}
-      {toast && <div className="fixed right-6 bottom-6 z-50 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm text-white shadow-lg">{toast}</div>}
+      {toast && <div className="fixed right-6 bottom-6 z-50 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm text-white shadow-lg">{toast}</div>}
     </main>
   );
 }
@@ -365,7 +365,7 @@ function MediaModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
       <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-3 border-b border-zinc-200 px-6 py-5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon name="image" size={20} />
           </span>
           <div className="flex-1">
@@ -381,7 +381,7 @@ function MediaModal({
           <div>
             <Label required>Ajouter aux agents</Label>
             {agents.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-zinc-200 px-4 py-3 text-sm text-zinc-500">
+              <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-3 text-sm text-zinc-500">
                 Aucun agent pour l&apos;instant. <Link href="/agents" className="font-medium text-blue-700 hover:underline">Créer un agent</Link>
               </p>
             ) : (
@@ -391,7 +391,7 @@ function MediaModal({
                     <Icon name="search" size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400" />
                     <input value={agentQuery} onChange={(e) => setAgentQuery(e.target.value)} placeholder="Rechercher des agents…" className={`${input} pl-9`} />
                   </div>
-                  <div className="flex rounded-xl border border-zinc-200 p-0.5 text-xs">
+                  <div className="flex rounded-lg border border-zinc-200 p-0.5 text-xs">
                     {(
                       [
                         ["recent", "Récent"],
@@ -405,7 +405,7 @@ function MediaModal({
                     ))}
                   </div>
                 </div>
-                <ul className="mt-2 max-h-40 divide-y divide-zinc-100 overflow-y-auto rounded-xl border border-zinc-200">
+                <ul className="mt-2 max-h-40 divide-y divide-zinc-100 overflow-y-auto rounded-lg border border-zinc-200">
                   {list.map((a) => {
                     const on = agentIds.includes(a.id);
                     return (
@@ -439,7 +439,7 @@ function MediaModal({
             <Label required={!media}>Fichier média</Label>
             <input ref={picker} type="file" accept={ACCEPT} className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
             {file || media ? (
-              <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-3">
+              <div className="flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50/60 p-3">
                 {preview || (media && !file && (media.kind === "image" || media.kind === "gif")) ? (
                   // eslint-disable-next-line @next/next/no-img-element -- aperçu du fichier
                   <img src={preview ?? `/api/mediatheque/${media!.id}`} alt="" className="h-14 w-14 rounded-lg object-cover" />
@@ -536,7 +536,7 @@ function MediaModal({
 
 function Label({ children, required }: { children: React.ReactNode; required?: boolean }) {
   return (
-    <p className="mb-1.5 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+    <p className="mb-1.5 text-sm font-medium text-zinc-500">
       {children}
       {required && <span className="text-red-500"> *</span>}
     </p>

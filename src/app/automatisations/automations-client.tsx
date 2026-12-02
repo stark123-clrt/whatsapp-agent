@@ -76,7 +76,7 @@ export function AutomationsClient() {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Automatisations</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Automatisations</h1>
           <p className="mt-1 text-zinc-500">Des scénarios qui tournent tout seuls : un déclencheur, des conditions et des actions sur tes canaux, ton CRM et tes rendez-vous.</p>
         </div>
         <button onClick={create} disabled={creating} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
@@ -87,12 +87,12 @@ export function AutomationsClient() {
 
       <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3">
+          <div key={s.label} className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-3">
             <span className={`flex size-10 items-center justify-center rounded-xl ${s.cls}`}>
               <Icon name={s.icon} size={18} />
             </span>
             <div>
-              <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{s.label}</p>
+              <p className="text-sm font-medium text-zinc-500">{s.label}</p>
               <p className="text-2xl font-bold tabular-nums">{s.value}</p>
             </div>
           </div>
@@ -138,8 +138,8 @@ export function AutomationsClient() {
       {!list ? (
         <p className="mt-8 text-sm text-zinc-400">Chargement…</p>
       ) : !list.length ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <div className="mt-8 rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon name="robot" size={22} />
           </span>
           <p className="mt-3 font-semibold">Aucune automatisation pour l&apos;instant</p>
@@ -151,9 +151,9 @@ export function AutomationsClient() {
           </button>
         </div>
       ) : (
-        <div className="mt-4 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        <div className="mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-white">
           <table className="w-full text-sm">
-            <thead className="bg-zinc-50 text-left text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+            <thead className="bg-zinc-50 text-left text-sm font-medium text-zinc-500">
               <tr>
                 <th className="px-4 py-3">Automatisation</th>
                 <th className="px-4 py-3">Déclencheur</th>

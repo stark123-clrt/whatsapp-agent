@@ -163,7 +163,7 @@ export function InstagramGrowth() {
             onChange={(e) => setText(e.target.value)}
             rows={3}
             maxLength={500}
-            className="mt-1 w-full resize-none rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+            className="mt-1 w-full resize-none rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-600"
           />
           <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-zinc-500">
@@ -336,7 +336,7 @@ function NumField({ label, unit, value, hint, step = 1, onCommit }: { label: str
           onChange={(e) => setV(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => e.key === "Enter" && commit()}
-          className="w-28 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-zinc-400"
+          className="w-28 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-blue-600"
         />
         <span className="text-zinc-500">{unit}</span>
       </span>

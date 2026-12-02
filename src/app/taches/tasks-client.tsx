@@ -171,7 +171,7 @@ export function TasksClient() {
           )}
         </div>
         {(t.contactName || t.assigneeId) && (
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-zinc-100 pt-2 text-[11px] text-zinc-500">
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-zinc-200 pt-2 text-[11px] text-zinc-500">
             <span className="truncate">{t.contactName ? `Contact : ${t.contactName}` : ""}</span>
             {userOf(t.assigneeId) && <span className="shrink-0 rounded-full bg-blue-50 px-1.5 py-0.5 font-medium text-blue-700">{userOf(t.assigneeId)!.name.split(" ")[0]}</span>}
           </div>
@@ -196,7 +196,7 @@ export function TasksClient() {
           <button onClick={() => setListEditor("types")} className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50">
             Types
           </button>
-          <button onClick={() => setEdit({ stageId: data.stages.find((s) => s.kind === "open")?.id })} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+          <button onClick={() => setEdit({ stageId: data.stages.find((s) => s.kind === "open")?.id })} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             <Icon name="plus" size={16} className="mr-1 inline-block align-[-3px]" />
             Nouvelle tâche
           </button>
@@ -216,7 +216,7 @@ export function TasksClient() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher une tâche, un contact, un tag…" className="h-10 w-72 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm outline-none focus:border-blue-400" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher une tâche, un contact, un tag…" className="h-10 w-72 rounded-md border border-zinc-300 bg-white px-3.5 text-sm outline-none focus:border-blue-400" />
         <select value={typeFilter} onChange={(e) => setTypeFilter(Number(e.target.value))} className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm">
           <option value={0}>Tous les types</option>
           {data.types.map((t) => (
@@ -279,7 +279,7 @@ export function TasksClient() {
       {view === "list" && (
         <div className="mt-5 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
           <table className="w-full min-w-[52rem] text-left text-sm">
-            <thead className="border-b border-zinc-100 text-xs font-semibold tracking-wide text-zinc-500">
+            <thead className="border-b border-zinc-200 text-xs font-semibold tracking-wide text-zinc-500">
               <tr>
                 <th className="px-5 py-3">TÂCHE</th>
                 <th className="px-3 py-3">TYPE</th>
@@ -295,7 +295,7 @@ export function TasksClient() {
                 const type = typeOf(t.typeId);
                 const stage = data.stages.find((s) => s.id === t.stageId);
                 return (
-                  <tr key={t.id} onClick={() => setEdit(t)} className="cursor-pointer border-t border-zinc-100 hover:bg-zinc-50">
+                  <tr key={t.id} onClick={() => setEdit(t)} className="cursor-pointer border-t border-zinc-200 hover:bg-zinc-50">
                     <td className="px-5 py-3">
                       <p className={`font-medium ${t.done ? "text-zinc-400 line-through" : ""}`}>
                         {t.title} {t.source === "ia" && <span className="ml-1 rounded bg-red-50 px-1 text-[10px] font-semibold text-red-700">IA</span>}
@@ -433,9 +433,9 @@ function TaskModal({ data, task, onClose, onSaved }: { data: Data; task: Partial
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/30 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-zinc-100 p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+        <div className="flex items-start justify-between border-b border-zinc-200 p-5">
           <div>
             <p className="text-lg font-semibold">{editing ? "Modifier la tâche" : "Nouvelle tâche"}</p>
             {task.source === "ia" && <p className="text-xs text-red-600">Créée par l&apos;IA : l&apos;agent a promis quelque chose qu&apos;un humain doit faire.</p>}
@@ -552,7 +552,7 @@ function TaskModal({ data, task, onClose, onSaved }: { data: Data; task: Partial
           </label>
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-zinc-100 p-4">
+        <div className="flex items-center justify-between gap-2 border-t border-zinc-200 p-4">
           {editing ? (
             <button onClick={remove} className="rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
               Supprimer
@@ -561,10 +561,10 @@ function TaskModal({ data, task, onClose, onSaved }: { data: Data; task: Partial
             <span />
           )}
           <div className="flex gap-2">
-            <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+            <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
               Annuler
             </button>
-            <button onClick={save} disabled={busy || !f.title.trim()} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+            <button onClick={save} disabled={busy || !f.title.trim()} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
               {busy ? "Enregistrement…" : editing ? "Enregistrer" : "Créer la tâche"}
             </button>
           </div>
@@ -593,8 +593,8 @@ function ListEditor({ kind, data, onClose, onSaved }: { kind: "stages" | "types"
     onSaved();
   }
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/30 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="w-full max-w-lg rounded-lg bg-white p-5 shadow-[0_0_20px_rgba(0,0,0,0.1)]">
         <p className="text-lg font-semibold">{kind === "stages" ? "Étapes du tableau" : "Types de tâches"}</p>
         <p className="mt-0.5 text-sm text-zinc-500">
           {kind === "stages" ? "Les colonnes du Kanban. Une étape « terminée » marque la tâche comme faite." : "La nature d'une tâche : un appel, un e-mail, une alerte…"}
@@ -603,7 +603,7 @@ function ListEditor({ kind, data, onClose, onSaved }: { kind: "stages" | "types"
           {items.map((it, i) => (
             <div key={it.id ?? `new-${i}`} className="flex items-center gap-2">
               <input type="color" value={it.color} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))} className="h-9 w-9 shrink-0 cursor-pointer rounded-lg border border-zinc-200" aria-label="Couleur" />
-              <input value={it.name} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-blue-400" />
+              <input value={it.name} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-400" />
               {kind === "stages" && (
                 <select value={it.kind} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, kind: e.target.value as "open" | "done" } : x)))} className="rounded-lg border border-zinc-200 px-2 py-2 text-xs">
                   <option value="open">Ouverte</option>
@@ -628,10 +628,10 @@ function ListEditor({ kind, data, onClose, onSaved }: { kind: "stages" | "types"
         </button>
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={save} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+          <button onClick={save} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white">
             Appliquer les modifications
           </button>
         </div>

@@ -159,11 +159,11 @@ export function DealsClient() {
       {/* En-tête */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Opportunités</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Opportunités</h1>
           <p className="mt-1 text-zinc-500">
             {data ? (
               <>
-                {deals.length} opportunité{deals.length > 1 ? "s" : ""} · <span className="font-semibold text-zinc-800">{eur(sum(openDeals))}</span> dans le pipeline
+                {deals.length} opportunité{deals.length > 1 ? "s" : ""} · <span className="font-semibold text-zinc-900">{eur(sum(openDeals))}</span> dans le pipeline
               </>
             ) : (
               "Chargement…"
@@ -172,24 +172,24 @@ export function DealsClient() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {data && data.pipelines.length > 1 && (
-            <div className="flex gap-1 rounded-xl border border-zinc-200 bg-white p-1">
+            <div className="flex gap-1 rounded-lg border border-zinc-200 bg-white p-1">
               {data.pipelines.map((p) => (
-                <button key={p.id} onClick={() => choosePipeline(p.id)} className={`rounded-lg px-3 py-1.5 text-sm ${p.id === pipeline?.id ? "bg-zinc-900 font-medium text-white" : "text-zinc-600 hover:bg-zinc-100"}`}>
+                <button key={p.id} onClick={() => choosePipeline(p.id)} className={`rounded-md px-3 py-1.5 text-sm ${p.id === pipeline?.id ? "bg-blue-50 font-medium text-blue-600" : "text-zinc-600 hover:bg-zinc-100"}`}>
                   {p.name}
                 </button>
               ))}
             </div>
           )}
-          <button onClick={() => setStagesOpen("new")} className="flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-600 hover:bg-white">
+          <button onClick={() => setStagesOpen("new")} className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-blue-600">
             <Icon d={ICONS.plus} /> Nouveau pipeline
           </button>
-          <button onClick={() => setStagesOpen("edit")} disabled={!pipeline} className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-zinc-50">
+          <button onClick={() => setStagesOpen("edit")} disabled={!pipeline} className="flex items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:border-blue-600 hover:text-blue-600">
             <Icon d={ICONS.gear} /> Étapes
           </button>
           <button
             onClick={() => setEditing({ deal: null, stageId: firstOpen })}
             disabled={!pipeline}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+            className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             <Icon d={ICONS.plus} /> Nouvelle opportunité
           </button>
@@ -197,13 +197,13 @@ export function DealsClient() {
       </div>
 
       {/* Segments */}
-      <div className="mt-6 inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-white p-1">
+      <div className="mt-6 inline-flex flex-wrap gap-1 rounded-lg border border-zinc-200 bg-white p-1">
         {SEGMENTS.map((s) => {
           const on = s.id === segment;
           return (
-            <button key={s.id} onClick={() => setSegment(s.id)} className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition ${on ? "bg-zinc-100 font-semibold text-zinc-900" : "text-zinc-500 hover:text-zinc-800"}`}>
+            <button key={s.id} onClick={() => setSegment(s.id)} className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition ${on ? "bg-blue-50 font-medium text-blue-600" : "text-zinc-500 hover:text-zinc-900"}`}>
               {s.label}
-              <span className={`rounded-md px-1.5 text-xs ${on ? "bg-blue-100 text-blue-700" : "bg-zinc-100 text-zinc-500"}`}>{deals.filter(s.test).length}</span>
+              <span className={`rounded-full px-1.5 text-xs ${on ? "bg-blue-600 text-white" : "bg-zinc-100 text-zinc-500"}`}>{deals.filter(s.test).length}</span>
             </button>
           );
         })}
@@ -211,7 +211,7 @@ export function DealsClient() {
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           onClick={() => setChips(new Set())}
-          className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${chips.size === 0 ? "bg-blue-600 text-white shadow-sm" : "border border-zinc-200 bg-white text-zinc-600"}`}
+          className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${chips.size === 0 ? "bg-blue-600 text-white" : "border border-zinc-300 bg-white text-zinc-600 hover:border-blue-600 hover:text-blue-600"}`}
         >
           Tous
         </button>
@@ -228,7 +228,7 @@ export function DealsClient() {
                   return next;
                 })
               }
-              className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition ${on ? "border-blue-600 bg-blue-600 font-medium text-white" : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"}`}
+              className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition ${on ? "border-blue-600 bg-blue-600 font-medium text-white" : "border-zinc-300 bg-white text-zinc-600 hover:border-blue-600 hover:text-blue-600"}`}
             >
               {c.label}
               <span className={`rounded-md px-1.5 text-xs ${on ? "bg-white/20" : "bg-zinc-100 text-zinc-500"}`}>{deals.filter(c.test).length}</span>
@@ -249,20 +249,20 @@ export function DealsClient() {
 
       {/* Recherche, filtres, vues */}
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <label className="flex w-full max-w-xs items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 focus-within:border-zinc-400">
+        <label className="flex h-[38px] w-full max-w-xs items-center gap-2 rounded-md border border-zinc-300 bg-white px-3 text-zinc-400 focus-within:border-blue-600">
           <Icon d={ICONS.search} />
-          <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher…" className="w-full bg-transparent text-sm outline-none" />
+          <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher…" className="w-full bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400" />
           {!query && <kbd className="rounded border border-zinc-200 px-1.5 text-[11px] text-zinc-400">/</kbd>}
         </label>
         <div className="relative" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={() => setFilterOpen(!filterOpen)}
-            className={`flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-medium hover:bg-zinc-50 ${activeFilters ? "border-blue-600 text-blue-700" : "border-zinc-200"}`}
+            className={`flex h-[38px] items-center gap-2 rounded-md border bg-white px-4 text-sm font-medium hover:border-blue-600 hover:text-blue-600 ${activeFilters ? "border-blue-600 text-blue-600" : "border-zinc-300 text-zinc-700"}`}
           >
-            <Icon d={ICONS.filter} /> Filtrer {activeFilters > 0 && <span className="rounded-md bg-blue-100 px-1.5 text-xs">{activeFilters}</span>}
+            <Icon d={ICONS.filter} /> Filtrer {activeFilters > 0 && <span className="rounded-full bg-blue-600 px-1.5 text-xs text-white">{activeFilters}</span>}
           </button>
           {filterOpen && (
-            <div className="absolute top-full left-0 z-20 mt-2 w-64 space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xl">
+            <div className="absolute top-full left-0 z-20 mt-2 w-64 space-y-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-lg">
               <FilterSelect label="Priorité" value={filter.priority} onChange={(v) => setFilter({ ...filter, priority: v as DealPriority | "" })}>
                 <option value="">Toutes</option>
                 {(Object.keys(PRIORITY) as DealPriority[]).map((p) => (
@@ -292,7 +292,7 @@ export function DealsClient() {
             </div>
           )}
         </div>
-        <div className="ml-auto flex gap-1 rounded-xl border border-zinc-200 bg-white p-1">
+        <div className="ml-auto flex gap-1 rounded-lg border border-zinc-200 bg-white p-1">
           {(
             [
               ["kanban", "Kanban", ICONS.kanban],
@@ -300,7 +300,7 @@ export function DealsClient() {
               ["table", "Tableau", ICONS.table],
             ] as const
           ).map(([id, text, icon]) => (
-            <button key={id} onClick={() => chooseView(id)} className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm ${view === id ? "bg-zinc-100 font-semibold" : "text-zinc-500 hover:text-zinc-800"}`}>
+            <button key={id} onClick={() => chooseView(id)} className={`flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm ${view === id ? "bg-blue-50 font-medium text-blue-600" : "text-zinc-500 hover:text-zinc-900"}`}>
               <Icon d={icon} /> {text}
             </button>
           ))}
@@ -309,15 +309,15 @@ export function DealsClient() {
 
       {/* Contenu */}
       {data && deals.length === 0 ? (
-        <div className="mt-5 flex flex-col items-center rounded-2xl border border-zinc-200 bg-white px-6 py-16 text-center shadow-sm">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <div className="mt-5 flex flex-col items-center rounded-lg border border-zinc-200 bg-white px-6 py-16 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
             <Icon d={ICONS.trend} size={28} />
           </span>
-          <p className="mt-4 text-lg font-semibold">Aucune opportunité pour le moment</p>
+          <p className="mt-4 text-lg font-medium text-zinc-900">Aucune opportunité pour le moment</p>
           <p className="mt-1 max-w-md text-sm text-zinc-500">
             Ajoute ta première opportunité, ou laisse l&apos;IA les créer : donne une étiquette déclencheuse à une étape (bouton Étapes), et chaque contact qui la reçoit arrive ici.
           </p>
-          <button onClick={() => setEditing({ deal: null, stageId: firstOpen })} className="mt-5 flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+          <button onClick={() => setEditing({ deal: null, stageId: firstOpen })} className="mt-5 flex items-center gap-2 rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700">
             <Icon d={ICONS.plus} /> Nouvelle opportunité
           </button>
         </div>
@@ -377,13 +377,13 @@ export function DealsClient() {
 
 function Tile({ icon, tone, title, value, sub, hint }: { icon: string; tone: string; title: string; value: string; sub: string; hint?: string }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm" title={hint}>
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+    <div className="flex items-center gap-4 rounded-lg border border-zinc-200 bg-white px-5 py-4" title={hint}>
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}>
         <Icon d={icon} size={20} />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">{title}</p>
-        <p className="text-xl font-bold text-zinc-900 tabular-nums">{value}</p>
+        <p className="text-sm text-zinc-500">{title}</p>
+        <p className="text-xl font-semibold text-zinc-900 tabular-nums">{value}</p>
         <p className="text-xs text-zinc-500">{sub}</p>
       </div>
     </div>
@@ -393,8 +393,8 @@ function Tile({ icon, tone, title, value, sub, hint }: { icon: string; tone: str
 function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400">
+      <p className="mb-1 text-sm font-medium text-zinc-900">{label}</p>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-600">
         {children}
       </select>
     </div>
@@ -432,12 +432,11 @@ function Kanban({
   const [adding, setAdding] = useState<{ stageId: number; title: string } | null>(null);
 
   return (
-    <div className="mt-5 flex gap-4 overflow-x-auto pb-4">
+    <div className="mt-5 flex gap-5 overflow-x-auto pb-4">
       {stages.map((s) => {
         const list = deals.filter((d) => d.stageId === s.id);
         const total = list.reduce((n, d) => n + d.value, 0);
         const avg = list.length ? Math.round(list.reduce((n, d) => n + d.probability, 0) / list.length) : 0;
-        const tint = s.kind === "won" ? "bg-blue-50/60 border-blue-200" : s.kind === "lost" ? "bg-red-50/50 border-red-200" : "bg-white border-zinc-200";
         return (
           <section
             key={s.id}
@@ -455,25 +454,53 @@ function Kanban({
               setDragging(null);
               setOver(null);
             }}
-            className={`flex max-h-[calc(100vh-260px)] min-h-[420px] w-[300px] shrink-0 flex-col rounded-2xl border transition ${tint} ${over === s.id ? "ring-2 ring-blue-500/40" : ""}`}
+            className={`flex max-h-[calc(100vh-250px)] min-h-[420px] w-[320px] shrink-0 flex-col rounded-lg transition ${over === s.id ? "bg-blue-50" : ""}`}
           >
-            <header className="px-4 pt-3.5 pb-2">
+            <header className="rounded-lg border border-zinc-200 bg-white px-5 pt-3 pb-4">
               <div className="flex items-center gap-2">
-                <span className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold tracking-wide uppercase" style={{ color: s.color, background: `${s.color}18` }}>
-                  <StageIcon kind={s.kind} color={s.color} size={13} />
-                  <span className="truncate">{s.name}</span>
-                </span>
-                <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] text-zinc-500" title="Nombre · probabilité moyenne">
-                  {list.length} · {avg} %
-                </span>
-                <button onClick={() => onAdd(s.id)} aria-label={`Ajouter dans ${s.name}`} className="ml-auto rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800">
-                  <Icon d={ICONS.plus} />
+                <StageIcon kind={s.kind} color={s.color} size={14} />
+                <h2 className="min-w-0 flex-1 truncate text-[15px] font-bold tracking-wide text-zinc-800 uppercase">{s.name}</h2>
+                <button onClick={() => onAdd(s.id)} title="Nouvelle opportunité (formulaire complet)" aria-label={`Ajouter dans ${s.name}`} className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-blue-600">
+                  <Icon d={ICONS.dots} size={16} />
                 </button>
               </div>
-              <p className={`mt-1.5 text-base font-bold tabular-nums ${s.kind === "won" ? "text-blue-700" : s.kind === "lost" ? "text-red-600" : "text-zinc-800"}`}>{eur(total)}</p>
+              <div className="mt-1 flex items-center gap-2 text-sm">
+                <span className={`font-semibold tabular-nums ${s.kind === "won" ? "text-blue-600" : s.kind === "lost" ? "text-red-600" : "text-zinc-900"}`}>{eur(total)}</span>
+                <span className="flex items-center gap-1.5 text-zinc-500" title="Nombre · probabilité moyenne">
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: s.color }} />
+                  {list.length} opportunité{list.length > 1 ? "s" : ""} · {avg} %
+                </span>
+              </div>
+              {adding?.stageId === s.id ? (
+                <form
+                  className="mt-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (adding.title.trim()) onQuickAdd(s.id, adding.title.trim());
+                    setAdding(null);
+                  }}
+                >
+                  <input
+                    autoFocus
+                    value={adding.title}
+                    onChange={(e) => setAdding({ stageId: s.id, title: e.target.value })}
+                    onBlur={() => setAdding(null)}
+                    onKeyDown={(e) => e.key === "Escape" && setAdding(null)}
+                    placeholder="Titre, puis Entrée"
+                    className="h-9 w-full rounded-md border border-blue-600 bg-white px-3 text-sm text-zinc-900 outline-none"
+                  />
+                </form>
+              ) : (
+                <button
+                  onClick={() => setAdding({ stageId: s.id, title: "" })}
+                  className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-zinc-200 text-sm font-medium text-blue-600 hover:bg-blue-50"
+                >
+                  <Icon d={ICONS.plus} /> Ajouter
+                </button>
+              )}
             </header>
 
-            <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pb-2">
+            <div className="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto pb-2">
               {list.map((d) => (
                 <Card
                   key={d.id}
@@ -493,37 +520,11 @@ function Kanban({
                 />
               ))}
               {!list.length && (
-                <div className="flex h-24 items-center justify-center rounded-xl border-2 border-dashed border-zinc-200 px-4 text-center text-xs text-zinc-400">
-                  Glisse une opportunité ici ou ajoutes-en une ci-dessous.
+                <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-zinc-300 px-4 text-center text-xs text-zinc-400">
+                  Glisse une opportunité ici.
                 </div>
               )}
             </div>
-
-            <footer className="border-t border-zinc-100/80 p-2">
-              {adding?.stageId === s.id ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (adding.title.trim()) onQuickAdd(s.id, adding.title.trim());
-                    setAdding(null);
-                  }}
-                >
-                  <input
-                    autoFocus
-                    value={adding.title}
-                    onChange={(e) => setAdding({ stageId: s.id, title: e.target.value })}
-                    onBlur={() => setAdding(null)}
-                    onKeyDown={(e) => e.key === "Escape" && setAdding(null)}
-                    placeholder="Titre, puis Entrée"
-                    className="w-full rounded-lg border border-blue-500 bg-white px-3 py-2 text-sm outline-none"
-                  />
-                </form>
-              ) : (
-                <button onClick={() => setAdding({ stageId: s.id, title: "" })} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-zinc-500 hover:bg-white/80 hover:text-zinc-800">
-                  <Icon d={ICONS.plus} /> Ajouter une opportunité
-                </button>
-              )}
-            </footer>
           </section>
         );
       })}
@@ -566,7 +567,7 @@ function Card({
       }}
       onDragEnd={onDragEnd}
       onClick={onOpen}
-      className={`group relative cursor-grab rounded-xl border border-zinc-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:cursor-grabbing ${dragging ? "rotate-1 opacity-40" : ""}`}
+      className={`group relative cursor-grab rounded-lg border px-4 py-3 transition hover:border-blue-600 active:cursor-grabbing ${late ? "border-red-200 bg-red-50" : "border-zinc-200 bg-white"} ${dragging ? "rotate-1 opacity-40" : ""}`}
     >
       <div className="flex items-start gap-2.5">
         {contact ? (
@@ -574,10 +575,11 @@ function Card({
             <Avatar jid={contact.jid} name={contact.name} phone={contact.phone} channel={contact.channel} />
           </span>
         ) : (
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-500">{d.title.charAt(0).toUpperCase()}</span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 font-semibold text-zinc-500">{d.title.charAt(0).toUpperCase()}</span>
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-zinc-900">{d.title}</p>
+          <p className="font-medium text-zinc-700 tabular-nums">{eur(d.value)}</p>
           {(d.company || contact) && (
             <p className="flex items-center gap-1 truncate text-xs text-zinc-500">
               <Icon d={ICONS.building} size={12} /> {d.company ?? contactName(contact)}
@@ -594,9 +596,9 @@ function Card({
             <Icon d={ICONS.dots} size={15} />
           </button>
           {menu && (
-            <div className="absolute top-10 right-2 z-10 w-44 rounded-xl border border-zinc-200 bg-white py-1 text-sm shadow-xl" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute top-10 right-2 z-10 w-44 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" onMouseLeave={() => setMenu(false)}>
               {stage.kind !== "won" && (
-                <button onClick={() => onMark("won")} className="block w-full px-3 py-2 text-left text-blue-700 hover:bg-blue-50">
+                <button onClick={() => onMark("won")} className="block w-full px-3 py-2 text-left text-blue-600 hover:bg-blue-50">
                   ✓ Marquer gagnée
                 </button>
               )}
@@ -616,7 +618,7 @@ function Card({
       {d.description && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-500">{d.description}</p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
-        <span className={`rounded-md px-1.5 py-0.5 font-semibold ${d.probability >= 70 ? "bg-blue-50 text-blue-700" : d.probability >= 40 ? "bg-amber-50 text-amber-700" : "bg-zinc-100 text-zinc-500"}`}>{d.probability} %</span>
+        <span className={`rounded-full px-2 py-0.5 font-medium ${d.probability >= 70 ? "bg-blue-50 text-blue-600" : d.probability >= 40 ? "bg-amber-50 text-amber-700" : "bg-zinc-100 text-zinc-500"}`}>{d.probability} %</span>
         {d.priority !== "none" && (
           <span className="flex items-center gap-1 rounded-md border border-zinc-200 px-1.5 py-0.5 text-zinc-600">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIORITY[d.priority].color }} />
@@ -634,8 +636,7 @@ function Card({
             <Icon d={ICONS.tag} size={12} /> {d.tags.length}
           </span>
         )}
-        <span className="ml-auto font-bold text-zinc-800 tabular-nums">{eur(d.value)}</span>
-      </div>
+              </div>
     </article>
   );
 }

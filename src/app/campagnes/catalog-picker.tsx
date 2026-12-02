@@ -117,7 +117,7 @@ export function CatalogPicker({
             onClick={startImport}
             disabled={running || !/^https?:\/\/\S+\.\S+/.test(site)}
             title={site ? `Lire ${site}` : "Indique le lien du site à l'étape 1"}
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
             {running ? "Import en cours…" : info ? "↻ Actualiser" : "Importer les produits du site"}
           </button>

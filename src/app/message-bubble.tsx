@@ -54,9 +54,14 @@ export function Bubble({ m, quoted, contactName, onReply, onChanged, notify }: P
   return (
     <div className={`group flex ${mine ? "justify-end" : "justify-start"} ${reactions.length ? "mb-3" : ""}`}>
       <div className={`relative max-w-[75%] ${mine ? "order-2" : ""}`}>
-        <div className={`rounded-xl px-3 py-2 text-sm shadow-sm ${mine ? "bg-[#D9FDD3]" : "bg-white"}`}>
+        {/* Bulles façon Jampack : envoyées en sarcelle (coin haut droit carré), reçues en gris clair (coin haut gauche carré). */}
+        <div
+          className={`px-4 py-2.5 text-[15px] leading-relaxed ${
+            mine ? "rounded-[20px] rounded-tr-none bg-blue-600 text-white" : "rounded-[20px] rounded-tl-none bg-[#f7f7f7] text-zinc-800 dark:bg-zinc-100"
+          }`}
+        >
           {mine && (
-            <p className={`mb-0.5 text-xs font-medium ${m.sender === "ai" ? "text-blue-700" : "text-zinc-500"}`}>
+            <p className="mb-0.5 text-xs font-medium text-white/75">
               {m.sender === "ai"
                 ? `IA${m.agentName ? ` · ${m.agentName}` : ""}${m.agentDeleted ? " (agent supprimé)" : ""}`
                 : "Vous"}
@@ -64,15 +69,15 @@ export function Bubble({ m, quoted, contactName, onReply, onChanged, notify }: P
           )}
 
           {m.deleted ? (
-            <p className="text-zinc-500 italic"><UiIcon name="ban" size={14} className="mr-1 inline-block align-[-3px]" />Ce message a été supprimé</p>
+            <p className={`italic ${mine ? "text-white/80" : "text-zinc-500"}`}><UiIcon name="ban" size={14} className="mr-1 inline-block align-[-3px]" />Ce message a été supprimé</p>
           ) : (
             <>
               {m.replyTo && (
-                <div className={`mb-1.5 rounded-lg border-l-4 border-blue-600 px-2 py-1 text-xs ${mine ? "bg-black/5" : "bg-zinc-100"}`}>
-                  <p className="font-medium text-blue-700">
+                <div className={`mb-1.5 rounded-lg border-l-4 px-2 py-1 text-xs ${mine ? "border-white/70 bg-white/15" : "border-blue-600 bg-zinc-200/60"}`}>
+                  <p className={`font-medium ${mine ? "text-white" : "text-blue-700"}`}>
                     {quoted ? (quoted.sender === "contact" ? contactName : quoted.sender === "ai" ? "IA" : "Vous") : "Message"}
                   </p>
-                  <p className="line-clamp-2 text-zinc-600">{quoted ? preview(quoted) : "Message plus ancien"}</p>
+                  <p className={`line-clamp-2 ${mine ? "text-white/80" : "text-zinc-600"}`}>{quoted ? preview(quoted) : "Message plus ancien"}</p>
                 </div>
               )}
 
@@ -88,7 +93,7 @@ export function Bubble({ m, quoted, contactName, onReply, onChanged, notify }: P
                     /* eslint-disable-next-line @next/next/no-img-element -- fichier servi par l'API */
                     <img src={media} alt="Aperçu de la vidéo" className="max-h-60 rounded-lg" />
                   )}
-                  <span className="mt-1 block text-xs text-zinc-500">Vidéo (aperçu seulement)</span>
+                  <span className={`mt-1 block text-xs ${mine ? "text-white/75" : "text-zinc-500"}`}>Vidéo (aperçu seulement)</span>
                 </div>
               )}
               {m.type === "audio" && (
@@ -105,9 +110,9 @@ export function Bubble({ m, quoted, contactName, onReply, onChanged, notify }: P
                 <a
                   href={media ?? undefined}
                   download={m.text ?? undefined}
-                  className="mb-1 flex items-center gap-2 rounded-lg bg-black/5 px-3 py-2 hover:bg-black/10"
+                  className={`mb-1 flex items-center gap-2 rounded-lg px-3 py-2 ${mine ? "bg-white/15 hover:bg-white/25" : "bg-black/5 hover:bg-black/10"}`}
                 >
-                  <UiIcon name="file" size={18} className="shrink-0 text-zinc-500" />
+                  <UiIcon name="file" size={18} className={`shrink-0 ${mine ? "text-white/80" : "text-zinc-500"}`} />
                   <span className="truncate font-medium">{m.text ?? "Document"}</span>
                 </a>
               )}
@@ -117,7 +122,7 @@ export function Bubble({ m, quoted, contactName, onReply, onChanged, notify }: P
             </>
           )}
 
-          <p className="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-zinc-400">
+          <p className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${mine ? "text-white/70" : "text-zinc-400"}`}>
             {m.starred && <span title="Important">★</span>}
             {time}
             {mine && !m.deleted && <Ticks status={m.status ?? 0} />}
@@ -233,7 +238,7 @@ function Ticks({ status }: { status: number }) {
       strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={read ? "text-blue-600" : "text-zinc-400"}
+      className={read ? "text-white" : "text-white/60"}
       aria-label={label}
     >
       <title>{label}</title>

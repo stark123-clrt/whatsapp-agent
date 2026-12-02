@@ -152,7 +152,7 @@ export function FaqSection({
               }}
             />
           </div>
-          <button onClick={() => setCreating(true)} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+          <button onClick={() => setCreating(true)} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             ＋ Nouvelle FAQ
           </button>
         </div>
@@ -166,7 +166,7 @@ export function FaqSection({
             setPage(0);
           }}
           placeholder="Rechercher des questions et réponses…"
-          className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-zinc-400"
+          className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600"
         />
         <div className="mt-3 flex flex-wrap gap-2">
           <select
@@ -190,7 +190,7 @@ export function FaqSection({
       </div>
 
       <div className="mt-3 rounded-2xl border border-zinc-200 bg-white">
-        <div className="flex items-center gap-3 border-b border-zinc-100 px-5 py-3 text-sm">
+        <div className="flex items-center gap-3 border-b border-zinc-200 px-5 py-3 text-sm">
           <input
             type="checkbox"
             className="accent-blue-600"
@@ -241,7 +241,7 @@ export function FaqSection({
         </ol>
 
         {pages > 1 && (
-          <div className="flex items-center justify-center gap-3 border-t border-zinc-100 py-3 text-sm">
+          <div className="flex items-center justify-center gap-3 border-t border-zinc-200 py-3 text-sm">
             <button disabled={current === 0} onClick={() => setPage(current - 1)} className="rounded-lg px-3 py-1 hover:bg-zinc-100 disabled:text-zinc-300">
               ← Précédent
             </button>
@@ -303,19 +303,19 @@ function FaqRow({
   }
 
   return (
-    <li className="flex gap-4 border-b border-zinc-100 px-5 py-4 last:border-0">
+    <li className="flex gap-4 border-b border-zinc-200 px-5 py-4 last:border-0">
       <input type="checkbox" checked={selected} onChange={onSelect} className="mt-1 accent-blue-600" aria-label="Sélectionner" />
       <span className="w-6 shrink-0 pt-0.5 text-right text-sm text-zinc-400">{index}.</span>
       <div className="min-w-0 flex-1">
         {editing ? (
           <div className="space-y-2">
-            <input value={q} onChange={(e) => setQ(e.target.value)} className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold outline-none focus:border-zinc-400" />
-            <textarea value={a} onChange={(e) => setA(e.target.value)} rows={3} className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm font-semibold outline-none focus:border-blue-600" />
+            <textarea value={a} onChange={(e) => setA(e.target.value)} rows={3} className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-600" />
             <div className="flex justify-end gap-2">
               <button onClick={() => setEditing(false)} className="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100">
                 Annuler
               </button>
-              <button onClick={save} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
+              <button onClick={save} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
                 Enregistrer
               </button>
             </div>
@@ -372,12 +372,12 @@ function NewFaqModal({ agents, onClose, onCreated }: { agents: { id: number; nam
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold">Nouvelle FAQ</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-medium text-zinc-800">Nouvelle FAQ</h2>
         <div className="mt-4 space-y-3">
-          <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus placeholder="Question (ex. Livrez-vous en Belgique ?)" className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-zinc-400" />
-          <textarea value={a} onChange={(e) => setA(e.target.value)} rows={4} placeholder="Réponse" className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-zinc-400" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus placeholder="Question (ex. Livrez-vous en Belgique ?)" className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600" />
+          <textarea value={a} onChange={(e) => setA(e.target.value)} rows={4} placeholder="Réponse" className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600" />
           <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm">
             <option value="">Pour tous les agents</option>
             {agents.map((ag) => (
@@ -388,10 +388,10 @@ function NewFaqModal({ agents, onClose, onCreated }: { agents: { id: number; nam
           </select>
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={create} disabled={!q.trim() || !a.trim()} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+          <button onClick={create} disabled={!q.trim() || !a.trim()} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
             Ajouter
           </button>
         </div>

@@ -104,11 +104,11 @@ export function CampaignWizard({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/30 p-4 backdrop-blur-[2px]" onMouseDown={onClose}>
-      <div className="flex max-h-[94vh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="flex max-h-[94vh] w-full max-w-5xl overflow-hidden rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="border-b border-zinc-100 px-7 pt-5 pb-4">
-            <h3 className="text-lg font-semibold">{campaign ? "Modifier la campagne" : "Nouvelle campagne Instagram"}</h3>
+          <div className="border-b border-zinc-200 px-7 pt-5 pb-4">
+            <h3 className="text-lg font-medium text-zinc-800">{campaign ? "Modifier la campagne" : "Nouvelle campagne Instagram"}</h3>
             <div className="mt-3 flex gap-2">
               {STEPS.map((t, i) => (
                 <button
@@ -466,24 +466,24 @@ export function CampaignWizard({
             )}
           </div>
 
-          <div className="flex items-center gap-2 border-t border-zinc-100 px-7 py-3.5">
+          <div className="flex items-center gap-2 border-t border-zinc-200 px-7 py-3.5">
             {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
             <button onClick={step === 0 ? onClose : () => setStep(step - 1)} className="ml-auto rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
               {step === 0 ? "Annuler" : "← Retour"}
             </button>
             {step < STEPS.length - 1 ? (
-              <button onClick={next} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+              <button onClick={next} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 Suivant →
               </button>
             ) : (
-              <button onClick={save} disabled={busy} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+              <button onClick={save} disabled={busy} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
                 {busy ? "Enregistrement…" : campaign ? "Enregistrer" : "Créer la campagne"}
               </button>
             )}
           </div>
         </div>
 
-        <aside className="hidden w-80 shrink-0 flex-col border-l border-zinc-100 bg-zinc-50 p-5 lg:flex">
+        <aside className="hidden w-80 shrink-0 flex-col border-l border-zinc-200 bg-zinc-50 p-5 lg:flex">
           <p className="text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Aperçu d&apos;une carte</p>
           <Preview brand={agent?.name ?? f.name ?? "Votre marque"} settings={s} productId={s.objective === "sales" ? (products.filter(usable).find((p) => !s.productIds.length || s.productIds.includes(p.id))?.id ?? null) : null} />
           <p className="mt-3 text-xs leading-relaxed text-zinc-500">

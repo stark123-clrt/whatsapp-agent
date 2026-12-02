@@ -242,7 +242,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                 <Label>
                   NOM <span className="text-red-500">*</span>
                 </Label>
-                <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 w-full rounded-md border border-zinc-300 px-3.5 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
               </Section>
               <Section title="Canal" hint="Le canal utilisé pour cette diffusion.">
                 <div className="grid gap-3 md:grid-cols-3">
@@ -321,7 +321,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                     onChange={(e) => setS({ ...s, message: e.target.value.slice(0, 1600) })}
                     rows={11}
                     placeholder={"{Salut|Bonjour|Hello} {{first_name}} ! ..."}
-                    className="w-full resize-none rounded-xl border border-zinc-200 p-3.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full resize-none rounded-md border border-zinc-300 p-3.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   />
                   <div className="mt-1.5 flex items-center justify-between text-xs text-zinc-500">
                     <div className="flex flex-wrap gap-1.5">
@@ -484,7 +484,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                       onChange={(e) => setS({ ...s, followup: { ...s.followup, message: e.target.value } })}
                       rows={3}
                       placeholder={"{Petit rappel|Je me permets de revenir vers toi} {{first_name}} : ... ?"}
-                      className="w-full resize-none rounded-xl border border-zinc-200 p-3 text-sm outline-none focus:border-blue-500"
+                      className="w-full resize-none rounded-md border border-zinc-300 p-3 text-sm outline-none focus:border-blue-600"
                     />
                   </div>
                 )}
@@ -627,7 +627,7 @@ export function BroadcastWizard({ id }: { id: number }) {
                   <p className="text-sm text-blue-700">✓ Tout est prêt.</p>
                 )}
                 {!connected && <p className="mt-2 text-sm text-amber-700">WhatsApp n&apos;est pas connecté : la diffusion partira dès la reconnexion.</p>}
-                <button onClick={launch} disabled={problems.length > 0 || busy !== null} className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-40">
+                <button onClick={launch} disabled={problems.length > 0 || busy !== null} className="mt-4 rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40">
                   <UiIcon name="rocket" size={15} className="mr-1 inline-block align-[-3px]" />{busy === "launch" ? "Lancement…" : s.schedule.mode === "later" ? "Programmer la diffusion" : "Lancer la diffusion"}
                 </button>
               </Section>
@@ -645,7 +645,7 @@ export function BroadcastWizard({ id }: { id: number }) {
             </button>
             <div className="flex items-center gap-4">
               {!canNext && <span className="text-sm text-zinc-500">{hint}</span>}
-              <button onClick={() => save(step + 1)} disabled={!canNext || busy !== null} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">
+              <button onClick={() => save(step + 1)} disabled={!canNext || busy !== null} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40">
                 {busy === "save" ? "Enregistrement…" : "Continuer ›"}
               </button>
             </div>

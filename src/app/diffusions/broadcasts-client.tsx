@@ -92,7 +92,7 @@ export function BroadcastsClient() {
           <h1 className="text-3xl font-bold tracking-tight">Diffusions</h1>
           <p className="mt-1 text-zinc-500">Envois groupés sur WhatsApp : audience, message, réponses et planification au même endroit.</p>
         </div>
-        <button onClick={create} disabled={busy} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60">
+        <button onClick={create} disabled={busy} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
           <Icon name="plus" size={16} className="mr-1 inline-block align-[-3px]" />Nouvelle diffusion
         </button>
       </div>
@@ -126,7 +126,7 @@ export function BroadcastsClient() {
       )}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher des diffusions…" className="h-10 w-72 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm outline-none focus:border-zinc-400" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher des diffusions…" className="h-10 w-72 rounded-md border border-zinc-300 bg-white px-3.5 text-sm outline-none focus:border-blue-600" />
         <div className="flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 text-sm">
           {TABS.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)} className={`rounded-lg px-3 py-1 font-medium ${tab === t.id ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"}`}>
@@ -160,7 +160,7 @@ export function BroadcastsClient() {
                 <tr key={b.id} className="border-t border-zinc-100 hover:bg-zinc-50/60">
                   <td className="px-5 py-3">
                     <Link href={b.status === "draft" ? `/diffusions/${b.id}/modifier` : `/diffusions/${b.id}`} className="flex items-center gap-3 font-semibold hover:underline">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">WA</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-600 text-xs font-bold text-white">WA</span>
                       <span className="truncate">{b.name}</span>
                     </Link>
                   </td>

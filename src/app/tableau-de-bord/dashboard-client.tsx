@@ -7,7 +7,7 @@ import { PeriodPicker, Picker, PRESETS, type Period } from "./filters";
 
 type Data = { dashboard: Dashboard; agents: { id: number; name: string }[]; tags: string[] };
 
-const ACCENT = "#2a6cdc"; // une seule série par graphique : la couleur de l'appli
+const ACCENT = "var(--color-blue-600)"; // une seule série par graphique : la couleur de l'appli
 const fr = (n: number) => n.toLocaleString("fr-FR");
 const CHANNEL: Record<string, string> = { whatsapp: "WhatsApp", instagram: "Instagram", web: "Site web", messenger: "Messenger", telegram: "Telegram", sms: "SMS", email: "E-mail" };
 
@@ -40,12 +40,12 @@ function Spark({ values }: { values: number[] }) {
 
 function Delta({ m, lowerIsBetter = false, unit = "" }: { m: Metric; lowerIsBetter?: boolean; unit?: string }) {
   if (!m.previous && !m.value) return <span className="text-xs text-zinc-400">—</span>;
-  if (!m.previous) return <span className="text-xs text-zinc-500">nouveau</span>;
+  if (!m.previous) return <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500">nouveau</span>;
   const diff = unit === "pts" ? m.value - m.previous : Math.round(((m.value - m.previous) / m.previous) * 100);
   if (diff === 0) return <span className="text-xs text-zinc-500">= période préc.</span>;
   const good = lowerIsBetter ? diff < 0 : diff > 0;
   return (
-    <span className={`text-xs font-medium ${good ? "text-blue-700" : "text-red-600"}`} title="Comparé à la période précédente de même durée">
+    <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${good ? "bg-blue-50 text-blue-600" : "bg-red-50 text-red-600"}`} title="Comparé à la période précédente de même durée">
       {diff > 0 ? "▲" : "▼"} {Math.abs(diff)}
       {unit === "pts" ? " pts" : " %"}
     </span>
@@ -54,14 +54,14 @@ function Delta({ m, lowerIsBetter = false, unit = "" }: { m: Metric; lowerIsBett
 
 function Card({ label, help, value, m, lowerIsBetter, unit, children }: { label: string; help: string; value: string; m: Metric; lowerIsBetter?: boolean; unit?: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+    <div className="flex flex-col rounded-lg border border-zinc-200 bg-white px-5 py-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold tracking-wide text-zinc-500" title={help}>
+        <p className="text-sm text-zinc-500" title={help}>
           {label} <span className="cursor-help text-zinc-300">ⓘ</span>
         </p>
         <Delta m={m} lowerIsBetter={lowerIsBetter} unit={unit} />
       </div>
-      <p className="mt-1 text-3xl font-bold tracking-tight text-zinc-900 tabular-nums">{value}</p>
+      <p className="mt-1.5 text-2xl font-medium text-zinc-800 tabular-nums">{value}</p>
       {children}
       <div className="mt-auto pt-2">
         <Spark values={m.series} />
@@ -84,8 +84,8 @@ function Bars({ values, labels, format, height = 160 }: { values: number[]; labe
       <svg viewBox={`0 0 ${W} ${height}`} className="w-full" onMouseLeave={() => setHover(null)} role="img" aria-label="Graphique en barres">
         {[0, Math.round(max / 2), max].map((v) => (
           <g key={v}>
-            <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#f4f4f5" />
-            <text x={pad.l - 6} y={y(v) + 4} textAnchor="end" fontSize={12} fill="#a1a1aa">
+            <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="var(--color-zinc-200)" />
+            <text x={pad.l - 6} y={y(v) + 4} textAnchor="end" fontSize={12} fill="var(--color-zinc-400)">
               {v}
             </text>
           </g>
@@ -171,7 +171,7 @@ export function DashboardClient() {
     <main className="min-h-full px-8 py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tableau de bord</h1>
+          <h1 className="text-[28px] font-bold text-zinc-800">Tableau de bord</h1>
           <p className="mt-1 text-zinc-500">
             Messagerie — {periodText}
             {loading && <span className="ml-2 text-xs text-zinc-400">mise à jour…</span>}
@@ -205,36 +205,36 @@ export function DashboardClient() {
       {!d || !m ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="h-36 animate-pulse rounded-2xl bg-white" />
+            <div key={i} className="h-36 animate-pulse rounded-lg border border-zinc-200 bg-white" />
           ))}
         </div>
       ) : (
         <>
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <Card label="MESSAGES REÇUS" help="Messages écrits par tes clients sur tous les canaux." value={fr(m.received.value)} m={m.received} />
-            <Card label="RÉPONSES IA" help="Messages envoyés par tes agents IA." value={fr(m.aiReplies.value)} m={m.aiReplies}>
+            <Card label="Messages reçus" help="Messages écrits par tes clients sur tous les canaux." value={fr(m.received.value)} m={m.received} />
+            <Card label="Réponses IA" help="Messages envoyés par tes agents IA." value={fr(m.aiReplies.value)} m={m.aiReplies}>
               <p className="text-xs text-zinc-500">{m.aiShare.value} % des réponses</p>
             </Card>
-            <Card label="RÉPONSES HUMAINES" help="Messages envoyés par toi ou ton équipe (Discussions ou téléphone)." value={fr(m.humanReplies.value)} m={m.humanReplies} />
-            <Card label="TEMPS DE RÉPONSE" help="Temps médian entre le message d'un client et la première réponse (IA ou humaine)." value={duration(m.responseTime.value)} m={m.responseTime} lowerIsBetter />
-            <Card label="DISCUSSIONS ACTIVES" help="Discussions où un client a écrit pendant la période." value={fr(m.conversations.value)} m={m.conversations} />
-            <Card label="NOUVELLES DISCUSSIONS" help="Personnes qui t'ont écrit pour la première fois." value={fr(m.newChats.value)} m={m.newChats} />
-            <Card label="LIVRÉS" help="WhatsApp uniquement : messages envoyés arrivés sur le téléphone du client." value={fr(m.delivered.value)} m={m.delivered}>
+            <Card label="Réponses humaines" help="Messages envoyés par toi ou ton équipe (Discussions ou téléphone)." value={fr(m.humanReplies.value)} m={m.humanReplies} />
+            <Card label="Temps de réponse" help="Temps médian entre le message d'un client et la première réponse (IA ou humaine)." value={duration(m.responseTime.value)} m={m.responseTime} lowerIsBetter />
+            <Card label="Discussions actives" help="Discussions où un client a écrit pendant la période." value={fr(m.conversations.value)} m={m.conversations} />
+            <Card label="Nouvelles discussions" help="Personnes qui t'ont écrit pour la première fois." value={fr(m.newChats.value)} m={m.newChats} />
+            <Card label="Livrés" help="WhatsApp uniquement : messages envoyés arrivés sur le téléphone du client." value={fr(m.delivered.value)} m={m.delivered}>
               <p className="text-xs text-zinc-500">WhatsApp</p>
             </Card>
-            <Card label="LUS" help="WhatsApp uniquement : messages envoyés que le client a ouverts (si ses confirmations de lecture sont activées)." value={fr(m.read.value)} m={m.read}>
+            <Card label="Lus" help="WhatsApp uniquement : messages envoyés que le client a ouverts (si ses confirmations de lecture sont activées)." value={fr(m.read.value)} m={m.read}>
               <p className="text-xs text-zinc-500">{m.delivered.value ? `${Math.round((m.read.value / m.delivered.value) * 100)} % des livrés` : "WhatsApp"}</p>
             </Card>
           </div>
 
           <div className="mt-4 grid gap-4 xl:grid-cols-3">
-            <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm xl:col-span-2">
+            <section className="rounded-lg border border-zinc-200 bg-white p-5 xl:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">Activité</h2>
+                <h2 className="font-medium text-zinc-900">Activité</h2>
                 <select
                   value={activity}
                   onChange={(e) => setActivity(e.target.value as keyof typeof ACTIVITY)}
-                  className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-zinc-400"
+                  className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-900 outline-none focus:border-blue-600"
                 >
                   {Object.entries(ACTIVITY).map(([k, v]) => (
                     <option key={k} value={k}>
@@ -251,20 +251,20 @@ export function DashboardClient() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-              <h2 className="font-semibold">Par canal</h2>
+            <section className="rounded-lg border border-zinc-200 bg-white p-5">
+              <h2 className="font-medium text-zinc-900">Par canal</h2>
               <p className="text-xs text-zinc-500">Messages reçus et réponses envoyées</p>
               {d.channels.length ? (
                 <ul className="mt-4 space-y-3">
                   {d.channels.map((c) => (
                     <li key={c.channel}>
                       <div className="flex items-baseline justify-between text-sm">
-                        <span className="font-medium">{CHANNEL[c.channel] ?? c.channel}</span>
+                        <span className="font-medium text-zinc-900">{CHANNEL[c.channel] ?? c.channel}</span>
                         <span className="text-xs text-zinc-500 tabular-nums">
                           {fr(c.received)} reçus · {fr(c.replies)} envoyés
                         </span>
                       </div>
-                      <div className="mt-1 h-2 rounded-full bg-zinc-100">
+                      <div className="mt-1 h-2 rounded-full bg-zinc-200">
                         <div className="h-2 rounded-full" style={{ width: `${((c.received + c.replies) / channelMax) * 100}%`, background: ACCENT }} />
                       </div>
                     </li>
@@ -273,8 +273,8 @@ export function DashboardClient() {
               ) : (
                 <p className="mt-4 text-sm text-zinc-400">Aucun message sur cette période.</p>
               )}
-              <div className="mt-5 border-t border-zinc-100 pt-4">
-                <p className="text-xs font-semibold text-zinc-500">QUI RÉPOND</p>
+              <div className="mt-5 border-t border-zinc-200 pt-4">
+                <p className="text-sm font-medium text-zinc-900">Qui répond</p>
                 {sent ? (
                   <>
                     <div className="mt-2 flex h-2.5 gap-0.5 overflow-hidden rounded-full">
@@ -300,8 +300,8 @@ export function DashboardClient() {
           </div>
 
           <div className="mt-4 grid gap-4 xl:grid-cols-3">
-            <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm xl:col-span-2">
-              <h2 className="font-semibold">Heures les plus actives</h2>
+            <section className="rounded-lg border border-zinc-200 bg-white p-5 xl:col-span-2">
+              <h2 className="font-medium text-zinc-900">Heures les plus actives</h2>
               <p className="text-xs text-zinc-500">
                 Messages reçus selon l&apos;heure (heure de Paris){busiest >= 0 && d.hours[busiest] > 0 ? ` — pic vers ${busiest} h` : ""}
               </p>
@@ -316,46 +316,46 @@ export function DashboardClient() {
             </section>
 
             <div className="grid gap-4">
-              <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <section className="rounded-lg border border-zinc-200 bg-white p-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-semibold">Opportunités</h2>
-                  <Link href="/opportunites" className="text-xs font-medium text-blue-700 hover:underline">
+                  <h2 className="font-medium text-zinc-900">Opportunités</h2>
+                  <Link href="/opportunites" className="text-xs font-medium text-blue-600 hover:underline">
                     Ouvrir
                   </Link>
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
                   <div>
                     <dt className="text-xs text-zinc-500">Créées</dt>
-                    <dd className="text-xl font-bold tabular-nums">{d.deals.created}</dd>
+                    <dd className="text-xl font-medium text-zinc-800 tabular-nums">{d.deals.created}</dd>
                     <dd className="text-[11px] text-zinc-400">{fr(d.deals.createdValue)} €</dd>
                   </div>
                   <div>
                     <dt className="text-xs text-zinc-500">Gagnées</dt>
-                    <dd className="text-xl font-bold tabular-nums">{d.deals.won}</dd>
+                    <dd className="text-xl font-medium text-zinc-800 tabular-nums">{d.deals.won}</dd>
                     <dd className="text-[11px] text-zinc-400">{fr(d.deals.wonValue)} €</dd>
                   </div>
                   <div>
                     <dt className="text-xs text-zinc-500">Perdues</dt>
-                    <dd className="text-xl font-bold tabular-nums">{d.deals.lost}</dd>
+                    <dd className="text-xl font-medium text-zinc-800 tabular-nums">{d.deals.lost}</dd>
                   </div>
                 </dl>
               </section>
               {d.instagram && (
-                <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+                <section className="rounded-lg border border-zinc-200 bg-white p-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-semibold">Instagram</h2>
-                    <Link href="/campagnes" className="text-xs font-medium text-blue-700 hover:underline">
+                    <h2 className="font-medium text-zinc-900">Instagram</h2>
+                    <Link href="/campagnes" className="text-xs font-medium text-blue-600 hover:underline">
                       Performances
                     </Link>
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-2 text-center">
                     <div>
                       <dt className="text-xs text-zinc-500">Abonnés</dt>
-                      <dd className="text-xl font-bold tabular-nums">{d.instagram.followers !== null ? fr(d.instagram.followers) : "—"}</dd>
+                      <dd className="text-xl font-medium text-zinc-800 tabular-nums">{d.instagram.followers !== null ? fr(d.instagram.followers) : "—"}</dd>
                     </div>
                     <div>
                       <dt className="text-xs text-zinc-500">Contenus publiés</dt>
-                      <dd className="text-xl font-bold tabular-nums">{d.instagram.published}</dd>
+                      <dd className="text-xl font-medium text-zinc-800 tabular-nums">{d.instagram.published}</dd>
                     </div>
                   </dl>
                 </section>

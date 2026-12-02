@@ -155,7 +155,7 @@ export function SummariesClient({ initialDay }: { initialDay: string | null }) {
               <Empty icon="chat" title="Aucune conversation ce jour-là" text="Rien à résumer : aucun message reçu ni envoyé." />
             ) : s.status === "error" ? (
               <Empty icon="alert" title="Le résumé n'a pas pu être rédigé" text={s.error ?? "Erreur inconnue."}>
-                <button onClick={generate} className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                <button onClick={generate} className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                   Réessayer
                 </button>
               </Empty>
@@ -165,7 +165,7 @@ export function SummariesClient({ initialDay }: { initialDay: string | null }) {
                 title="Pas encore de résumé pour ce jour"
                 text={isToday && data.config.enabled ? `Il sera rédigé automatiquement ce soir à ${data.config.hour} h. Tu peux aussi le demander maintenant.` : "Tu peux le demander maintenant."}
               >
-                <button onClick={generate} className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                <button onClick={generate} className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                   <Icon name="sparkles" size={16} className="mr-1.5 inline-block align-[-3px]" />
                   Rédiger maintenant
                 </button>
@@ -278,9 +278,9 @@ function SummaryView({ s, cfg, onRegenerate }: { s: Summary; cfg: Config; onRege
 
 function Modal({ title, text, icon, onClose, children, footer }: { title: string; text: string; icon: IconName; onClose: () => void; children: React.ReactNode; footer: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4" onClick={onClose}>
-      <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-3 border-b border-zinc-100 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-3 border-b border-zinc-200 px-6 py-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon name={icon} size={18} />
           </span>
@@ -293,7 +293,7 @@ function Modal({ title, text, icon, onClose, children, footer }: { title: string
           </button>
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-5">{children}</div>
-        <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-3">{footer}</div>
+        <div className="flex justify-end gap-2 border-t border-zinc-200 px-6 py-3">{footer}</div>
       </div>
     </div>
   );
@@ -324,10 +324,10 @@ function SettingsModal({ cfg, onClose, onSaved }: { cfg: Config; onClose: () => 
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={save} disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+          <button onClick={save} disabled={saving} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
             Enregistrer
           </button>
         </>
@@ -422,7 +422,7 @@ function TrendsModal({ onClose }: { onClose: () => void }) {
           <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
             Fermer
           </button>
-          <button onClick={run} disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+          <button onClick={run} disabled={busy} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
             {busy ? "Analyse en cours…" : "Analyser"}
           </button>
         </>

@@ -223,7 +223,7 @@ export function ConversationMenu({ chat, knownTags, onChanged, onClose, notify }
             <button onClick={() => remove(false)} className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
               Supprimer sans exporter
             </button>
-            <button onClick={() => setModal(null)} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+            <button onClick={() => setModal(null)} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
               Annuler
             </button>
           </div>
@@ -270,10 +270,10 @@ function AgentModal({ current, onClose, onSave }: { current: number | null; onCl
       </select>
       {agents?.length === 0 && <p className="mt-2 text-sm text-amber-700">Aucun agent : crée-en un dans Studio IA → Agents IA.</p>}
       <div className="flex justify-end gap-2 pt-5">
-        <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+        <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
           Annuler
         </button>
-        <button onClick={() => onSave(value ? Number(value) : null)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <button onClick={() => onSave(value ? Number(value) : null)} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
           Enregistrer
         </button>
       </div>
@@ -283,14 +283,14 @@ function AgentModal({ current, onClose, onSave }: { current: number | null; onCl
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-label={title}
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-lg bg-white p-6 shadow-[0_0_20px_rgba(0,0,0,0.1)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-lg font-medium text-zinc-800">{title}</h2>
         {children}
       </div>
     </div>
@@ -335,10 +335,10 @@ export function ContactModal({
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={field} />
         </label>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button type="button" onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <button type="submit" className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             Enregistrer
           </button>
         </div>
@@ -389,7 +389,7 @@ export function TagsModal({
           }
         }}
         placeholder="Nouveau tag, puis Entrée"
-        className="mt-3 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+        className="mt-3 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-600"
         autoFocus
       />
       {suggestions.length > 0 && (
@@ -402,12 +402,12 @@ export function TagsModal({
         </div>
       )}
       <div className="flex justify-end gap-2 pt-5">
-        <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+        <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
           Annuler
         </button>
         <button
           onClick={() => onSave(input.trim() ? [...tags, input.trim().toLowerCase()] : tags)}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           Enregistrer
         </button>

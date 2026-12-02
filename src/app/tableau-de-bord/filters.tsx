@@ -65,28 +65,28 @@ export function Picker({ label, allLabel, icon, options, selected, onChange, mul
           setOpen(!open);
           setQ("");
         }}
-        className="flex h-10 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm font-medium text-zinc-800 shadow-sm hover:border-zinc-300"
+        className="flex h-[38px] items-center gap-2 rounded-md border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-700 hover:border-blue-600 hover:text-blue-600"
       >
         {icon}
         <span className="max-w-[12rem] truncate">{title}</span>
         <Chevron up={open} />
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-64 rounded-2xl border border-zinc-200 bg-white p-2 shadow-lg">
+        <div className="absolute right-0 z-30 mt-2 w-64 rounded-lg border border-zinc-200 bg-white p-2 shadow-lg">
           <input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Rechercher…"
-            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-blue-600"
           />
           <div className="mt-1.5 max-h-64 overflow-y-auto">
-            <button onClick={() => (onChange([]), setOpen(false))} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-zinc-50">
+            <button onClick={() => (onChange([]), setOpen(false))} className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50">
               {allLabel}
               {selected.length === 0 && <Check />}
             </button>
             {shown.map((o) => (
-              <button key={o.value} onClick={() => pick(o.value)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-zinc-50">
+              <button key={o.value} onClick={() => pick(o.value)} className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50">
                 <span className="truncate">{o.label}</span>
                 {selected.includes(o.value) && <Check />}
               </button>
@@ -156,7 +156,7 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
   }
 
   const inRange = (k: string) => start && end && k > start && k < end;
-  const sel = "rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-sm outline-none focus:border-zinc-400";
+  const sel = "rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-blue-600";
   const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
   const customLabel =
     value.preset === "custom"
@@ -165,12 +165,12 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
 
   return (
     <div ref={ref} className="relative">
-      <div className="flex h-10 items-center gap-0.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 text-sm">
+      <div className="flex h-[38px] items-center gap-0.5 rounded-md border border-zinc-300 bg-white p-1 text-sm">
         {PRESETS.map((p) => (
           <button
             key={p.id}
             onClick={() => onChange({ preset: p.id })}
-            className={`rounded-lg px-3 py-1 font-medium ${value.preset === p.id ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"}`}
+            className={`rounded px-3 py-1 font-medium ${value.preset === p.id ? "bg-blue-50 text-blue-600" : "text-zinc-500 hover:text-zinc-900"}`}
           >
             {p.label}
           </button>
@@ -184,13 +184,13 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
             }
             setOpen(!open);
           }}
-          className={`rounded-lg px-3 py-1 font-medium ${value.preset === "custom" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"}`}
+          className={`rounded px-3 py-1 font-medium ${value.preset === "custom" ? "bg-blue-50 text-blue-600" : "text-zinc-500 hover:text-zinc-900"}`}
         >
           {customLabel}
         </button>
       </div>
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-[22rem] rounded-2xl border border-zinc-200 bg-white p-4 shadow-lg">
+        <div className="absolute right-0 z-30 mt-2 w-[22rem] rounded-lg border border-zinc-200 bg-white p-4 shadow-lg">
           <div className="flex items-center gap-2">
             <select className={`${sel} flex-1`} value={month.m} onChange={(e) => setMonth({ ...month, m: Number(e.target.value) })}>
               {MONTHS.map((m, i) => (
@@ -229,8 +229,8 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
                   key={k}
                   disabled={future}
                   onClick={() => clickDay(k)}
-                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-xl text-sm ${
-                    edge ? "bg-blue-600 font-semibold text-white" : inRange(k) ? "bg-blue-50 text-blue-800" : k === todayKey ? "border border-blue-400" : ""
+                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm ${
+                    edge ? "bg-blue-600 font-medium text-white" : inRange(k) ? "bg-blue-50 text-blue-600" : k === todayKey ? "border border-blue-600" : ""
                   } ${future || other ? "text-zinc-300" : edge ? "" : "text-zinc-800 hover:bg-zinc-100"}`}
                 >
                   {d.getDate()}
@@ -238,7 +238,7 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
               );
             })}
           </div>
-          <div className="mt-3 space-y-2 border-t border-zinc-100 pt-3 text-sm">
+          <div className="mt-3 space-y-2 border-t border-zinc-200 pt-3 text-sm">
             {[
               { label: "Du", day: start, h: startH, setH: setStartH, m: startM, setM: setStartM },
               { label: "Au", day: end ?? start, h: endH, setH: setEndH, m: endM, setM: setEndM },
@@ -269,7 +269,7 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
             <button onClick={() => setOpen(false)} className="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100">
               Annuler
             </button>
-            <button onClick={apply} disabled={!start} className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white disabled:opacity-40">
+            <button onClick={apply} disabled={!start} className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40">
               Appliquer
             </button>
           </div>

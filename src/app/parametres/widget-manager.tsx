@@ -171,7 +171,7 @@ export function WidgetManager({
           onClick={save}
           disabled={!dirty || busy}
           title="Ctrl + S"
-          className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300"
+          className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300"
         >
           {busy ? "Enregistrement…" : "Enregistrer"}
         </button>
@@ -212,7 +212,7 @@ export function WidgetManager({
                           <span className="h-2.5 w-3/5 rounded-full" style={{ background: th.colors.botBubble }} />
                           <span className="h-2.5 w-2/5 self-end rounded-full" style={{ background: th.colors.brand }} />
                         </div>
-                        <p className="border-t border-zinc-100 bg-white px-2.5 py-1.5 text-xs font-medium">{th.label}</p>
+                        <p className="border-t border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium">{th.label}</p>
                       </button>
                     );
                   })}
@@ -365,7 +365,7 @@ export function WidgetManager({
                 }}
               />
               {s.proactive.enabled && (
-                <div className="space-y-4 rounded-xl border border-zinc-100 bg-zinc-50/60 p-4">
+                <div className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
                   <Labeled label="Message">
                     <textarea className={`${inputClass} resize-none`} rows={2} maxLength={200} value={s.proactive.message} onChange={(e) => set({ proactive: { ...s.proactive, message: e.target.value } })} />
                   </Labeled>
@@ -440,7 +440,7 @@ export function WidgetManager({
                 }}
               />
               {s.lead.enabled && (
-                <div className="space-y-4 rounded-xl border border-zinc-100 bg-zinc-50/60 p-4">
+                <div className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
                   <Labeled label="Titre">
                     <input className={inputClass} maxLength={60} value={s.lead.title} onChange={(e) => set({ lead: { ...s.lead, title: e.target.value } })} />
                   </Labeled>
@@ -566,7 +566,7 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
         max={200}
         value={value}
         onChange={(e) => onChange(Math.max(0, Math.min(200, Number(e.target.value) || 0)))}
-        className="w-20 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-sm outline-none focus:border-zinc-400"
+        className="w-20 rounded-md border border-zinc-300 px-2.5 py-1.5 text-sm outline-none focus:border-blue-600"
       />
       px
     </label>

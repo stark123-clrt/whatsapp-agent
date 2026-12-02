@@ -100,7 +100,7 @@ export function BroadcastDetail({ id }: { id: number }) {
             </button>
           )}
           {b.status === "paused" && (
-            <button onClick={() => act("resume")} disabled={busy} className="rounded-xl bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            <button onClick={() => act("resume")} disabled={busy} className="rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700">
               <UiIcon name="play" size={14} className="mr-1 inline-block align-[-3px]" />Reprendre
             </button>
           )}

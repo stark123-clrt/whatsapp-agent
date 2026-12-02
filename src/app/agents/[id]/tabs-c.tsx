@@ -199,7 +199,7 @@ export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
             title="Instructions de l'IA"
             description="Modifie, enregistre, puis teste à droite."
             action={
-              <button onClick={() => saveNow()} className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
+              <button onClick={() => saveNow()} className="shrink-0 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
                 Enregistrer
               </button>
             }
@@ -293,7 +293,7 @@ export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
                 placeholder="Écris en tant que contact…"
                 className={`${inputClass} resize-none`}
               />
-              <button onClick={submit} disabled={busy || !text.trim()} className="rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+              <button onClick={submit} disabled={busy || !text.trim()} className="rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
                 ➤
               </button>
             </div>

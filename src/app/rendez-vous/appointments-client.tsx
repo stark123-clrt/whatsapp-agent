@@ -149,7 +149,7 @@ export function AppointmentsClient() {
         </div>
         <button
           onClick={() => (tab === "types" ? setEditing("new") : setBooking(true))}
-          className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           <Icon name="plus" size={16} className="mr-1 inline-block align-[-3px]" />
           {tab === "types" ? "Créer un type d'événement" : "Prendre rendez-vous"}

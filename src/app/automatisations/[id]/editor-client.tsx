@@ -365,7 +365,7 @@ function Editor({ id }: { id: number }) {
           <button onClick={() => void load()} disabled={!dirty} className="rounded-lg px-3 py-1.5 text-sm text-zinc-500 hover:bg-zinc-50 disabled:opacity-40">
             Annuler
           </button>
-          <button onClick={() => void save().then((ok) => ok && setNotice("Enregistré."))} disabled={busy || !dirty} className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+          <button onClick={() => void save().then((ok) => ok && setNotice("Enregistré."))} disabled={busy || !dirty} className="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
             Enregistrer
           </button>
         </div>
@@ -412,7 +412,7 @@ function Editor({ id }: { id: number }) {
                                 draggable
                                 onDragStart={(e) => e.dataTransfer.setData("application/auto-node", n.kind)}
                                 onClick={() => addNode(n)}
-                                className="mt-1 flex w-full items-start gap-2 rounded-xl border border-zinc-100 px-2 py-2 text-left hover:border-blue-200 hover:bg-blue-50/40"
+                                className="mt-1 flex w-full items-start gap-2 rounded-xl border border-zinc-200 px-2 py-2 text-left hover:border-blue-200 hover:bg-blue-50/40"
                               >
                                 <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg ${FAMILY[n.family].chip}`}>
                                   <Icon name={ICONS[n.icon] ?? "spark"} size={14} />
@@ -524,7 +524,7 @@ function Editor({ id }: { id: number }) {
           {/* Panneau de réglage du bloc */}
           {sel && selDef && (
             <aside className="flex w-96 shrink-0 flex-col border-l border-zinc-200 bg-white">
-              <div className="flex items-start gap-3 border-b border-zinc-100 px-4 py-3">
+              <div className="flex items-start gap-3 border-b border-zinc-200 px-4 py-3">
                 <span className={`flex size-9 items-center justify-center rounded-xl ${FAMILY[selDef.family].chip}`}>
                   <Icon name={ICONS[selDef.icon] ?? "spark"} size={18} />
                 </span>
@@ -572,7 +572,7 @@ function Editor({ id }: { id: number }) {
                   <textarea value={sel.data.notes ?? ""} onChange={(e) => updateNode(sel.id, { notes: e.target.value })} rows={2} placeholder="Pour ton équipe (non visible par les contacts)" className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm" />
                 </div>
               </div>
-              <div className="border-t border-zinc-100 px-4 py-3">
+              <div className="border-t border-zinc-200 px-4 py-3">
                 <button onClick={() => removeNode(sel.id)} className="w-full rounded-lg border border-red-200 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
                   Supprimer le bloc
                 </button>
@@ -600,9 +600,9 @@ function SettingsModal({ auto, onClose, onSave }: { auto: Automation; onClose: (
     </label>
   );
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4" onClick={onClose}>
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-bold">Paramètres de l&apos;automatisation</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onClick={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-medium text-zinc-800">Paramètres de l&apos;automatisation</h2>
         <div className="mt-4 space-y-3">
           <div>
             <label className="mb-1 block text-xs font-semibold text-zinc-600">Description</label>
@@ -631,7 +631,7 @@ function SettingsModal({ auto, onClose, onSave }: { auto: Automation; onClose: (
           <button onClick={onClose} className="rounded-lg border border-zinc-200 px-4 py-2 text-sm">
             Annuler
           </button>
-          <button onClick={() => onSave(s, description.trim() || null)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+          <button onClick={() => onSave(s, description.trim() || null)} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             Enregistrer
           </button>
         </div>

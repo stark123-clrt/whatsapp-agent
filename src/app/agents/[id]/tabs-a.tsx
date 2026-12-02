@@ -32,7 +32,7 @@ export function OverviewTab({
     <>
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Vue d&apos;ensemble</h2>
+          <h2 className="text-lg font-medium text-zinc-800">Vue d&apos;ensemble</h2>
           <p className="text-sm text-zinc-500">Ses chiffres sur la période, son état de préparation et l&apos;activité récente.</p>
         </div>
         <div className="flex rounded-xl border border-zinc-200 bg-white p-1 text-sm">
@@ -55,7 +55,7 @@ export function OverviewTab({
         <div className="flex flex-wrap items-center gap-6">
           <div className="relative h-24 w-24 shrink-0">
             <svg viewBox="0 0 36 36" className="h-24 w-24 -rotate-90">
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f4f4f5" strokeWidth="3" />
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--color-zinc-200)" strokeWidth="3" />
               <circle cx="18" cy="18" r="15.9" fill="none" stroke={color} strokeWidth="3" strokeDasharray={`${preparation.score} 100`} strokeLinecap="round" />
             </svg>
             <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold">{preparation.score}</span>
@@ -65,7 +65,7 @@ export function OverviewTab({
               <>
                 <span className="rounded-md bg-red-50 px-2 py-0.5 text-xs font-bold text-red-700">ACTION REQUISE</span>
                 <p className="mt-2 text-sm font-medium">L&apos;agent est en pause : il ne répond à personne.</p>
-                <button onClick={() => patchAgent({ status: "active" }, "Agent activé.")} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                <button onClick={() => patchAgent({ status: "active" }, "Agent activé.")} className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                   Activer l&apos;agent
                 </button>
               </>
@@ -73,7 +73,7 @@ export function OverviewTab({
               <>
                 <p className="text-sm font-medium">À améliorer : {next.label}</p>
                 <p className="text-sm text-zinc-500">{next.detail}</p>
-                <button onClick={() => goTo(next.tab as TabId)} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                <button onClick={() => goTo(next.tab as TabId)} className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                   Prochaine étape recommandée →
                 </button>
               </>
@@ -243,7 +243,7 @@ export function InstructionsTab({ agent, settings: s, update, reload, notify }: 
   return (
     <>
       <div>
-        <h2 className="text-lg font-semibold">Instructions de l&apos;IA</h2>
+        <h2 className="text-lg font-medium text-zinc-800">Instructions de l&apos;IA</h2>
         <p className="text-sm text-zinc-500">La personnalité de l&apos;IA, son contexte, ses délais, ses limites et son modèle.</p>
       </div>
 
@@ -417,7 +417,7 @@ export function HoursTab({ settings: s, update }: TabProps) {
   return (
     <>
       <div>
-        <h2 className="text-lg font-semibold">Heures d&apos;activité</h2>
+        <h2 className="text-lg font-medium text-zinc-800">Heures d&apos;activité</h2>
         <p className="text-sm text-zinc-500">
           Périodes pendant lesquelles l&apos;agent peut répondre. En dehors, les messages sont mis en attente et l&apos;agent répond dès la réouverture.
         </p>
@@ -492,7 +492,7 @@ export function MediaTab({ agent, notify }: TabProps) {
   return (
     <>
       <div>
-        <h2 className="text-lg font-semibold">Bibliothèque multimédia</h2>
+        <h2 className="text-lg font-medium text-zinc-800">Bibliothèque multimédia</h2>
         <p className="text-sm text-zinc-500">
           Images, vidéos, audio ou PDF que l&apos;agent peut envoyer pendant une conversation. Chaque fichier a une consigne : quand l&apos;envoyer.
           Les fichiers sont rangés dans la{" "}
@@ -506,14 +506,14 @@ export function MediaTab({ agent, notify }: TabProps) {
         title={`${media?.length ?? 0} élément${(media?.length ?? 0) > 1 ? "s" : ""}`}
         badge="Enregistrement instantané"
         action={
-          <button onClick={() => setAdding(true)} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+          <button onClick={() => setAdding(true)} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             ＋ Ajouter un média
           </button>
         }
       >
         {media && media.length === 0 ? (
           <Empty icon="sparkles" title="Aucun média pour l'instant" text="Importe des images, vidéos, fichiers audio ou PDF et indique à l'agent quand envoyer chacun d'eux.">
-            <button onClick={() => setAdding(true)} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            <button onClick={() => setAdding(true)} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
               ＋ Ajouter un média
             </button>
           </Empty>
@@ -548,7 +548,7 @@ export function MediaTab({ agent, notify }: TabProps) {
                     onBlur={(e) => saveWhen(m, e.target.value)}
                     rows={2}
                     placeholder="Quand l'envoyer ? Ex. : quand la cliente demande le catalogue"
-                    className="mt-1 w-full rounded-lg border border-zinc-200 px-2 py-1 text-xs outline-none focus:border-zinc-400"
+                    className="mt-1 w-full rounded-md border border-zinc-300 px-2 py-1 text-xs outline-none focus:border-blue-600"
                   />
                 </div>
               </li>
@@ -611,9 +611,9 @@ function AddMediaModal({ agentId, onClose, onAdded }: { agentId: number; onClose
   const size = file ? (file.size > 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} Mo` : `${Math.max(1, Math.round(file.size / 1024))} Ko`) : "";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold">Ajouter un média</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-medium text-zinc-800">Ajouter un média</h2>
         <p className="mt-0.5 text-sm text-zinc-500">Un fichier que l&apos;agent enverra tout seul au bon moment.</p>
 
         <div className="mt-5 space-y-5">
@@ -674,10 +674,10 @@ function AddMediaModal({ agentId, onClose, onAdded }: { agentId: number; onClose
 
         <div className="mt-5 flex items-center justify-end gap-2">
           {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
-          <button onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={add} disabled={busy} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+          <button onClick={add} disabled={busy} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
             {busy ? "Envoi…" : "Ajouter"}
           </button>
         </div>

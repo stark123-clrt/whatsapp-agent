@@ -110,7 +110,7 @@ export function MediaLibraryClient() {
             quand la situation décrite se présente.
           </p>
         </div>
-        <button onClick={() => setEditing("new")} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+        <button onClick={() => setEditing("new")} className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
           <Icon name="plus" size={16} /> Ajouter un média
         </button>
       </div>
@@ -163,7 +163,7 @@ export function MediaLibraryClient() {
           <p className="mt-1 max-w-md text-sm text-zinc-500">
             Téléchargez des images, vidéos, GIF, audios ou PDF et indiquez au bot quand envoyer chacun d&apos;eux.
           </p>
-          <button onClick={() => setEditing("new")} className="mt-5 flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+          <button onClick={() => setEditing("new")} className="mt-5 flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             <Icon name="plus" size={16} /> Ajouter un média
           </button>
         </div>
@@ -262,8 +262,8 @@ export function MediaLibraryClient() {
 function Viewer({ media, onClose }: { media: Media; onClose: () => void }) {
   const src = `/api/mediatheque/${media.id}`;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6" onMouseDown={onClose}>
-      <div className="max-h-full w-full max-w-3xl overflow-auto rounded-2xl bg-white p-4 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="max-h-full w-full max-w-3xl overflow-auto rounded-lg bg-white p-4 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="truncate font-semibold">{media.title}</p>
           <button onClick={onClose} className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100" aria-label="Fermer">
@@ -362,14 +362,14 @@ function MediaModal({
   const kind = file ? KIND[kindOf(file.type)] : media ? KIND[media.kind] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-3 border-b border-zinc-100 px-6 py-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-3 border-b border-zinc-200 px-6 py-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
             <Icon name="image" size={20} />
           </span>
           <div className="flex-1">
-            <h2 className="text-lg font-semibold">{media ? "Modifier le média" : "Ajouter un média"}</h2>
+            <h2 className="text-lg font-medium text-zinc-800">{media ? "Modifier le média" : "Ajouter un média"}</h2>
             <p className="text-sm text-zinc-500">Indiquez au bot quand envoyer ce fichier dans une conversation.</p>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100" aria-label="Fermer">
@@ -520,12 +520,12 @@ function MediaModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-zinc-100 px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-zinc-200 px-6 py-4">
           {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
-          <button onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={save} disabled={busy} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+          <button onClick={save} disabled={busy} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
             {busy ? "Enregistrement…" : media ? "Enregistrer" : "Ajouter le média"}
           </button>
         </div>

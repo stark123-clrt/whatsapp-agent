@@ -201,10 +201,10 @@ export function StagesModal({
               </button>
             ))}
           {error && <span className="mr-2 max-w-sm text-sm text-red-600">{error}</span>}
-          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={save} disabled={busy} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:bg-blue-300">
+          <button onClick={save} disabled={busy} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
             {busy ? "Enregistrement…" : "Appliquer les modifications"}
           </button>
         </>

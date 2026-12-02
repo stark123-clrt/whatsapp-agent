@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Geist_Mono } from "next/font/google";
 import { AiPauseBanner } from "./ai-pause-banner";
-import { CircuitBackground } from "./circuit-background";
 import { Sidebar } from "./sidebar";
+import { THEME_INIT_SCRIPT } from "./theme";
+import { TopBar } from "./top-bar";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Police du design Jampack.
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
 });
 
@@ -23,17 +25,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex h-dvh overflow-hidden bg-white text-zinc-900">
-        {/* Fond animé (circuit bleu) derrière toute l'appli. */}
-        <Suspense fallback={null}>
-          <CircuitBackground />
-        </Suspense>
+    // data-theme (clair/sombre) est posé par le script avant l'affichage : le serveur ne le connaît pas.
+    <html lang="fr" className={`${dmSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="flex h-dvh overflow-hidden text-zinc-800">
         {/* Le menu lit l'adresse de la page : il s'affiche dans un bloc Suspense. */}
-        <Suspense fallback={<nav className="relative z-10 w-60 shrink-0 border-r border-zinc-200 bg-white/80" />}>
+        <Suspense fallback={<nav className="w-[270px] shrink-0 border-r border-zinc-200 bg-white" />}>
           <Sidebar />
         </Suspense>
-        <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <Suspense fallback={null}>
+            <TopBar />
+          </Suspense>
           <Suspense fallback={null}>
             <AiPauseBanner />
           </Suspense>

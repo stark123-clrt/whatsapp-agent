@@ -199,8 +199,8 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
 
   const code = wa?.pairingCode;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="w-full max-w-md rounded-lg bg-white p-7 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <h3 className="text-center text-lg font-semibold">Connecter WhatsApp Web</h3>
 
         {wa?.status === "open" ? (
@@ -215,7 +215,7 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
                 placeholder="+33 6 12 34 56 78"
                 inputMode="tel"
                 autoFocus
-                className="mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-zinc-400"
+                className="mt-1.5 w-full rounded-md border border-zinc-300 px-3.5 py-2 font-mono text-sm outline-none focus:border-blue-600"
               />
             </label>
             <p className="mt-1.5 text-xs text-zinc-500">
@@ -229,7 +229,7 @@ function ConnectModal({ wa, onClose, onChanged }: { wa: WhatsAppState | null; on
               <button
                 onClick={() => start("qr")}
                 disabled={busy || phone.replace(/\D/g, "").length < 8}
-                className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300"
+                className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300"
               >
                 <UiIcon name="qr" size={15} className="mr-1 inline-block align-[-3px]" />Scanner un QR code
               </button>
@@ -297,7 +297,7 @@ function Warmup({ q }: { q: Quota }) {
     </div>
   );
   return (
-    <div className="mt-5 space-y-3 border-t border-zinc-100 pt-4 text-sm">
+    <div className="mt-5 space-y-3 border-t border-zinc-200 pt-4 text-sm">
       <div className="flex items-center justify-between">
         <span className="text-zinc-500">Montée en charge de ton numéro</span>
         <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">{done ? "TERMINÉE" : `JOUR ${q.day} SUR ${q.totalDays}`}</span>
@@ -355,7 +355,7 @@ function Card({ title, description, action, children }: { title: string; descrip
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      {children && <div className="border-t border-zinc-100 px-6 py-5">{children}</div>}
+      {children && <div className="border-t border-zinc-200 px-6 py-5">{children}</div>}
     </section>
   );
 }

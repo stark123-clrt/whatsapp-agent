@@ -71,7 +71,7 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
   // Pendant l'enregistrement, la zone de saisie devient une barre d'enregistrement.
   if (recorder.state !== "idle") {
     return (
-      <div className="flex h-12 items-center gap-3 rounded-xl border border-zinc-200 bg-white px-3">
+      <div className="flex h-12 items-center gap-3 rounded-full border border-zinc-300 bg-white px-4">
         <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
         <span className="flex-1 text-sm tabular-nums text-zinc-700">
           {recorder.state === "starting" ? "Autorise le micro…" : `Enregistrement ${formatDuration(recorder.seconds)}`}
@@ -119,7 +119,7 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
       )}
 
       {quickReplies.length > 0 && (
-        <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:thin]">
+        <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
           {quickReplies.map((q) => (
             <button
               key={q.id}
@@ -180,12 +180,12 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
           }}
           rows={Math.min(6, Math.max(1, text.split("\n").length))}
           placeholder={file ? "Ajouter une légende…" : "Écris un message…"}
-          className="min-h-10 flex-1 resize-none rounded-xl border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+          className="min-h-10 flex-1 resize-none rounded-[20px] border border-zinc-300 bg-white px-4 py-2 text-[15px] text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-blue-600"
         />
         <button
           onClick={onDraft}
           disabled={busy}
-          className="h-10 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+          className="h-10 rounded-full border border-zinc-300 px-4 text-sm text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
         >
           {drafting ? "L'IA écrit…" : "Générer une réponse"}
         </button>
@@ -194,7 +194,7 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
             onClick={send}
             disabled={busy}
             aria-label="Envoyer"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
           >
             <SendIcon />
           </button>
@@ -203,7 +203,7 @@ export function Composer({ text, setText, busy, drafting, onSendText, onSendFile
             onClick={recorder.start}
             disabled={busy}
             aria-label="Enregistrer un vocal"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -284,7 +284,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-blue-600"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {children}

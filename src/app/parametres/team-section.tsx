@@ -67,13 +67,13 @@ export function TeamSection() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="adresse@exemple.com"
-              className="min-w-64 flex-1 rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+              className="min-w-64 flex-1 rounded-md border border-zinc-300 px-3.5 py-2 text-sm outline-none focus:border-blue-600"
             />
             <select value={role} onChange={(e) => setRole(e.target.value as Role)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm">
               <option value="member">Membre</option>
               <option value="admin">Administrateur</option>
             </select>
-            <button onClick={invite} disabled={!email.includes("@")} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">
+            <button onClick={invite} disabled={!email.includes("@")} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
               Inviter
             </button>
           </div>
@@ -89,7 +89,7 @@ export function TeamSection() {
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white"
+                  className="rounded-md bg-blue-600 px-3 text-xs font-medium text-white"
                 >
                   {copied ? "Copié" : "Copier"}
                 </button>

@@ -71,7 +71,7 @@ export function WidgetCard() {
         </div>
       </div>
 
-      <div className="border-t border-zinc-100 px-6 py-5">
+      <div className="border-t border-zinc-200 px-6 py-5">
         {widget && s ? (
           <>
             <div className="flex items-center gap-4">
@@ -177,11 +177,11 @@ function CreateModal({ onClose, onCreated, onCustomize }: { onClose: () => void;
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onMouseDown={onClose}>
-      <div className="flex max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="flex max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex w-full flex-col md:w-[440px] md:shrink-0">
-          <div className="border-b border-zinc-100 px-7 py-5">
-            <h3 className="text-lg font-semibold">{created ? "Ton widget est prêt" : "Connecter le widget de chat"}</h3>
+          <div className="border-b border-zinc-200 px-7 py-5">
+            <h3 className="text-lg font-medium text-zinc-800">{created ? "Ton widget est prêt" : "Connecter le widget de chat"}</h3>
             <p className="mt-0.5 text-sm text-zinc-500">
               {created ? "Colle ce code juste avant </body> sur chaque page où le chat doit apparaître." : "L'essentiel pour commencer. Tout le reste se règle ensuite dans « Gérer »."}
             </p>
@@ -260,23 +260,23 @@ function CreateModal({ onClose, onCreated, onCustomize }: { onClose: () => void;
             </div>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-zinc-100 px-7 py-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-200 px-7 py-4">
             <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
               {created ? "Fermer" : "Annuler"}
             </button>
             {created ? (
-              <button onClick={onCustomize} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+              <button onClick={onCustomize} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 Personnaliser davantage →
               </button>
             ) : (
-              <button onClick={save} disabled={busy || !s.name.trim()} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+              <button onClick={save} disabled={busy || !s.name.trim()} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
                 {busy ? "Création…" : "Enregistrer le widget"}
               </button>
             )}
           </div>
         </div>
 
-        <div className="hidden flex-1 border-l border-zinc-100 bg-zinc-50 p-6 md:block">
+        <div className="hidden flex-1 border-l border-zinc-200 bg-zinc-50 p-6 md:block">
           <WidgetStage settings={s} previewLead={s.lead.enabled} />
         </div>
       </div>
@@ -302,7 +302,7 @@ export function WidgetStage({
   const r = RADIUS[s.corners];
   return (
     <div className="flex h-full min-h-[600px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-      <div className="flex items-center gap-2 border-b border-zinc-100 bg-zinc-50 px-4 py-2.5">
+      <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
         <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
         <span className="h-2.5 w-2.5 rounded-full bg-blue-300" />

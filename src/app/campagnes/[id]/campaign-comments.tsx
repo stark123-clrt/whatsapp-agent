@@ -146,7 +146,7 @@ function CommentCard({ c, onDone }: { c: Comment; onDone: () => void }) {
           </label>
           {error && <p className="text-xs text-red-600">{error}</p>}
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => act("approve")} disabled={busy || (!reply.trim() && !dm.trim() && !c.like)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+            <button onClick={() => act("approve")} disabled={busy || (!reply.trim() && !dm.trim() && !c.like)} className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50">
               {busy ? "…" : "✓ Valider et envoyer"}
             </button>
             {c.status === "failed" && (

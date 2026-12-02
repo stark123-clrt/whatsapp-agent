@@ -45,7 +45,7 @@ export function CampaignsClient() {
           <h1 className="text-3xl font-bold tracking-tight">Campagnes</h1>
           <p className="mt-1 text-zinc-500">L&apos;IA publie pour ta marque sur Instagram : publications et stories, à ton rythme.</p>
         </div>
-        <button onClick={() => setCreating(true)} disabled={!data} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+        <button onClick={() => setCreating(true)} disabled={!data} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
           ＋ Nouvelle campagne
         </button>
       </div>
@@ -68,7 +68,7 @@ export function CampaignsClient() {
           <p className="mt-1 max-w-md text-sm text-zinc-500">
             Crée ta première campagne : l&apos;IA, qui connaît déjà ton entreprise, prépare tes contenus chaque jour avec leurs visuels. Tu valides, elle publie.
           </p>
-          <button onClick={() => setCreating(true)} className="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+          <button onClick={() => setCreating(true)} className="mt-5 rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700">
             ＋ Créer une campagne
           </button>
         </div>

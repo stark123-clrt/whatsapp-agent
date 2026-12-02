@@ -68,7 +68,7 @@ export function ProfileSection() {
       <Box title="Ton nom" hint="Affiché à ton équipe.">
         <div className="flex gap-2">
           <input value={name} onChange={(e) => setName(e.target.value)} className={input} />
-          <button onClick={() => save({ name }, "Nom enregistré.")} disabled={!name.trim() || name === me.name} className="shrink-0 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-40">
+          <button onClick={() => save({ name }, "Nom enregistré.")} disabled={!name.trim() || name === me.name} className="shrink-0 rounded-md bg-blue-600 px-4 text-sm font-medium text-white disabled:opacity-40">
             Enregistrer
           </button>
         </div>
@@ -79,7 +79,7 @@ export function ProfileSection() {
           Par WhatsApp, sur ce numéro
           <div className="mt-1.5 flex gap-2">
             <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+33 6 12 34 56 78" className={input} />
-            <button onClick={() => save({ alertPhone: phone }, phone.trim() ? "Alertes WhatsApp activées." : "Alertes WhatsApp désactivées.")} className="shrink-0 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white">
+            <button onClick={() => save({ alertPhone: phone }, phone.trim() ? "Alertes WhatsApp activées." : "Alertes WhatsApp désactivées.")} className="shrink-0 rounded-md bg-blue-600 px-4 text-sm font-medium text-white">
               Enregistrer
             </button>
           </div>
@@ -122,7 +122,7 @@ export function ProfileSection() {
             setNext("");
           }}
           disabled={!next || (me.hasPassword && !current)}
-          className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+          className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
         >
           Enregistrer le mot de passe
         </button>

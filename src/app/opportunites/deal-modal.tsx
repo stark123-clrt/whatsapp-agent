@@ -109,10 +109,10 @@ export function DealModal({
               </button>
             ))}
           {error && <span className="mr-2 text-sm text-red-600">{error}</span>}
-          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={save} disabled={busy} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:bg-blue-300">
+          <button onClick={save} disabled={busy} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
             {busy ? "Enregistrement…" : deal ? "Enregistrer" : "Créer une opportunité"}
           </button>
         </>
@@ -198,7 +198,7 @@ export function DealModal({
           </div>
         </div>
 
-        <p className="pt-1 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">Enregistrements liés</p>
+        <p className="flex items-center gap-3 pt-1 text-xs font-medium tracking-wide text-blue-600 uppercase after:h-px after:flex-1 after:bg-zinc-200">Enregistrements liés</p>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <span className={label}>Contact</span>
@@ -286,7 +286,7 @@ function ContactPicker({ contacts, value, onChange }: { contacts: ContactLite[];
       {open && (
         <div className="absolute top-full right-0 left-0 z-10 mt-1.5 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl">
           <div className="border-b border-zinc-100 p-2">
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un contact…" className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-blue-500" />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un contact…" className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-600" />
           </div>
           <div className="max-h-56 overflow-y-auto py-1">
             {shown.map((c) => (

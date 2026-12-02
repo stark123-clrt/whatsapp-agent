@@ -100,11 +100,12 @@ export function Inbox() {
   ];
 
   return (
-    <div className="flex h-full min-h-0">
+    // Mise en page Jampack « Chat » : liste (340 px) | discussion | fiche contact (320 px), en-têtes de 65 px.
+    <div className="flex min-h-0 flex-1">
       {/* Liste des discussions */}
-      <aside className="flex w-80 shrink-0 flex-col border-r border-zinc-200 bg-white">
-        <div className="border-b border-zinc-100 p-4">
-          <h1 className="flex items-center gap-2 text-xl font-semibold">
+      <aside className="flex w-[340px] shrink-0 flex-col border-r border-zinc-200 bg-white">
+        <div className="flex h-[65px] shrink-0 items-center border-b border-zinc-200 px-5">
+          <h1 className="flex items-center gap-2 text-xl font-medium text-zinc-900">
             Discussions
             {totalUnread > 0 && (
               <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-blue-600 px-2 text-xs font-medium text-white">
@@ -112,19 +113,24 @@ export function Inbox() {
               </span>
             )}
           </h1>
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher…"
-            className="mt-3 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:bg-white"
-          />
+        </div>
+        <div className="px-4 pt-4 pb-2">
+          <div className="relative">
+            <UiIcon name="search" size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Rechercher une discussion…"
+              className="h-[38px] w-full rounded-md border border-zinc-300 bg-white pr-3 pl-9 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-blue-600"
+            />
+          </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {filters.map((f) => (
               <button
                 key={f.id}
                 onClick={() => setFilter(f.id)}
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
-                  filter === f.id ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                  filter === f.id ? "bg-blue-50 text-blue-600" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
                 }`}
               >
                 {f.label}
@@ -136,12 +142,12 @@ export function Inbox() {
         {list.data && list.data.whatsapp !== "open" && (
           <Link
             href="/parametres?section=channels"
-            className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800 hover:underline"
+            className="mx-4 mb-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 hover:underline"
           >
             WhatsApp n&apos;est pas connecté. Connecter →
           </Link>
         )}
-        <ul className="min-h-0 flex-1 overflow-y-auto">
+        <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
           {list.data && chats.length === 0 && (
             <li className="p-6 text-sm text-zinc-500">
               {search ? "Aucun résultat." : "Aucune discussion pour l'instant. Elles apparaîtront ici dès le premier message reçu."}
@@ -151,17 +157,17 @@ export function Inbox() {
             <li key={c.jid}>
               <button
                 onClick={() => setSelected(c.jid)}
-                className={`flex w-full gap-3 border-b border-zinc-100 px-4 py-3 text-left ${
+                className={`flex w-full gap-3 rounded-lg px-3 py-3 text-left transition-colors ${
                   selected === c.jid ? "bg-zinc-100" : "hover:bg-zinc-50"
                 }`}
               >
                 <Avatar jid={c.jid} name={displayName(c)} phone={c.phone} channel={c.channel} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className={`truncate text-sm ${c.unread ? "font-semibold" : "font-medium"}`}>
+                    <span className={`truncate text-[15px] text-zinc-900 ${c.unread ? "font-semibold" : "font-medium"}`}>
                       {displayName(c)}
                     </span>
-                    <span className={`shrink-0 text-xs ${c.unread ? "font-medium text-blue-700" : "text-zinc-400"}`}>
+                    <span className={`shrink-0 text-xs ${c.unread ? "font-medium text-blue-600" : "text-zinc-400"}`}>
                       {formatListTime(c.lastAt)}
                     </span>
                   </div>
@@ -185,14 +191,14 @@ export function Inbox() {
                   {(c.aiPaused || c.dnd || c.tags.length > 0) && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {c.dnd ? (
-                        <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600">Ne pas déranger</span>
+                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-600">Ne pas déranger</span>
                       ) : (
                         c.aiPaused && (
-                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">IA en pause</span>
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800">IA en pause</span>
                         )
                       )}
                       {c.tags.slice(0, 2).map((t) => (
-                        <span key={t} className="rounded bg-pink-50 px-1.5 py-0.5 text-xs text-pink-700">
+                        <span key={t} className="rounded-full bg-pink-50 px-2 py-0.5 text-[11px] text-pink-700">
                           {t}
                         </span>
                       ))}
@@ -215,7 +221,10 @@ export function Inbox() {
           notify={notify}
         />
       ) : (
-        <div className="flex flex-1 items-center justify-center text-sm text-zinc-500">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-white text-sm text-zinc-500">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+            <UiIcon name="chat" size={26} />
+          </span>
           Choisis une discussion à gauche.
         </div>
       )}
@@ -343,12 +352,12 @@ function Conversation({
   return (
     <>
       <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-zinc-200 bg-white px-5 py-3">
+        <header className="flex h-[65px] shrink-0 items-center gap-3 border-b border-zinc-200 bg-white px-5">
           <Avatar jid={chat.jid} name={displayName(chat)} phone={chat.phone} channel={chat.channel} />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{displayName(chat)}</p>
+            <p className="truncate font-medium text-zinc-900">{displayName(chat)}</p>
             {aiTyping ? (
-              <p className="text-xs font-medium text-blue-700">L&apos;IA écrit…</p>
+              <p className="text-xs font-medium text-blue-600">L&apos;IA écrit…</p>
             ) : (
               <p className="text-xs text-zinc-500">
                 {CHANNELS[chat.channel].label}
@@ -408,12 +417,16 @@ function Conversation({
           </div>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto bg-zinc-50 px-5 py-4">
-          <div className="mx-auto flex max-w-3xl flex-col gap-2">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-white px-5 py-4">
+          <div className="mx-auto flex max-w-3xl flex-col gap-2.5">
             {messages.map((m, i) => (
               <div key={m.id}>
                 {(i === 0 || !sameDay(messages[i - 1].ts, m.ts)) && (
-                  <p className="my-3 text-center text-xs text-zinc-400">{formatDay(m.ts)}</p>
+                  <div className="my-5 flex items-center gap-3">
+                    <span className="h-px flex-1 bg-zinc-200" />
+                    <span className="text-sm text-zinc-400 first-letter:uppercase">{formatDay(m.ts)}</span>
+                    <span className="h-px flex-1 bg-zinc-200" />
+                  </div>
                 )}
                 {firstUnread?.id === m.id && (
                   <div className="my-3 flex items-center gap-3">
@@ -437,7 +450,7 @@ function Conversation({
             ))}
             {aiTyping && (
               <div className="flex justify-end">
-                <div className="rounded-xl bg-[#D9FDD3] px-3 py-2 text-sm font-medium text-blue-700 shadow-sm">
+                <div className="rounded-[20px] rounded-tr-none bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-600">
                   L&apos;IA écrit…
                 </div>
               </div>
@@ -457,7 +470,7 @@ function Conversation({
                   await call("send", `/api/chats/${enc(jid)}/messages`, { method: "POST", body: JSON.stringify({ text: draftText }) });
                   await call("toggle", `/api/chats/${enc(jid)}`, { method: "PATCH", body: JSON.stringify({ draft: null, aiPaused: false }) });
                 }}
-                className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+                className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
               >
                 Envoyer
               </button>
@@ -489,7 +502,7 @@ function Conversation({
             </Link>
           </footer>
         ) : (
-          <footer className="border-t border-zinc-200 bg-white p-3">
+          <footer className="border-t border-zinc-200 bg-white px-5 py-3">
             {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
             <Composer
               text={text}

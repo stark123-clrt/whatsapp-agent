@@ -100,7 +100,7 @@ export function FunctionsClient() {
             recherches.
           </p>
         </div>
-        <button onClick={() => setEditing("new")} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+        <button onClick={() => setEditing("new")} className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
           <Icon name="plus" size={16} /> Nouvelle fonction
         </button>
       </div>
@@ -121,7 +121,7 @@ export function FunctionsClient() {
       ) : (
         <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
           <table className="w-full text-sm">
-            <thead className="border-b border-zinc-100 bg-zinc-50/60 text-left text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+            <thead className="border-b border-zinc-200 bg-zinc-50/60 text-left text-xs font-semibold tracking-wide text-zinc-500 uppercase">
               <tr>
                 <th className="px-5 py-3">Nom</th>
                 <th className="px-5 py-3">Description</th>
@@ -181,7 +181,7 @@ export function FunctionsClient() {
               ))}
             </tbody>
           </table>
-          <p className="border-t border-zinc-100 px-5 py-3 text-xs text-zinc-500">
+          <p className="border-t border-zinc-200 px-5 py-3 text-xs text-zinc-500">
             Pour qu&apos;un agent puisse appeler une fonction, active-la dans <b>Agents IA → l&apos;agent → Capacités de l&apos;IA</b>, puis enregistre.
           </p>
         </div>
@@ -382,15 +382,15 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="flex max-h-[94vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-3 border-b border-zinc-100 px-6 py-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="flex max-h-[94vh] w-full max-w-2xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-3 border-b border-zinc-200 px-6 py-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
             <Icon name="code" size={20} />
           </span>
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-lg font-semibold">{fn ? "Modifier la fonction" : "Nouvelle fonction personnalisée"}</h2>
+              <h2 className="text-lg font-medium text-zinc-800">{fn ? "Modifier la fonction" : "Nouvelle fonction personnalisée"}</h2>
               <div className="flex rounded-xl bg-zinc-100 p-0.5 text-xs font-semibold">
                 {(["visual", "json"] as const).map((m) => (
                   <button key={m} onClick={() => switchMode(m)} className={`rounded-lg px-3 py-1.5 ${mode === m ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500"}`}>
@@ -701,12 +701,12 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
           </Section>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-zinc-100 px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-zinc-200 px-6 py-4">
           {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
-          <button onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={save} disabled={busy} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+          <button onClick={save} disabled={busy} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
             {busy ? "Enregistrement…" : fn ? "Enregistrer" : "Créer la fonction"}
           </button>
         </div>

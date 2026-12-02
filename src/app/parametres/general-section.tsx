@@ -210,7 +210,7 @@ export function GeneralSection() {
               <button onClick={() => setItems(JSON.parse(savedQr || "[]") as QR[])} className="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100">
                 Annuler
               </button>
-              <button onClick={saveQr} className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-blue-700">
+              <button onClick={saveQr} className="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
                 Enregistrer
               </button>
             </div>

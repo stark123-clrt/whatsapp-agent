@@ -146,9 +146,9 @@ export function BookModal({ types, contacts, appt, onClose, onDone }: { types: E
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4" onClick={onClose}>
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-3 border-b border-zinc-100 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-3 border-b border-zinc-200 px-6 py-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon name="calendar" size={18} />
           </span>
@@ -214,7 +214,7 @@ export function BookModal({ types, contacts, appt, onClose, onDone }: { types: E
                     ) : (
                       <div className="mt-1.5">
                         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un nom ou un numéro…" className={input} />
-                        <ul className="mt-1 max-h-44 overflow-y-auto rounded-lg border border-zinc-100">
+                        <ul className="mt-1 max-h-44 overflow-y-auto rounded-lg border border-zinc-200">
                           {found.map((c) => (
                             <li key={c.jid}>
                               <button onClick={() => setJid(c.jid)} className="flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-zinc-50">
@@ -268,14 +268,14 @@ export function BookModal({ types, contacts, appt, onClose, onDone }: { types: E
         </div>
 
         {error && <p className="mx-6 mb-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <div className="flex justify-end gap-2 border-t border-zinc-100 px-6 py-3">
-          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+        <div className="flex justify-end gap-2 border-t border-zinc-200 px-6 py-3">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
           <button
             onClick={submit}
             disabled={saving || !active.length || (!appt && mode === "contact" && !jid) || (!appt && mode === "new" && !name.trim())}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
             {appt ? "Déplacer" : "Réserver"}
           </button>

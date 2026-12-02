@@ -51,17 +51,17 @@ function FollowersChart({ days }: { days: Day[] }) {
         }}>
         {[lo, Math.round((lo + hi) / 2), hi].map((v) => (
           <g key={v}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="#e4e4e7" strokeWidth={1} />
-            <text x={PAD.l - 6} y={y(v) + 3} textAnchor="end" fontSize={13} fill="#a1a1aa">{fr(v)}</text>
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--color-zinc-200)" strokeWidth={1} />
+            <text x={PAD.l - 6} y={y(v) + 3} textAnchor="end" fontSize={13} fill="var(--color-zinc-400)">{fr(v)}</text>
           </g>
         ))}
-        <text x={PAD.l} y={H - 4} fontSize={13} fill="#a1a1aa">{dayLabel(days[0].day)}</text>
-        <text x={W - PAD.r} y={H - 4} fontSize={13} fill="#a1a1aa" textAnchor="end">Aujourd&apos;hui</text>
-        <path d={path} fill="none" stroke="#2a6cdc" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <text x={PAD.l} y={H - 4} fontSize={13} fill="var(--color-zinc-400)">{dayLabel(days[0].day)}</text>
+        <text x={W - PAD.r} y={H - 4} fontSize={13} fill="var(--color-zinc-400)" textAnchor="end">Aujourd&apos;hui</text>
+        <path d={path} fill="none" stroke="var(--color-blue-600)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {h && (
           <g>
-            <line x1={x(h.i)} x2={x(h.i)} y1={PAD.t} y2={H - PAD.b} stroke="#a1a1aa" strokeWidth={1} strokeDasharray="3 3" />
-            <circle cx={x(h.i)} cy={y(h.v)} r={4.5} fill="#2a6cdc" stroke="#fff" strokeWidth={2} />
+            <line x1={x(h.i)} x2={x(h.i)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-zinc-400)" strokeWidth={1} strokeDasharray="3 3" />
+            <circle cx={x(h.i)} cy={y(h.v)} r={4.5} fill="var(--color-blue-600)" stroke="#fff" strokeWidth={2} />
           </g>
         )}
       </svg>
@@ -86,10 +86,10 @@ function ActivityBars({ days }: { days: Day[] }) {
   return (
     <div className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" onMouseLeave={() => setHover(null)}>
-        <line x1={PAD.l} x2={W - PAD.r} y1={base} y2={base} stroke="#e4e4e7" />
-        <text x={PAD.l - 6} y={PAD.t + 3} textAnchor="end" fontSize={13} fill="#a1a1aa">{max}</text>
-        <text x={PAD.l} y={H - 4} fontSize={13} fill="#a1a1aa">{dayLabel(days[0].day)}</text>
-        <text x={W - PAD.r} y={H - 4} fontSize={13} fill="#a1a1aa" textAnchor="end">Aujourd&apos;hui</text>
+        <line x1={PAD.l} x2={W - PAD.r} y1={base} y2={base} stroke="var(--color-zinc-200)" />
+        <text x={PAD.l - 6} y={PAD.t + 3} textAnchor="end" fontSize={13} fill="var(--color-zinc-400)">{max}</text>
+        <text x={PAD.l} y={H - 4} fontSize={13} fill="var(--color-zinc-400)">{dayLabel(days[0].day)}</text>
+        <text x={W - PAD.r} y={H - 4} fontSize={13} fill="var(--color-zinc-400)" textAnchor="end">Aujourd&apos;hui</text>
         {days.map((d, i) => {
           const v = total(d);
           const h = (v / max) * (base - PAD.t);
@@ -97,7 +97,7 @@ function ActivityBars({ days }: { days: Day[] }) {
           return (
             <g key={d.day} onMouseEnter={() => setHover(i)}>
               <rect x={PAD.l + i * bw} y={PAD.t} width={bw} height={base - PAD.t} fill="transparent" />
-              {v > 0 && <rect x={bx} y={base - h} width={Math.max(2, bw - 2)} height={h} rx={Math.min(4, (bw - 2) / 2)} fill={hover === i ? "#2257b8" : "#2a6cdc"} />}
+              {v > 0 && <rect x={bx} y={base - h} width={Math.max(2, bw - 2)} height={h} rx={Math.min(4, (bw - 2) / 2)} fill={hover === i ? "var(--color-blue-700)" : "var(--color-blue-600)"} />}
             </g>
           );
         })}

@@ -60,9 +60,9 @@ export function ListModal({ contacts, tags, onClose, onCreated }: { contacts: Li
   const select = "rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/30 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-xl">
-        <div className="flex items-start gap-3 border-b border-zinc-100 p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+        <div className="flex items-start gap-3 border-b border-zinc-200 p-5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><UiIcon name="users" size={20} className="" /></span>
           <div className="flex-1">
             <p className="font-semibold">{kind === "smart" ? "Nouvelle liste intelligente" : "Nouvelle liste de contacts"}</p>
@@ -234,11 +234,11 @@ export function ListModal({ contacts, tags, onClose, onCreated }: { contacts: Li
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-zinc-100 p-4">
-          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+        <div className="flex justify-end gap-2 border-t border-zinc-200 p-4">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={create} disabled={!canCreate || busy} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+          <button onClick={create} disabled={!canCreate || busy} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
             {busy ? "Création…" : "Créer la liste"}
           </button>
         </div>

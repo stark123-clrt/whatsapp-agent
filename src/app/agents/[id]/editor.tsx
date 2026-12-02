@@ -252,7 +252,7 @@ export function AgentEditor({ id }: { id: number }) {
             {saving ? "Enregistrement…" : "Enregistrer les modifications"}
           </button>
           {index < TABS.length - 1 && (
-            <button onClick={() => goTo(TABS[index + 1].id)} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            <button onClick={() => goTo(TABS[index + 1].id)} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700">
               Continuer →
             </button>
           )}
@@ -286,9 +286,9 @@ function VersionsModal({ id, onClose, onRestored }: { id: number; onClose: () =>
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold">Historique des versions</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-medium text-zinc-800">Historique des versions</h2>
         <p className="text-sm text-zinc-500">Une version est gardée à chaque enregistrement (30 dernières).</p>
         <ul className="mt-4 divide-y divide-zinc-100">
           {versions?.length === 0 && <li className="py-4 text-sm text-zinc-500">Aucune version pour l&apos;instant.</li>}

@@ -54,7 +54,7 @@ export function InstagramCard() {
           </button>
         )}
       </div>
-      <div className="border-t border-zinc-100 px-6 py-5">
+      <div className="border-t border-zinc-200 px-6 py-5">
         {connected && s ? (
           <>
           <div className="flex items-center gap-4">
@@ -143,8 +143,8 @@ function ConnectInstagram({ state, onClose, onChanged }: { state: State | null; 
   const input = "mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-400";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="w-full max-w-md rounded-lg bg-white p-7 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
         <h3 className="text-center text-lg font-semibold">Connecter Instagram (personnel)</h3>
 
         {status === "connected" ? (

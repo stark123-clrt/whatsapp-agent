@@ -123,8 +123,8 @@ export function NewAgentModal({
 
   if (building) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-        <div role="dialog" aria-label="Construction de l'agent" className="w-full max-w-xl rounded-2xl bg-white px-8 py-8 shadow-2xl">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div role="dialog" aria-label="Construction de l'agent" className="w-full max-w-xl rounded-lg bg-white px-8 py-8 shadow-[0_0_20px_rgba(0,0,0,0.1)]">
           <BuildProgress
             agentId={building.id}
             pagesFound={building.pages || undefined}
@@ -137,16 +137,16 @@ export function NewAgentModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-label="Nouvel agent"
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <header className="flex items-start justify-between border-b border-zinc-100 px-7 py-5">
+        <header className="flex items-start justify-between border-b border-zinc-200 px-7 py-5">
           <div>
-            <h2 className="text-lg font-semibold">Nouvel agent</h2>
+            <h2 className="text-lg font-medium text-zinc-800">Nouvel agent</h2>
             <p className="text-sm text-zinc-500">Commence à partir de ton site web ou crée-le de zéro.</p>
           </div>
           <button onClick={onClose} aria-label="Fermer" className="text-zinc-400 hover:text-zinc-800">
@@ -183,7 +183,7 @@ export function NewAgentModal({
                   }}
                   onKeyDown={(e) => e.key === "Enter" && website.trim() && findPages()}
                   placeholder="monsite.com"
-                  className="flex-1 rounded-xl border border-zinc-200 px-4 py-2.5 font-mono text-sm outline-none focus:border-zinc-400"
+                  className="flex-1 rounded-md border border-zinc-300 px-4 py-2 font-mono text-sm outline-none focus:border-blue-600"
                 />
                 <button
                   onClick={findPages}
@@ -197,7 +197,7 @@ export function NewAgentModal({
 
               {pages && (
                 <div className="mt-4 rounded-xl border border-zinc-200">
-                  <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-2 text-sm">
+                  <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-2 text-sm">
                     <span>
                       <strong>{picked.size}</strong> page{picked.size > 1 ? "s" : ""} sur {pages.length} (25 max)
                     </span>
@@ -243,7 +243,7 @@ export function NewAgentModal({
                 onChange={(e) => setInstructions(e.target.value)}
                 rows={7}
                 placeholder="Tu es l'assistant de… Nous proposons… Ton objectif est de…"
-                className="w-full rounded-xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-zinc-400"
+                className="w-full rounded-md border border-zinc-300 px-4 py-3 text-sm outline-none focus:border-blue-600"
               />
             </Block>
           )}
@@ -275,13 +275,13 @@ export function NewAgentModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="ex. Assistant commercial"
-              className="mt-1.5 w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-zinc-400"
+              className="mt-1.5 w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600"
             />
             <label className="mt-4 block text-xs font-semibold tracking-wide text-zinc-500 uppercase">Langue</label>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-zinc-400"
+              className="mt-1.5 w-full rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-600"
             >
               {LANGS.map(([code, label]) => (
                 <option key={code} value={code}>
@@ -298,19 +298,19 @@ export function NewAgentModal({
           </Block>
         </div>
 
-        <footer className="flex items-center justify-end gap-3 border-t border-zinc-100 px-7 py-4">
+        <footer className="flex items-center justify-end gap-3 border-t border-zinc-200 px-7 py-4">
           {error ? (
             <p className="mr-auto text-sm text-red-600">{error}</p>
           ) : (
             missing && <p className="mr-auto text-sm text-zinc-500">{missing}</p>
           )}
-          <button onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
           <button
             onClick={create}
             disabled={!canCreate}
-            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300"
+            className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300"
           >
             {saving ? (mode === "site" && pages === null ? "Recherche des pages…" : "Création…") : "Créer l'agent"}
           </button>

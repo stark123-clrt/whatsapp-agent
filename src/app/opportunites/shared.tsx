@@ -65,11 +65,11 @@ export const ICONS = {
 
 export function Modal({ title, subtitle, onClose, children, footer, wide }: { title: string; subtitle?: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/30 p-4 backdrop-blur-[2px]" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
       <div className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${wide ? "max-w-4xl" : "max-w-xl"}`} onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex items-start justify-between border-b border-zinc-200 px-6 py-4">
           <div>
-            <h3 className="text-lg font-semibold">{title}</h3>
+            <h3 className="text-lg font-medium text-zinc-800">{title}</h3>
             {subtitle && <p className="text-sm text-zinc-500">{subtitle}</p>}
           </div>
           <button onClick={onClose} aria-label="Fermer" className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700">
@@ -77,11 +77,11 @@ export function Modal({ title, subtitle, onClose, children, footer, wide }: { ti
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
-        <div className="flex items-center justify-end gap-2 border-t border-zinc-100 px-6 py-3.5">{footer}</div>
+        <div className="flex items-center justify-end gap-2 border-t border-zinc-200 px-6 py-3.5">{footer}</div>
       </div>
     </div>
   );
 }
 
 export const field = "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15";
-export const label = "mb-1.5 block text-[11px] font-semibold tracking-wide text-zinc-500 uppercase";
+export const label = "mb-1.5 block text-sm text-zinc-800";

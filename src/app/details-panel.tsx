@@ -70,8 +70,9 @@ export function DetailsPanel({
       : { label: "Actif", className: "text-blue-700" };
 
   return (
-    <aside className="w-80 shrink-0 overflow-y-auto border-l border-zinc-200 bg-white">
-      <div className="flex justify-end px-3 pt-3">
+    <aside className="w-[320px] shrink-0 overflow-y-auto border-l border-zinc-200 bg-white">
+      <div className="sticky top-0 z-10 flex h-[65px] items-center justify-between border-b border-zinc-200 bg-white pr-3 pl-5">
+        <p className="font-medium text-zinc-900">Fiche contact</p>
         <button
           onClick={onHide}
           aria-label="Masquer les détails"
@@ -85,9 +86,9 @@ export function DetailsPanel({
       </div>
 
       {/* En-tête */}
-      <div className="flex flex-col items-center px-5 text-center">
+      <div className="flex flex-col items-center px-5 pt-6 text-center">
         <Avatar jid={chat.jid} name={displayName(chat)} phone={chat.phone} channel={chat.channel} size="lg" />
-        <p className="mt-3 font-semibold">{displayName(chat)}</p>
+        <p className="mt-3 text-lg font-medium text-zinc-900">{displayName(chat)}</p>
         {country && (
           <p className="mt-0.5 text-sm text-zinc-500">
             <span className="mr-1 text-xs font-medium text-zinc-400">{country.code}</span>
@@ -154,7 +155,7 @@ export function DetailsPanel({
                 e.target.value ? "Agent attribué à cette discussion." : "La discussion suit l'agent de son canal.",
               )
             }
-            className="mt-2 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-zinc-400"
+            className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-blue-600"
             aria-label="Agent de cette discussion"
           >
             <option value="">Agent du canal{!chat.agentId ? ` (${agent?.name ?? "aucun"})` : ""}</option>
@@ -264,8 +265,8 @@ export function DetailsPanel({
         </ul>
       </Section>
 
-      <div className="border-t border-zinc-100 px-5 py-4">
-        <p className="text-xs font-semibold tracking-wide text-zinc-500">PRÉFÉRENCES</p>
+      <div className="border-t border-zinc-200 px-5 py-4">
+        <p className="text-sm font-medium text-zinc-900">Préférences</p>
         <div className="mt-3 space-y-3">
           <Toggle
             label="Réponses du bot"
@@ -341,7 +342,7 @@ function TasksSection({ jid, tasks, onChanged }: { jid: string; tasks: Task[]; o
           }}
           onBlur={add}
           placeholder="Ex : rappeler demain à 10 h"
-          className="mb-2 w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-sm outline-none focus:border-zinc-400"
+          className="mb-2 w-full rounded-md border border-zinc-300 px-3 py-1.5 text-sm outline-none focus:border-blue-600"
         />
       )}
       {tasks.length === 0 && !adding && <Empty>Aucune tâche.</Empty>}
@@ -387,7 +388,7 @@ function NotesSection({ chat, onSave }: { chat: Chat; onSave: (notes: string) =>
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={4}
-          className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-600"
         />
       ) : chat.notes ? (
         <p className="text-sm whitespace-pre-wrap text-zinc-700">{chat.notes}</p>
@@ -411,16 +412,16 @@ function Section({
 }) {
   const [open, setOpen] = useState(true);
   return (
-    <section className="border-t border-zinc-100 px-5 py-4 first-of-type:mt-5">
+    <section className="border-t border-zinc-200 px-5 py-4 first-of-type:mt-5">
       <div className="flex items-center justify-between gap-2">
-        <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+        <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 text-sm font-medium text-zinc-900">
           {title}
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={open ? "" : "-rotate-90"} aria-hidden>
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
         {action && (
-          <button onClick={action.run} className="text-xs font-medium text-blue-700 hover:underline">
+          <button onClick={action.run} className="text-xs font-medium text-blue-600 hover:underline">
             {action.label}
           </button>
         )}
@@ -447,7 +448,7 @@ function QuickButton({
       onClick={onClick}
       disabled={soon}
       title={soon ? "Bientôt" : label}
-      className="flex flex-col items-center gap-1 rounded-xl border border-zinc-200 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:cursor-default disabled:text-zinc-400 disabled:hover:bg-white"
+      className="flex flex-col items-center gap-1 rounded-lg border border-zinc-200 py-2.5 text-xs font-medium text-zinc-700 hover:border-blue-600 hover:text-blue-600 disabled:cursor-default disabled:border-zinc-200 disabled:text-zinc-400"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={soon ? "" : "text-blue-600"} aria-hidden>
         {children}

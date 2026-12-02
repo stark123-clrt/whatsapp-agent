@@ -1,57 +1,174 @@
 @import "tailwindcss";
 
+/* Mode sombre : piloté par l'attribut data-theme de <html> (bouton lune/soleil de la barre du haut). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-/* Couleur de la marque : le bleu du logo Stark (#2A6CDC), décliné du plus clair au plus foncé. */
+/*
+ * Design Jampack : couleur principale sarcelle (#007D88), gris neutres, police DM Sans.
+ * Les pages utilisent les classes blue-* (couleur principale) et zinc-* (gris) : on les redéfinit ici,
+ * ce qui applique le style à toute l'appli d'un coup.
+ */
 @theme {
-  --color-blue-50: #eef4fd;
-  --color-blue-100: #dbe7fb;
-  --color-blue-200: #bfd4f7;
-  --color-blue-300: #93b7f1;
-  --color-blue-400: #5f92e8;
-  --color-blue-500: #3d7be2;
-  --color-blue-600: #2a6cdc;
-  --color-blue-700: #2257b8;
-  --color-blue-800: #214b94;
-  --color-blue-900: #1f3f76;
+  --color-blue-50: #ebf5f5;
+  --color-blue-100: #d3ebed;
+  --color-blue-200: #a8d6da;
+  --color-blue-300: #74bcc3;
+  --color-blue-400: #3d9ca5;
+  --color-blue-500: #198b95;
+  --color-blue-600: #007d88;
+  --color-blue-700: #00646d;
+  --color-blue-800: #005159;
+  --color-blue-900: #003f45;
+  --color-blue-950: #002a2e;
+
+  --color-zinc-50: #f9f9f9;
+  --color-zinc-100: #f2f2f2;
+  --color-zinc-200: #eaeaea;
+  --color-zinc-300: #d8d8d8;
+  --color-zinc-400: #9e9e9e;
+  --color-zinc-500: #6f6f6f;
+  --color-zinc-600: #5a5d61;
+  --color-zinc-700: #43474c;
+  --color-zinc-800: #2f343a;
+  --color-zinc-900: #262a2e;
+  --color-zinc-950: #212529;
 }
 
-/* Les couleurs viennent des classes Tailwind (thème clair uniquement pour l'instant). */
 :root {
   color-scheme: light;
+  --page-bg: #ffffff;
 }
 
-/* Fond animé (circuit) : une impulsion lumineuse parcourt chaque piste, les pastilles « respirent ». */
-.circuit-pulse {
-  stroke-dasharray: 70 930;
-  stroke-dashoffset: 1000;
-  animation-name: circuit-run;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+/* ---------- Mode sombre (valeurs Jampack) ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #212529;
+  /* Surfaces : « blanc » devient la couleur des cartes. */
+  --color-white: #262a2e;
+  /* Gris inversés : les fonds clairs deviennent sombres, les textes foncés deviennent clairs. */
+  --color-zinc-50: #2b3035;
+  --color-zinc-100: #30353b;
+  --color-zinc-200: #35393f;
+  --color-zinc-300: #464b51;
+  --color-zinc-400: #878c92;
+  --color-zinc-500: #a2a6ab;
+  --color-zinc-600: #b5b5b5;
+  --color-zinc-700: #c9c9c9;
+  --color-zinc-800: #d8d8d8;
+  --color-zinc-900: #eaeaea;
+  --color-zinc-950: #f5f5f5;
+  /* Couleur principale : teintes pâles → voiles transparents, textes foncés → plus clairs. */
+  --color-blue-50: rgb(0 125 136 / 0.16);
+  --color-blue-100: rgb(0 125 136 / 0.24);
+  --color-blue-200: rgb(0 125 136 / 0.36);
+  --color-blue-700: #3d9ca5;
+  --color-blue-800: #74bcc3;
+  --color-blue-900: #a8d6da;
 }
-@keyframes circuit-run {
-  to {
-    stroke-dashoffset: 0;
-  }
+/* Couleurs d'état (rouge, ambre, vert…) : même principe. */
+[data-theme="dark"] {
+  --color-red-50: color-mix(in oklab, var(--color-red-500) 14%, transparent);
+  --color-red-100: color-mix(in oklab, var(--color-red-500) 22%, transparent);
+  --color-red-200: color-mix(in oklab, var(--color-red-500) 32%, transparent);
+  --color-red-700: var(--color-red-300);
+  --color-red-800: var(--color-red-300);
+  --color-red-900: var(--color-red-300);
+  --color-amber-50: color-mix(in oklab, var(--color-amber-500) 14%, transparent);
+  --color-amber-100: color-mix(in oklab, var(--color-amber-500) 22%, transparent);
+  --color-amber-200: color-mix(in oklab, var(--color-amber-500) 32%, transparent);
+  --color-amber-700: var(--color-amber-300);
+  --color-amber-800: var(--color-amber-300);
+  --color-amber-900: var(--color-amber-300);
+  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 14%, transparent);
+  --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 22%, transparent);
+  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 32%, transparent);
+  --color-emerald-700: var(--color-emerald-300);
+  --color-emerald-800: var(--color-emerald-300);
+  --color-emerald-900: var(--color-emerald-300);
+  --color-green-50: color-mix(in oklab, var(--color-green-500) 14%, transparent);
+  --color-green-100: color-mix(in oklab, var(--color-green-500) 22%, transparent);
+  --color-green-200: color-mix(in oklab, var(--color-green-500) 32%, transparent);
+  --color-green-700: var(--color-green-300);
+  --color-green-800: var(--color-green-300);
+  --color-green-900: var(--color-green-300);
+  --color-sky-50: color-mix(in oklab, var(--color-sky-500) 14%, transparent);
+  --color-sky-100: color-mix(in oklab, var(--color-sky-500) 22%, transparent);
+  --color-sky-200: color-mix(in oklab, var(--color-sky-500) 32%, transparent);
+  --color-sky-700: var(--color-sky-300);
+  --color-sky-800: var(--color-sky-300);
+  --color-violet-50: color-mix(in oklab, var(--color-violet-500) 14%, transparent);
+  --color-violet-100: color-mix(in oklab, var(--color-violet-500) 22%, transparent);
+  --color-violet-200: color-mix(in oklab, var(--color-violet-500) 32%, transparent);
+  --color-violet-700: var(--color-violet-300);
+  --color-violet-800: var(--color-violet-300);
+  --color-pink-50: color-mix(in oklab, var(--color-pink-500) 14%, transparent);
+  --color-pink-100: color-mix(in oklab, var(--color-pink-500) 22%, transparent);
+  --color-pink-700: var(--color-pink-300);
+  --color-rose-50: color-mix(in oklab, var(--color-rose-500) 14%, transparent);
+  --color-rose-100: color-mix(in oklab, var(--color-rose-500) 22%, transparent);
+  --color-rose-700: var(--color-rose-300);
+  --color-orange-50: color-mix(in oklab, var(--color-orange-500) 14%, transparent);
+  --color-orange-100: color-mix(in oklab, var(--color-orange-500) 22%, transparent);
+  --color-orange-700: var(--color-orange-300);
+  --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 14%, transparent);
+  --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 22%, transparent);
+  --color-yellow-700: var(--color-yellow-300);
+  --color-yellow-800: var(--color-yellow-300);
+  --color-purple-50: color-mix(in oklab, var(--color-purple-500) 14%, transparent);
+  --color-purple-100: color-mix(in oklab, var(--color-purple-500) 22%, transparent);
+  --color-purple-700: var(--color-purple-300);
+  --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 14%, transparent);
+  --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 22%, transparent);
+  --color-indigo-700: var(--color-indigo-300);
 }
-.circuit-pad {
-  opacity: 0.22;
-  animation: circuit-glow 6s ease-in-out infinite;
+/* Le texte blanc reste blanc (boutons colorés), même si « blanc » sert de couleur de carte. */
+/* Texte blanc semi-transparent (heure, nom de l'expéditeur dans les bulles colorées). */
+[data-theme="dark"] .text-white\/50 {
+  color: rgb(255 255 255 / 0.5);
 }
-@keyframes circuit-glow {
-  50% {
-    opacity: 0.5;
-  }
+[data-theme="dark"] .text-white\/60 {
+  color: rgb(255 255 255 / 0.6);
 }
-@media (prefers-reduced-motion: reduce) {
-  .circuit-pulse {
-    animation: none;
-    opacity: 0;
-  }
-  .circuit-pad {
-    animation: none;
-  }
+[data-theme="dark"] .text-white\/70 {
+  color: rgb(255 255 255 / 0.7);
+}
+[data-theme="dark"] .text-white\/75 {
+  color: rgb(255 255 255 / 0.75);
+}
+[data-theme="dark"] .text-white\/80 {
+  color: rgb(255 255 255 / 0.8);
+}
+[data-theme="dark"] .text-white\/90 {
+  color: rgb(255 255 255 / 0.9);
+}
+[data-theme="dark"] .text-white,
+[data-theme="dark"] .hover\:text-white:hover,
+[data-theme="dark"] .group:hover .group-hover\:text-white {
+  color: #fff;
+}
+[data-theme="dark"] :is(.fill-white) {
+  fill: #fff;
+}
+/* Boutons et bulles « foncés » (fond gris très foncé + texte blanc) : en sombre, fond clair + texte foncé. */
+[data-theme="dark"] .bg-zinc-900.text-white,
+[data-theme="dark"] .bg-zinc-800.text-white,
+[data-theme="dark"] .bg-zinc-950.text-white {
+  color: #212529;
+}
+
+body {
+  background-color: var(--page-bg);
+}
+
+/* Barres de défilement invisibles partout (le défilement reste possible : molette, pavé tactile, clavier). */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
 }

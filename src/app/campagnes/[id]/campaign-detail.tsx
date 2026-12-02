@@ -143,7 +143,7 @@ export function CampaignDetail({ id }: { id: number }) {
             </button>
           ) : (
             c.status !== "ended" && (
-              <button onClick={() => setStatus("active")} disabled={busy === "status"} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+              <button onClick={() => setStatus("active")} disabled={busy === "status"} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 <UiIcon name="play" size={14} className="mr-1 inline-block align-[-3px]" />{c.status === "draft" ? "Activer la campagne" : "Reprendre"}
               </button>
             )
@@ -174,7 +174,7 @@ export function CampaignDetail({ id }: { id: number }) {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Calendrier des contenus</h2>
+          <h2 className="text-lg font-medium text-zinc-800">Calendrier des contenus</h2>
           {data.plan ? (
             <p className="text-xs text-zinc-600">
               <UiIcon name="robot" size={15} className="mr-1 inline-block align-[-3px]" />Aujourd&apos;hui, l&apos;agent prévoit <strong>{data.plan.posts} publication{data.plan.posts > 1 ? "s" : ""}</strong> et{" "}
@@ -426,9 +426,9 @@ function EditModal({ post, onClose, onSave }: { post: CampaignPost; onClose: () 
   const [caption, setCaption] = useState(post.caption ?? "");
   const field = "w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500";
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/30 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <h3 className="text-lg font-semibold">Modifier le contenu</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
+        <h3 className="text-lg font-medium text-zinc-800">Modifier le contenu</h3>
         <label className="mt-4 block text-sm font-medium text-zinc-700">
           Titre sur l&apos;image
           <input className={`${field} mt-1.5`} value={headline} maxLength={110} onChange={(e) => setHeadline(e.target.value)} />
@@ -439,10 +439,10 @@ function EditModal({ post, onClose, onSave }: { post: CampaignPost; onClose: () 
         </label>
         <p className="mt-1 text-xs text-zinc-500">Le visuel est refait avec le nouveau titre, en gardant la même photo.</p>
         <div className="mt-5 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={() => onSave(headline, caption)} disabled={!headline.trim()} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+          <button onClick={() => onSave(headline, caption)} disabled={!headline.trim()} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
             Enregistrer
           </button>
         </div>

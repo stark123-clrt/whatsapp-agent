@@ -53,26 +53,26 @@ export function KbClient() {
 
       <div className="mt-8 flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold">Pages et fichiers importés</h2>
+          <h2 className="text-lg font-medium text-zinc-800">Pages et fichiers importés</h2>
           <p className="text-sm text-zinc-500">Importe des pages web — l&apos;IA génère des FAQ à partir de leur contenu.</p>
         </div>
         <button
           onClick={() => setAdding(true)}
           disabled={!data?.agents.length}
           title={data?.agents.length ? undefined : "Crée d'abord un agent"}
-          className="rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-700 disabled:bg-blue-300"
+          className="rounded-md bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700 disabled:bg-blue-300"
         >
           ＋ Ajouter une source
         </button>
       </div>
 
       <div className="mt-4 rounded-2xl border border-zinc-200 bg-white">
-        <div className="border-b border-zinc-100 p-4">
+        <div className="border-b border-zinc-200 p-4">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher des pages, fichiers et sites web…"
-            className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-zinc-400"
+            className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm outline-none focus:border-blue-600"
           />
         </div>
 
@@ -88,7 +88,7 @@ export function KbClient() {
           const faqs = s.pages.reduce((n, p) => n + p.faqCount, 0);
           const open = !closed.has(s.id);
           return (
-            <div key={s.id} className="border-b border-zinc-100 last:border-0">
+            <div key={s.id} className="border-b border-zinc-200 last:border-0">
               <div className="flex items-center gap-3 px-5 py-3.5">
                 <button
                   onClick={() =>
@@ -259,13 +259,13 @@ function FaqItem({ faq, onChanged }: { faq: Faq; onChanged: () => void }) {
   if (editing) {
     return (
       <div className="space-y-2 px-4 py-3">
-        <input value={q} onChange={(e) => setQ(e.target.value)} className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold outline-none focus:border-zinc-400" />
-        <textarea value={a} onChange={(e) => setA(e.target.value)} rows={3} className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm font-semibold outline-none focus:border-blue-600" />
+        <textarea value={a} onChange={(e) => setA(e.target.value)} rows={3} className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-600" />
         <div className="flex justify-end gap-2">
           <button onClick={() => setEditing(false)} className="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100">
             Annuler
           </button>
-          <button onClick={save} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
+          <button onClick={save} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
             Enregistrer
           </button>
         </div>
@@ -323,9 +323,9 @@ function AddSourceModal({ agents, onClose, onAdded }: { agents: { id: number; na
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-2xl rounded-2xl bg-white p-7 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold">Ajouter une source</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="w-full max-w-2xl rounded-lg bg-white p-7 shadow-[0_0_20px_rgba(0,0,0,0.1)]" onMouseDown={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-medium text-zinc-800">Ajouter une source</h2>
         <p className="text-sm text-zinc-500">Les pages choisies seront lues et transformées en FAQ pour l&apos;agent.</p>
         <label className="mt-5 block text-sm text-zinc-600">
           Agent
@@ -338,7 +338,7 @@ function AddSourceModal({ agents, onClose, onAdded }: { agents: { id: number; na
           </select>
         </label>
         <div className="mt-4 flex gap-2">
-          <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="monsite.com" className="flex-1 rounded-xl border border-zinc-200 px-4 py-2.5 font-mono text-sm outline-none focus:border-zinc-400" />
+          <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="monsite.com" className="flex-1 rounded-md border border-zinc-300 px-4 py-2 font-mono text-sm outline-none focus:border-blue-600" />
           <button onClick={find} disabled={!website.trim() || busy} className="rounded-xl border border-zinc-200 px-4 text-sm hover:bg-zinc-50 disabled:text-zinc-400">
             <UiIcon name="search" size={15} className="mr-1 inline-block align-[-3px]" />Trouver des pages
           </button>
@@ -370,10 +370,10 @@ function AddSourceModal({ agents, onClose, onAdded }: { agents: { id: number; na
         )}
         <div className="mt-6 flex items-center justify-end gap-3">
           {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
-          <button onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button onClick={add} disabled={busy || picked.size === 0} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+          <button onClick={add} disabled={busy || picked.size === 0} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300">
             Importer {picked.size || ""} page{picked.size > 1 ? "s" : ""}
           </button>
         </div>

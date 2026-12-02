@@ -12,12 +12,12 @@ import { Avatar } from "../avatar";
 const DAY = 86_400_000;
 
 const STATUS: Record<ContactStatus, { label: string; cls: string; icon?: IconName }> = {
-  engage: { label: "ENGAGÉ", cls: "bg-orange-50 text-orange-600", icon: "spark" },
-  nouveau: { label: "NOUVEAU", cls: "bg-sky-50 text-sky-600", icon: "sparkles" },
-  "a-relancer": { label: "À RELANCER", cls: "bg-amber-50 text-amber-700" },
-  inactif: { label: "INACTIF", cls: "bg-zinc-100 text-zinc-500" },
-  client: { label: "CLIENT", cls: "bg-blue-50 text-blue-700", icon: "star" },
-  dnd: { label: "NE PAS DÉRANGER", cls: "bg-red-50 text-red-600" },
+  engage: { label: "Engagé", cls: "bg-orange-50 text-orange-600", icon: "spark" },
+  nouveau: { label: "Nouveau", cls: "bg-sky-50 text-sky-600", icon: "sparkles" },
+  "a-relancer": { label: "À relancer", cls: "bg-amber-50 text-amber-700" },
+  inactif: { label: "Inactif", cls: "bg-zinc-100 text-zinc-500" },
+  client: { label: "Client", cls: "bg-blue-50 text-blue-600", icon: "star" },
+  dnd: { label: "Ne pas déranger", cls: "bg-red-50 text-red-600" },
 };
 
 /** Onglets (un seul actif) */
@@ -203,8 +203,8 @@ export function ContactsClient() {
   return (
     <main className="min-h-full px-8 py-7" onClick={() => panel && setPanel(null)}>
       {/* Contacts / Listes */}
-      <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-1 text-sm">
-        <span className="flex items-center gap-2 rounded-lg bg-zinc-100 px-3.5 py-1.5 font-medium">
+      <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-1 text-sm">
+        <span className="flex items-center gap-2 rounded-md bg-blue-50 px-3.5 py-1.5 font-medium text-blue-600">
           <Icon d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6" /> Contacts
         </span>
         <span title="Bientôt" className="flex cursor-default items-center gap-2 px-3.5 py-1.5 text-zinc-400">
@@ -215,7 +215,7 @@ export function ContactsClient() {
       {/* En-tête */}
       <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Contacts</h1>
+          <h1 className="text-2xl font-medium text-zinc-900">Contacts</h1>
           <p className="mt-1 text-zinc-500">
             {contacts ? (
               <>
@@ -229,17 +229,17 @@ export function ContactsClient() {
         <div className="flex flex-wrap gap-2">
           <SoonBtn icon="M12 3v12M7 10l5 5 5-5M5 21h14" label="Importer" />
           <SoonBtn icon="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" label="Champs personnalisés" />
-          <button onClick={() => exportCsv(shown)} disabled={!shown.length} className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50">
+          <button onClick={() => exportCsv(shown)} disabled={!shown.length} className="flex items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:border-blue-600 hover:text-blue-600 disabled:opacity-50">
             <Icon d="M5 12h14M13 6l6 6-6 6" /> Exporter
           </button>
-          <button onClick={() => setCreating(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+          <button onClick={() => setCreating(true)} className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             <Icon d="M15 19a6 6 0 0 0-12 0M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6M16 11h6" /> Nouveau contact
           </button>
         </div>
       </div>
 
       {/* Segments */}
-      <div className="mt-6 inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-white p-1">
+      <div className="mt-6 inline-flex flex-wrap gap-1 rounded-lg border border-zinc-200 bg-white p-1">
         {SEGMENTS.map((s) => {
           const count = list.filter((c) => s.test(c, now)).length;
           const on = segment === s.id;
@@ -250,10 +250,10 @@ export function ContactsClient() {
                 setSegment(s.id);
                 setSelected(new Set());
               }}
-              className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition ${on ? "bg-zinc-100 font-semibold text-zinc-900" : "text-zinc-500 hover:text-zinc-800"}`}
+              className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition ${on ? "bg-blue-50 font-medium text-blue-600" : "text-zinc-500 hover:text-zinc-900"}`}
             >
               {s.label}
-              <span className={`rounded-md px-1.5 text-xs ${on ? "bg-blue-100 text-blue-700" : "bg-zinc-100 text-zinc-500"}`}>{count}</span>
+              <span className={`rounded-full px-1.5 text-xs ${on ? "bg-blue-600 text-white" : "bg-zinc-100 text-zinc-500"}`}>{count}</span>
             </button>
           );
         })}
@@ -263,7 +263,7 @@ export function ContactsClient() {
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           onClick={() => setQuick(new Set())}
-          className={`rounded-full border px-3.5 py-1.5 text-sm transition ${quick.size === 0 ? "border-zinc-300 bg-white font-medium" : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300"}`}
+          className={`rounded-full border px-3.5 py-1.5 text-sm transition ${quick.size === 0 ? "border-blue-600 bg-blue-600 font-medium text-white" : "border-zinc-300 bg-white text-zinc-600 hover:border-blue-600 hover:text-blue-600"}`}
         >
           Tous
         </button>
@@ -275,7 +275,7 @@ export function ContactsClient() {
               key={f.id}
               onClick={() => toggleQuick(f.id)}
               className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition ${
-                on ? "border-blue-600 bg-blue-600 font-medium text-white shadow-sm" : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
+                on ? "border-blue-600 bg-blue-600 font-medium text-white" : "border-zinc-300 bg-white text-zinc-600 hover:border-blue-600 hover:text-blue-600"
               }`}
             >
               <Icon d={f.icon} size={14} />
@@ -288,13 +288,13 @@ export function ContactsClient() {
 
       {/* Recherche, filtres, colonnes */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <label className="flex w-full max-w-sm items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 focus-within:border-zinc-400">
+        <label className="flex h-[38px] w-full max-w-sm items-center gap-2 rounded-md border border-zinc-300 bg-white px-3 text-zinc-400 focus-within:border-blue-600">
           <Icon d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" size={16} />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher nom, téléphone, e-mail, message…"
-            className="w-full bg-transparent text-sm outline-none"
+            className="w-full bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400"
           />
           {query && (
             <button onClick={() => setQuery("")} className="text-zinc-400 hover:text-zinc-700" aria-label="Effacer">
@@ -306,13 +306,13 @@ export function ContactsClient() {
         <div className="relative" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={() => setPanel(panel === "filter" ? null : "filter")}
-            className={`flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-medium hover:bg-zinc-50 ${activeFilters ? "border-blue-600 text-blue-700" : "border-zinc-200"}`}
+            className={`flex h-[38px] items-center gap-2 rounded-md border bg-white px-4 text-sm font-medium hover:border-blue-600 hover:text-blue-600 ${activeFilters ? "border-blue-600 text-blue-600" : "border-zinc-300 text-zinc-700"}`}
           >
             <Icon d="M4 5h16l-6 8v5l-4 2v-7z" size={16} /> Filtrer
-            {activeFilters > 0 && <span className="rounded-md bg-blue-100 px-1.5 text-xs">{activeFilters}</span>}
+            {activeFilters > 0 && <span className="rounded-full bg-blue-600 px-1.5 text-xs text-white">{activeFilters}</span>}
           </button>
           {panel === "filter" && (
-            <div className="absolute top-full left-0 z-20 mt-2 w-72 space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xl">
+            <div className="absolute top-full left-0 z-20 mt-2 w-72 space-y-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-lg">
               <Select label="Canal" value={filters.channel} onChange={(v) => setFilters({ ...filters, channel: v as Channel | "" })}>
                 <option value="">Tous les canaux</option>
                 {[...new Set(list.map((c) => c.channel))].map((ch) => (
@@ -325,7 +325,7 @@ export function ContactsClient() {
                 <option value="">Tous les statuts</option>
                 {(Object.keys(STATUS) as ContactStatus[]).map((s) => (
                   <option key={s} value={s}>
-                    {STATUS[s].label.charAt(0) + STATUS[s].label.slice(1).toLowerCase()}
+                    {STATUS[s].label}
                   </option>
                 ))}
               </Select>
@@ -347,13 +347,13 @@ export function ContactsClient() {
         </div>
 
         <div className="relative" onClick={(e) => e.stopPropagation()}>
-          <button onClick={() => setPanel(panel === "columns" ? null : "columns")} className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-zinc-50">
+          <button onClick={() => setPanel(panel === "columns" ? null : "columns")} className="flex h-[38px] items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-700 hover:border-blue-600 hover:text-blue-600">
             <Icon d="M4 5h16v14H4zM9.5 5v14M14.5 5v14" size={16} /> Colonnes
           </button>
           {panel === "columns" && (
-            <div className="absolute top-full left-0 z-20 mt-2 w-56 rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl">
+            <div className="absolute top-full left-0 z-20 mt-2 w-56 rounded-lg border border-zinc-200 bg-white p-2 shadow-lg">
               {COLUMNS.map((c) => (
-                <label key={c.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-zinc-50">
+                <label key={c.id} className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50">
                   <input type="checkbox" checked={has(c.id)} onChange={() => toggleColumn(c.id)} className="accent-blue-600" />
                   {c.label}
                 </label>
@@ -365,29 +365,29 @@ export function ContactsClient() {
 
       {/* Actions groupées */}
       {selected.size > 0 && (
-        <div className="sticky top-3 z-10 mt-4 flex items-center gap-3 rounded-2xl bg-zinc-900 px-5 py-3 text-sm text-white shadow-lg">
+        <div className="sticky top-3 z-10 mt-4 flex items-center gap-3 rounded-md bg-blue-600 px-5 py-3 text-sm text-white shadow-lg">
           <span className="font-medium">
             {selected.size} sélectionné{selected.size > 1 ? "s" : ""}
           </span>
           <span className="flex-1" />
-          <button onClick={() => setTagging(true)} className="rounded-lg px-3 py-1.5 hover:bg-white/10">
+          <button onClick={() => setTagging(true)} className="rounded-md px-3 py-1.5 hover:bg-white/10">
             + Ajouter une étiquette
           </button>
-          <button onClick={() => exportCsv(list.filter((c) => selected.has(c.jid)))} className="rounded-lg px-3 py-1.5 hover:bg-white/10">
+          <button onClick={() => exportCsv(list.filter((c) => selected.has(c.jid)))} className="rounded-md px-3 py-1.5 hover:bg-white/10">
             Exporter
           </button>
-          <button onClick={() => setSelected(new Set())} className="rounded-lg px-3 py-1.5 text-zinc-400 hover:bg-white/10 hover:text-white">
+          <button onClick={() => setSelected(new Set())} className="rounded-md px-3 py-1.5 text-white/70 hover:bg-white/10 hover:text-white">
             Annuler
           </button>
         </div>
       )}
 
       {/* Tableau */}
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-200 bg-white">
         <table className="w-full min-w-[980px] text-sm">
           <thead>
-            <tr className="border-b border-zinc-100 text-left text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">
-              <th className="w-12 py-3.5 pl-5">
+            <tr className="border-b border-zinc-200 text-left text-sm font-medium text-zinc-500">
+              <th className="w-12 py-3 pl-5">
                 <input
                   type="checkbox"
                   checked={allChecked}
@@ -404,24 +404,24 @@ export function ContactsClient() {
                   Score
                 </Th>
               )}
-              {has("phone") && <th className="px-3 py-3.5">Téléphone</th>}
-              {has("email") && <th className="px-3 py-3.5">E-mail</th>}
-              {has("channel") && <th className="px-3 py-3.5">Canal</th>}
-              {has("status") && <th className="px-3 py-3.5">Statut</th>}
-              {has("tags") && <th className="px-3 py-3.5">Tags</th>}
-              {has("last") && <th className="px-3 py-3.5">Dernier message</th>}
+              {has("phone") && <th className="px-4 py-3">Téléphone</th>}
+              {has("email") && <th className="px-4 py-3">E-mail</th>}
+              {has("channel") && <th className="px-4 py-3">Canal</th>}
+              {has("status") && <th className="px-4 py-3">Statut</th>}
+              {has("tags") && <th className="px-4 py-3">Tags</th>}
+              {has("last") && <th className="px-4 py-3">Dernier message</th>}
               {has("activity") && (
                 <Th onClick={() => sortBy("activity")} active={sort.by === "activity"} dir={sort.dir}>
                   Dernière activité
                 </Th>
               )}
-              {has("flags") && <th className="px-3 py-3.5 pr-5">Drapeaux</th>}
+              {has("flags") && <th className="px-4 py-3 pr-5">Drapeaux</th>}
             </tr>
           </thead>
           <tbody>
             {!contacts &&
               [0, 1, 2, 3].map((i) => (
-                <tr key={i} className="border-b border-zinc-50">
+                <tr key={i} className="border-b border-zinc-200">
                   <td colSpan={12} className="px-5 py-4">
                     <div className="h-8 animate-pulse rounded-lg bg-zinc-100" style={{ width: `${80 - i * 12}%` }} />
                   </td>
@@ -430,7 +430,7 @@ export function ContactsClient() {
             {visible.map((c) => {
               const href = `/?c=${encodeURIComponent(c.jid)}`;
               return (
-                <tr key={c.jid} className={`group border-b border-zinc-50 transition hover:bg-zinc-50/70 ${selected.has(c.jid) ? "bg-blue-50/40" : ""}`}>
+                <tr key={c.jid} className={`group border-b border-zinc-200 transition last:border-b-0 hover:bg-zinc-50 ${selected.has(c.jid) ? "bg-blue-50" : ""}`}>
                   <td className="py-3 pl-5">
                     <input
                       type="checkbox"
@@ -447,11 +447,11 @@ export function ContactsClient() {
                       className="accent-blue-600"
                     />
                   </td>
-                  <td className="px-3 py-3">
+                  <td className="px-4 py-3">
                     <Link href={href} className="flex items-center gap-3">
                       <Avatar jid={c.jid} name={c.name} phone={c.phone} channel={c.channel} />
                       <span className="min-w-0">
-                        <span className="block max-w-[200px] truncate font-semibold text-zinc-900 group-hover:underline">
+                        <span className="block max-w-[200px] truncate font-medium text-zinc-900 group-hover:text-blue-600">
                           {c.name ?? (c.phone ? `+${c.phone}` : "Sans nom")}
                         </span>
                         {c.archived && <span className="text-[11px] text-zinc-400">Archivé</span>}
@@ -459,16 +459,16 @@ export function ContactsClient() {
                     </Link>
                   </td>
                   {has("score") && (
-                    <td className="px-3 py-3">
+                    <td className="px-4 py-3">
                       <ScoreBar score={c.score} />
                     </td>
                   )}
-                  {has("phone") && <td className="px-3 py-3 font-mono text-[13px] whitespace-nowrap text-zinc-700">{c.phone ? `+${c.phone}` : <Dash />}</td>}
-                  {has("email") && <td className="max-w-[180px] truncate px-3 py-3 text-zinc-600">{c.email ?? <Dash />}</td>}
+                  {has("phone") && <td className="px-4 py-3 font-mono text-[13px] whitespace-nowrap text-zinc-700">{c.phone ? `+${c.phone}` : <Dash />}</td>}
+                  {has("email") && <td className="max-w-[180px] truncate px-4 py-3 text-zinc-600">{c.email ?? <Dash />}</td>}
                   {has("channel") && (
-                    <td className="px-3 py-3">
+                    <td className="px-4 py-3">
                       <span
-                        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase"
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap"
                         style={{ color: CHANNELS[c.channel].color, background: `${CHANNELS[c.channel].color}14` }}
                       >
                         <span className="h-1.5 w-1.5 rounded-full" style={{ background: CHANNELS[c.channel].color }} />
@@ -477,18 +477,18 @@ export function ContactsClient() {
                     </td>
                   )}
                   {has("status") && (
-                    <td className="px-3 py-3">
-                      <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap ${STATUS[c.status].cls}`}>
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap ${STATUS[c.status].cls}`}>
                         {STATUS[c.status].icon && <UiIcon name={STATUS[c.status].icon!} size={12} className="mr-0.5 inline-block align-[-2px]" />}{STATUS[c.status].label}
                       </span>
                     </td>
                   )}
                   {has("tags") && (
-                    <td className="px-3 py-3">
+                    <td className="px-4 py-3">
                       {c.tags.length ? (
                         <span className="flex max-w-[200px] flex-wrap gap-1">
                           {c.tags.slice(0, 3).map((t) => (
-                            <span key={t} className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                            <span key={t} className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-600">
                               {t}
                             </span>
                           ))}
@@ -500,7 +500,7 @@ export function ContactsClient() {
                     </td>
                   )}
                   {has("last") && (
-                    <td className="max-w-[220px] px-3 py-3">
+                    <td className="max-w-[220px] px-4 py-3">
                       <span className="block truncate text-zinc-500">
                         {c.lastText ? (
                           <>
@@ -516,12 +516,12 @@ export function ContactsClient() {
                     </td>
                   )}
                   {has("activity") && (
-                    <td className="px-3 py-3 whitespace-nowrap text-zinc-500" title={new Date(c.lastAt).toLocaleString("fr-FR")}>
+                    <td className="px-4 py-3 whitespace-nowrap text-zinc-500" title={new Date(c.lastAt).toLocaleString("fr-FR")}>
                       {ago(c.lastAt, now)}
                     </td>
                   )}
                   {has("flags") && (
-                    <td className="px-3 py-3 pr-5">
+                    <td className="px-4 py-3 pr-5">
                       <span className="flex items-center gap-2">
                         <Flag on={!c.aiPaused && !c.dnd} title={c.aiPaused ? "IA en pause" : "IA active"} d="M8 8h8v8H8zM12 4v4M4 12h4M16 12h4M9 20h6" color="text-blue-600" />
                         <Flag on={c.dnd} title="Ne pas déranger" d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z" color="text-red-500" />
@@ -538,7 +538,7 @@ export function ContactsClient() {
         {contacts && !shown.length && (
           <div className="flex flex-col items-center px-6 py-14 text-center">
             <UiIcon name="search" size={30} className="text-zinc-300" />
-            <p className="mt-3 font-semibold">{list.length ? "Aucun contact ne correspond" : "Aucun contact pour l'instant"}</p>
+            <p className="mt-3 font-medium text-zinc-900">{list.length ? "Aucun contact ne correspond" : "Aucun contact pour l'instant"}</p>
             <p className="mt-1 max-w-sm text-sm text-zinc-500">
               {list.length
                 ? "Essaie un autre onglet ou retire un filtre."
@@ -547,7 +547,7 @@ export function ContactsClient() {
           </div>
         )}
         {shown.length > limit && (
-          <button onClick={() => setLimit((l) => l + 50)} className="w-full border-t border-zinc-100 py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50">
+          <button onClick={() => setLimit((l) => l + 50)} className="w-full border-t border-zinc-200 py-3 text-sm font-medium text-blue-600 hover:bg-zinc-50">
             Afficher plus ({shown.length - limit} restants)
           </button>
         )}
@@ -590,11 +590,11 @@ function ago(ts: number, now: number) {
 }
 
 function ScoreBar({ score }: { score: number }) {
-  const tone = score >= 70 ? { pill: "bg-blue-50 text-blue-700", bar: "bg-blue-500" } : score >= 40 ? { pill: "bg-amber-50 text-amber-700", bar: "bg-amber-400" } : { pill: "bg-zinc-100 text-zinc-500", bar: "bg-zinc-300" };
+  const tone = score >= 70 ? { pill: "bg-blue-50 text-blue-600", bar: "bg-blue-600" } : score >= 40 ? { pill: "bg-amber-50 text-amber-700", bar: "bg-amber-400" } : { pill: "bg-zinc-100 text-zinc-500", bar: "bg-zinc-300" };
   return (
     <span className="flex items-center gap-2.5" title={`Score d'engagement : ${score}/100`}>
-      <span className={`w-10 rounded-lg py-1 text-center text-[13px] font-bold ${tone.pill}`}>{score}</span>
-      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-zinc-100">
+      <span className={`w-10 rounded-lg py-1 text-center text-[13px] font-semibold ${tone.pill}`}>{score}</span>
+      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-zinc-200">
         <span className={`block h-full rounded-full ${tone.bar}`} style={{ width: `${score}%` }} />
       </span>
     </span>
@@ -603,8 +603,8 @@ function ScoreBar({ score }: { score: number }) {
 
 function Th({ children, onClick, active, dir }: { children: React.ReactNode; onClick: () => void; active: boolean; dir: 1 | -1 }) {
   return (
-    <th className="px-3 py-3.5">
-      <button onClick={onClick} className={`flex items-center gap-1 uppercase hover:text-zinc-800 ${active ? "text-zinc-800" : ""}`}>
+    <th className="px-4 py-3">
+      <button onClick={onClick} className={`flex items-center gap-1 hover:text-zinc-900 ${active ? "text-zinc-900" : ""}`}>
         {children}
         <span className={active ? "" : "opacity-40"}>{active ? (dir === 1 ? "↑" : "↓") : "↕"}</span>
       </button>
@@ -634,7 +634,7 @@ function Icon({ d, size = 18 }: { d: string; size?: number }) {
 
 function SoonBtn({ icon, label }: { icon: string; label: string }) {
   return (
-    <span title="Bientôt" className="flex cursor-default items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-400">
+    <span title="Bientôt" className="flex cursor-default items-center gap-2 rounded-md border border-zinc-200 bg-white px-4 py-2 text-sm text-zinc-400">
       <Icon d={icon} /> {label} <span className="text-[11px]">· Bientôt</span>
     </span>
   );
@@ -643,8 +643,8 @@ function SoonBtn({ icon, label }: { icon: string; label: string }) {
 function Select({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400">
+      <p className="mb-1 text-sm font-medium text-zinc-900">{label}</p>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-blue-600">
         {children}
       </select>
     </div>
@@ -653,16 +653,16 @@ function Select({ label, value, onChange, children }: { label: string; value: st
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <h3 className="text-lg font-semibold">{title}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+        <h3 className="text-lg font-medium text-zinc-900">{title}</h3>
         {children}
       </div>
     </div>
   );
 }
 
-const input = "mt-1.5 w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-400";
+const input = "mt-1.5 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-blue-600";
 
 function NewContactModal({ allTags, onClose, onCreated }: { allTags: string[]; onClose: () => void; onCreated: (jid: string) => void }) {
   const [form, setForm] = useState({ name: "", phone: "", email: "", tags: "" });
@@ -721,10 +721,10 @@ function NewContactModal({ allTags, onClose, onCreated }: { allTags: string[]; o
           </p>
         )}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button type="button" onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button type="submit" disabled={busy || form.phone.replace(/\D/g, "").length < 8} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+          <button type="submit" disabled={busy || form.phone.replace(/\D/g, "").length < 8} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
             {busy ? "Ajout…" : "Ajouter le contact"}
           </button>
         </div>
@@ -752,17 +752,17 @@ function TagModal({ allTags, count, onClose, onSave }: { allTags: string[]; coun
         {allTags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {allTags.slice(0, 12).map((t) => (
-              <button type="button" key={t} onClick={() => setTag(t)} className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 hover:bg-blue-100">
+              <button type="button" key={t} onClick={() => setTag(t)} className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-600 hover:bg-blue-100">
                 {t}
               </button>
             ))}
           </div>
         )}
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+          <button type="button" onClick={onClose} className="rounded-md bg-[#6f6f6f] px-4 py-2 text-sm text-white hover:bg-[#5a5d61]">
             Annuler
           </button>
-          <button type="submit" disabled={!tag.trim()} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:bg-blue-300">
+          <button type="submit" disabled={!tag.trim()} className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
             Ajouter
           </button>
         </div>

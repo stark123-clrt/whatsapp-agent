@@ -153,7 +153,7 @@ export function JournalClient() {
                     )}
                     <div className="flex flex-wrap gap-2">
                       {e.href && e.action && (
-                        <Link href={e.href} className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700">
+                        <Link href={e.href} className="rounded-md bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700">
                           {e.action}
                         </Link>
                       )}

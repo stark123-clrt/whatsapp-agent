@@ -79,7 +79,7 @@ export function AutomationsClient() {
           <h1 className="text-3xl font-bold tracking-tight">Automatisations</h1>
           <p className="mt-1 text-zinc-500">Des scénarios qui tournent tout seuls : un déclencheur, des conditions et des actions sur tes canaux, ton CRM et tes rendez-vous.</p>
         </div>
-        <button onClick={create} disabled={creating} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60">
+        <button onClick={create} disabled={creating} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
           <Icon name="plus" size={16} className="mr-1 inline-block align-[-3px]" />
           Nouvelle automatisation
         </button>
@@ -146,7 +146,7 @@ export function AutomationsClient() {
           <p className="mx-auto mt-1 max-w-md text-sm text-zinc-500">
             Par exemple : quand un contact demande les prix, ajouter le tag « Intéressé », attendre 1 jour, puis le relancer avec l&apos;IA s&apos;il n&apos;a pas répondu.
           </p>
-          <button onClick={create} className="mt-4 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+          <button onClick={create} className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             Créer ma première automatisation
           </button>
         </div>

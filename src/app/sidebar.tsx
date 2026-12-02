@@ -4,45 +4,45 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Icon, type IconName } from "./icons";
+import { MenuIcon, type MenuIconName } from "./icons";
 import { useLiveCounts } from "./live-counts";
 import { isPublicPath } from "./public-paths";
 
-export type MenuItem = { label: string; href?: string; icon: IconName };
+export type MenuItem = { label: string; href?: string; icon: MenuIconName };
 
 // Les entrées sans `href` sont les pages pas encore construites.
 export const SECTIONS: { title?: string; items: MenuItem[] }[] = [
   {
     items: [
-      { label: "Tableau de bord", href: "/tableau-de-bord", icon: "grid" },
-      { label: "Résumés", href: "/resumes", icon: "note" },
+      { label: "Tableau de bord", href: "/tableau-de-bord", icon: "dashboard" },
+      { label: "Résumés", href: "/resumes", icon: "summaries" },
     ],
   },
   {
     title: "Interagir",
     items: [
       { label: "Discussions", href: "/", icon: "chat" },
-      { label: "Campagnes", href: "/campagnes", icon: "sparkles" },
-      { label: "Diffusions", href: "/diffusions", icon: "megaphone" },
+      { label: "Campagnes", href: "/campagnes", icon: "campaigns" },
+      { label: "Diffusions", href: "/diffusions", icon: "broadcasts" },
       { label: "Rendez-vous", href: "/rendez-vous", icon: "calendar" },
     ],
   },
   {
     title: "CRM",
     items: [
-      { label: "Contacts", href: "/contacts", icon: "users" },
-      { label: "Opportunités", href: "/opportunites", icon: "briefcase" },
-      { label: "Tâches", href: "/taches", icon: "checkCircle" },
+      { label: "Contacts", href: "/contacts", icon: "contacts" },
+      { label: "Opportunités", href: "/opportunites", icon: "pipeline" },
+      { label: "Tâches", href: "/taches", icon: "tasks" },
     ],
   },
   {
     title: "Studio IA",
     items: [
-      { label: "Agents IA", href: "/agents", icon: "chip" },
-      { label: "Automatisations", href: "/automatisations", icon: "robot" },
-      { label: "Base de connaissances", href: "/base-de-connaissances", icon: "book" },
-      { label: "Modèles", icon: "file" },
-      { label: "Médiathèque", href: "/mediatheque", icon: "image" },
+      { label: "Agents IA", href: "/agents", icon: "agents" },
+      { label: "Automatisations", href: "/automatisations", icon: "automations" },
+      { label: "Base de connaissances", href: "/base-de-connaissances", icon: "knowledge" },
+      { label: "Modèles", icon: "templates" },
+      { label: "Médiathèque", href: "/mediatheque", icon: "media" },
       { label: "Fonctions personnalisées", href: "/fonctions", icon: "code" },
       { label: "Serveurs MCP", icon: "server" },
     ],
@@ -50,9 +50,9 @@ export const SECTIONS: { title?: string; items: MenuItem[] }[] = [
   {
     title: "Réglages",
     items: [
-      { label: "Canaux", href: "/parametres?section=channels", icon: "plug" },
-      { label: "Journal des erreurs", href: "/journal", icon: "alert" },
-      { label: "Paramètres", href: "/parametres", icon: "gear" },
+      { label: "Canaux", href: "/parametres?section=channels", icon: "channels" },
+      { label: "Journal des erreurs", href: "/journal", icon: "errors" },
+      { label: "Paramètres", href: "/parametres", icon: "settings" },
     ],
   },
 ];
@@ -124,7 +124,7 @@ function AdminSidebar({ pathname }: { pathname: string }) {
               aria-label={collapsed ? "Garder le menu ouvert" : "Réduire le menu"}
               className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
             >
-              <Icon name={collapsed ? "expand" : "collapse"} size={18} />
+              <MenuIcon name={collapsed ? "expand" : "collapse"} size={20} />
             </button>
           )}
         </div>
@@ -146,7 +146,7 @@ function AdminSidebar({ pathname }: { pathname: string }) {
                         title={open ? undefined : `${item.label} — bientôt`}
                         className="flex h-10 cursor-default items-center gap-3.5 rounded-lg px-4 text-base whitespace-nowrap text-zinc-400"
                       >
-                        <Icon name={item.icon} size={22} className="shrink-0 text-zinc-300" />
+                        <MenuIcon name={item.icon} className="shrink-0 text-zinc-300" />
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         <span className="rounded-lg bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Bientôt</span>
                       </li>
@@ -166,11 +166,11 @@ function AdminSidebar({ pathname }: { pathname: string }) {
                         title={open ? undefined : item.label}
                         aria-label={open ? undefined : item.label}
                         aria-current={active ? "page" : undefined}
-                        className={`relative flex h-10 items-center gap-3.5 rounded-lg px-4 text-base whitespace-nowrap transition-colors ${
+                        className={`group relative flex h-10 items-center gap-3.5 rounded-lg px-4 text-base whitespace-nowrap transition-colors ${
                           active ? "bg-blue-600/15 text-blue-600" : "text-zinc-900 hover:text-blue-600"
                         }`}
                       >
-                        <Icon name={item.icon} size={22} className="shrink-0" />
+                        <MenuIcon name={item.icon} className={`shrink-0 ${active ? "text-blue-400" : "text-[#b5b5b5] group-hover:text-blue-400"}`} />
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         {badge > 0 &&
                           (open ? (

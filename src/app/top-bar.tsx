@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Icon } from "./icons";
+import { Icon, MenuIcon } from "./icons";
 import { useLiveCounts } from "./live-counts";
 import { isPublicPath } from "./public-paths";
 import { SECTIONS } from "./sidebar";
@@ -140,7 +140,7 @@ function QuickSearch() {
                 onClick={() => go(r.href!)}
                 className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm ${i === cursor ? "bg-blue-50 text-blue-600" : "text-zinc-800 hover:bg-zinc-50"}`}
               >
-                <Icon name={r.icon} size={16} className={i === cursor ? "text-blue-600" : "text-zinc-400"} />
+                <MenuIcon name={r.icon} size={16} className={i === cursor ? "text-blue-600" : "text-zinc-400"} />
                 <span className="flex-1">{r.label}</span>
                 <span className="text-xs text-zinc-400">{r.group}</span>
               </button>

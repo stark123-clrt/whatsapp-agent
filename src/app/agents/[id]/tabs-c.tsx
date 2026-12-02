@@ -137,7 +137,8 @@ export function EntryTab({ settings: s, update }: TabProps) {
 
 // ---------------- 10. Essayer ----------------
 
-type TryMsg = { role: "user" | "assistant"; content: string; actions?: { kind: string; value: string }[] };
+type FnTrace = { name: string; ok: boolean; status: number | null; ms: number; error: string | null; cached: boolean; result: unknown };
+type TryMsg = { role: "user" | "assistant"; content: string; actions?: { kind: string; value: string }[]; functions?: FnTrace[] };
 
 export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
   const [messages, setMessages] = useState<TryMsg[]>([]);
@@ -166,6 +167,7 @@ export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
       role: "assistant",
       content: b,
       actions: i === all.length - 1 ? body.actions : undefined,
+      functions: i === 0 && body.functions?.length ? body.functions : undefined,
     }));
     setMessages([...history, ...replies]);
   }
@@ -246,6 +248,20 @@ export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[80%] rounded-xl px-3 py-2 text-sm shadow-sm ${m.role === "user" ? "bg-zinc-200" : "bg-[#D9FDD3]"}`}>
                     {m.role === "assistant" && <p className="mb-0.5 text-xs font-medium text-blue-700">IA</p>}
+                    {m.functions?.map((f, j) => (
+                      <details key={j} className={`mb-1.5 rounded-lg px-2 py-1 text-[11px] ${f.ok ? "bg-white/70 text-zinc-700" : "bg-red-50 text-red-700"}`}>
+                        <summary className="cursor-pointer font-medium">
+                          ⚙️ {f.name} {f.ok ? `· réussie${f.cached ? " (cache)" : ""} · ${f.ms} ms` : "· échec"}
+                        </summary>
+                        {f.error && <p className="mt-1">{f.error}</p>}
+                        {f.status !== null && <p className="mt-1">HTTP {f.status}</p>}
+                        {f.result !== null && f.result !== undefined && (
+                          <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap font-mono text-[10px]">
+                            {typeof f.result === "string" ? f.result : JSON.stringify(f.result, null, 2)}
+                          </pre>
+                        )}
+                      </details>
+                    ))}
                     <p className="whitespace-pre-wrap">{m.content}</p>
                     {m.actions && m.actions.length > 0 && (
                       <div className="mt-1.5 flex flex-wrap gap-1">

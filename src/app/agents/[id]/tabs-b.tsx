@@ -230,9 +230,7 @@ export function CapabilitiesTab({ settings: s, update }: TabProps) {
         <h2 className="text-lg font-semibold">Capacités de l&apos;IA</h2>
         <p className="text-sm text-zinc-500">Ce que l&apos;IA de cet agent a le droit de faire pendant une conversation.</p>
       </div>
-      <Card title="Fonctions personnalisées" description="Permettre à l'IA d'appeler ta propre API pendant une discussion.">
-        <Empty icon="code" title="Aucune fonction personnalisée pour le moment" text="Bientôt : crée une fonction pour que l'IA consulte un stock, une commande ou un devis dans ton système." />
-      </Card>
+      <FunctionsCard selected={s.functionIds} onChange={(ids) => update((x) => ({ ...x, functionIds: ids }))} />
       <Card title="Outils connectés (serveurs MCP)" description="Outils externes que l'IA peut utiliser.">
         <Empty icon="server" title="Aucun serveur MCP pour le moment" text="Bientôt : branche des serveurs MCP dans les Paramètres, puis active-les ici." />
       </Card>
@@ -392,5 +390,54 @@ export function TagsTab({ agent, settings: s, update, saveNow, notify }: TabProp
         </ul>
       </Card>
     </>
+  );
+}
+
+// Fonctions personnalisées de l'espace : on coche celles que l'IA de cet agent peut appeler (enregistré avec l'agent).
+type FnLite = { id: number; name: string; description: string; method: string; failing: { count: number } | null };
+
+function FunctionsCard({ selected, onChange }: { selected: number[]; onChange: (ids: number[]) => void }) {
+  const [fns, setFns] = useState<FnLite[] | null>(null);
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      const r = await fetch("/api/fonctions", { cache: "no-store" });
+      if (r.ok) setFns((await r.json()).functions);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <Card
+      title="Fonctions personnalisées"
+      description="Permettre à l'IA d'appeler ta propre API pendant une discussion (stock, commande, devis, CRM…)."
+      action={
+        <Link href="/fonctions" className="text-sm font-medium text-blue-700 hover:underline">
+          Gérer les fonctions
+        </Link>
+      }
+    >
+      {fns === null ? (
+        <p className="text-sm text-zinc-400">Chargement…</p>
+      ) : fns.length === 0 ? (
+        <Empty icon="code" title="Aucune fonction personnalisée pour le moment" text="Crée une fonction pour que l'IA consulte un stock, une commande ou un devis dans ton système.">
+          <Link href="/fonctions" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            Créer une fonction
+          </Link>
+        </Empty>
+      ) : (
+        <div className="space-y-2">
+          {fns.map((f) => (
+            <ToggleRow
+              key={f.id}
+              title={`${f.name}${f.failing ? " · en échec" : ""}`}
+              description={`${f.method} · ${f.description || "Pas de description"}`}
+              checked={selected.includes(f.id)}
+              onChange={(v) => onChange(v ? [...new Set([...selected, f.id])] : selected.filter((x) => x !== f.id))}
+            />
+          ))}
+          <p className="pt-1 text-xs text-zinc-500">Les choix s&apos;appliquent une fois les modifications enregistrées.</p>
+        </div>
+      )}
+    </Card>
   );
 }

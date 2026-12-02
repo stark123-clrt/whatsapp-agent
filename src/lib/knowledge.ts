@@ -20,6 +20,7 @@ import {
 } from "./kb";
 import { fetchPageText } from "./scraper";
 import { sendableMedia } from "./media";
+import { functionsPrompt, resolveFunctions, stripFunctionCalls } from "./custom-functions";
 
 /**
  * Le « cerveau » des agents :
@@ -353,6 +354,9 @@ export function buildAgentPrompt(agent: Agent, query: string, chat: Chat | null)
         .join("\n")}`,
     );
   }
+  // Fonctions personnalisées activées pour cet agent (appel → résultat → réponse).
+  const fnPrompt = functionsPrompt(agent);
+  if (fnPrompt) parts.push(fnPrompt);
   if (actions.length) {
     parts.push(
       `Actions possibles : écris-les sur une ligne à part, à la fin de ton message, uniquement si c'est pertinent. Le contact ne les voit pas.\n- ${actions.join("\n- ")}`,
@@ -414,7 +418,7 @@ export function guardReply(text: string, instructions?: string): { text: string;
 
 export function parseAgentReply(reply: string, settings: AgentSettings): { bubbles: string[]; actions: AgentAction[]; blocked: string | null } {
   const actions: AgentAction[] = [];
-  let text = reply.replace(/\[\[\s*(TAG|TACHE|TÂCHE|NOM|INFO|HUMAIN|MEDIA|MÉDIA|RDV)\s*:\s*([^\]]+?)\s*\]\]/gi, (_, kind: string, value: string) => {
+  let text = stripFunctionCalls(reply).replace(/\[\[\s*(TAG|TACHE|TÂCHE|NOM|INFO|HUMAIN|MEDIA|MÉDIA|RDV)\s*:\s*([^\]]+?)\s*\]\]/gi, (_, kind: string, value: string) => {
     const k = kind.toUpperCase().replace("Â", "A").replace("É", "E") as AgentAction["kind"];
     actions.push({ kind: k, value: value.trim() });
     return "";
@@ -442,8 +446,11 @@ export async function tryAgent(agentId: number, history: ChatMessage[]) {
   const marketing = agentMarketingContext(agent.id, query);
   const booking = agent.settings.capabilities.bookAppointments ? bookingContext(null) : "";
   const system = [buildAgentPrompt(agent, query, null), marketing, booking].filter(Boolean).join("\n\n");
-  const reply = await generateReply([{ role: "system", content: system }, ...history], modelOptions(agent));
-  return parseAgentReply(reply, agent.settings);
+  // Comme en vrai : l'agent peut appeler ses fonctions personnalisées (appels marqués « test » pour ton service).
+  const { reply, traces } = await resolveFunctions(agent, [{ role: "system", content: system }, ...history], { agent, jid: null, test: true }, (m) =>
+    generateReply(m, modelOptions(agent)),
+  );
+  return { ...parseAgentReply(reply, agent.settings), functions: traces };
 }
 
 export { withDefaults };

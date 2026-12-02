@@ -37,6 +37,7 @@ export type AgentSettings = {
   tagRules: TagRule[];
   followups: { enabled: boolean; cycles: FollowupCycle[] };
   entryRules: EntryRule[];
+  functionIds: number[]; // fonctions personnalisées que l'IA de cet agent peut appeler
 };
 
 const day = (on: boolean) => ({ on, start: "09:00", end: "19:00" });
@@ -71,6 +72,7 @@ export const DEFAULT_SETTINGS: AgentSettings = {
     ],
   },
   entryRules: [{ id: "default", kind: "default", keywords: "", enabled: true }],
+  functionIds: [],
 };
 
 /** Complète des réglages partiels (anciennes versions) avec les valeurs par défaut. */
@@ -87,6 +89,7 @@ export function withDefaults(raw: unknown): AgentSettings {
     followups: { ...d.followups, ...s.followups, cycles: s.followups?.cycles?.length ? s.followups.cycles : d.followups.cycles },
     tagRules: Array.isArray(s.tagRules) ? s.tagRules : [],
     entryRules: Array.isArray(s.entryRules) && s.entryRules.length ? s.entryRules : d.entryRules,
+    functionIds: Array.isArray(s.functionIds) ? s.functionIds.map(Number).filter((n) => Number.isInteger(n) && n > 0) : [],
   };
 }
 

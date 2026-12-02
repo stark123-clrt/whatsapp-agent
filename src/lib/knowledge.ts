@@ -10,7 +10,6 @@ import {
   faqsForAgent,
   getAgent,
   getPage,
-  listAgentMedia,
   markFaqsUsed,
   replacePageFaqs,
   saveAgentSettings,
@@ -20,6 +19,7 @@ import {
   type Faq,
 } from "./kb";
 import { fetchPageText } from "./scraper";
+import { sendableMedia } from "./media";
 
 /**
  * Le « cerveau » des agents :
@@ -339,11 +339,17 @@ export function buildAgentPrompt(agent: Agent, query: string, chat: Chat | null)
   if (s.capabilities.updateNames) actions.push("[[NOM: prénom nom]] quand le contact te donne son nom.");
   if (s.capabilities.collectInfo) actions.push("[[INFO: champ = valeur]] pour enregistrer une information utile (adresse, taille, date…).");
   if (s.capabilities.handoff) actions.push("[[HUMAIN: raison]] quand un humain doit reprendre (demande explicite, réclamation sérieuse, sujet hors de ton périmètre). Préviens alors poliment le contact qu'un membre de l'équipe va prendre le relais.");
-  const media = listAgentMedia(agent.id);
+  // Médiathèque : fichiers attribués à cet agent, pas encore envoyés le nombre maximum de fois à ce contact.
+  const media = sendableMedia(agent.id, chat?.jid ?? null);
   if (media.length) {
     actions.push(
-      `[[MEDIA: numéro]] pour envoyer un fichier. Fichiers disponibles :\n${media
-        .map((m) => `  - ${m.id} : ${m.name} — à envoyer ${m.whenToSend || "quand c'est utile"}`)
+      `[[MEDIA: numéro]] pour envoyer un fichier (un seul par message, seulement si la situation correspond). Fichiers disponibles :\n${media
+        .map(
+          (m) =>
+            `  - ${m.id} : ${m.title}${m.group ? ` [${m.group}]` : ""} — à envoyer ${m.whenToSend || "quand c'est utile"}${
+              m.caption ? ` — en l'envoyant, dis en substance (avec tes mots) : « ${m.caption} »` : ""
+            }`,
+        )
         .join("\n")}`,
     );
   }

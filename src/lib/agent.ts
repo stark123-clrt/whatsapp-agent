@@ -27,7 +27,8 @@ import { noteBroadcastReply } from "./broadcasts";
 import { agentMarketingContext } from "./campaign-context";
 import { dealsFromTags } from "./deals";
 import { channelAgent, noAgentReason, routeAgent } from "./routing";
-import { getAgent, getAgentMedia, setMessageAgent, type Agent } from "./kb";
+import { getAgent, setMessageAgent, type Agent } from "./kb";
+import { getMedia, recordMediaSend, sendsInChat } from "./media";
 import { buildAgentPrompt, guardReply, modelOptions, parseAgentReply, type AgentAction } from "./knowledge";
 import { instagramConnected, sendInstagram } from "./instagram";
 import { getSocket, getWhatsAppState } from "./whatsapp";
@@ -656,8 +657,13 @@ async function applyActions(sock: WASocket | null, jid: string, agent: Agent, ac
         addLog({ kind: "skip", who, text: `📅 Réservation impossible : ${why}` });
       }
     } else if (a.kind === "MEDIA") {
-      const media = getAgentMedia(Number(a.value.replace(/\D/g, "")));
-      if (sock && media && media.agentId === agent.id) await sendAgentMedia(sock, jid, agent.id, media.file, media.mime, media.name);
+      // Seulement un fichier attribué à cet agent, dans la limite d'envois à ce contact.
+      const media = getMedia(Number(a.value.replace(/\D/g, "")));
+      if (sock && media && media.agentIds.includes(agent.id) && sendsInChat(media.id, jid) < media.maxSends) {
+        await sendAgentMedia(sock, jid, agent.id, media.file, media.mime, media.originalName);
+        recordMediaSend(media.id, jid);
+        addLog({ kind: "out", who, text: `📎 Média envoyé : ${media.title}` });
+      }
     }
   }
 }

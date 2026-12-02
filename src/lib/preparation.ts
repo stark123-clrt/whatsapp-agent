@@ -1,7 +1,8 @@
 import "server-only";
 
 import { isOpenNow } from "./agent-settings";
-import { faqsForAgent, listAgentMedia, listSources, type Agent } from "./kb";
+import { faqsForAgent, listSources, type Agent } from "./kb";
+import { mediaForAgent } from "./media";
 
 export type PrepItem = { group: string; label: string; detail: string; points: number; max: number; tab: string };
 
@@ -21,7 +22,7 @@ export function preparation(agent: Agent) {
     { group: "Connaissances", tab: "faq", label: "Toutes les sources sont traitées", detail: pages.length ? `${readyPages}/${pages.length} pages lues.` : "Aucune source liée.", max: 10, points: pages.length && readyPages === pages.length ? 10 : readyPages ? 5 : 0 },
     { group: "Capacités", tab: "capabilities", label: "Passage à un humain possible", detail: "L'IA sait alerter l'équipe au lieu d'insister.", max: 5, points: s.capabilities.handoff ? 5 : 0 },
     { group: "Capacités", tab: "capabilities", label: "Création de tâches", detail: "Les promesses de rappel deviennent des tâches.", max: 5, points: s.capabilities.createTasks ? 5 : 0 },
-    { group: "Capacités", tab: "media", label: "Médias ou tags configurés", detail: "Fichiers à envoyer ou étiquetage automatique.", max: 5, points: listAgentMedia(agent.id).length || s.tagRules.length ? 5 : 0 },
+    { group: "Capacités", tab: "media", label: "Médias ou tags configurés", detail: "Fichiers à envoyer ou étiquetage automatique.", max: 5, points: mediaForAgent(agent.id).length || s.tagRules.length ? 5 : 0 },
     { group: "Heures d'activité et suivis", tab: "hours", label: "Heures d'activité", detail: s.hours.always ? "Actif 24h/24." : isOpenNow(s) ? "Ouvert en ce moment." : "Fermé en ce moment.", max: 5, points: 5 },
     { group: "Heures d'activité et suivis", tab: "followups", label: "Relances automatiques", detail: s.followups.enabled ? "Activées." : "Les contacts silencieux ne sont pas relancés.", max: 5, points: s.followups.enabled ? 5 : 0 },
     { group: "Points d'entrée et routage", tab: "entry", label: "Connecté à un point d'entrée", detail: "Les nouvelles conversations arrivent bien à cet agent.", max: 15, points: s.entryRules.some((r) => r.enabled) ? 15 : 0 },

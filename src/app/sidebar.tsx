@@ -40,7 +40,7 @@ const SECTIONS: { title?: string; items: Item[] }[] = [
       { label: "Automatisations", href: "/automatisations", icon: "robot" },
       { label: "Base de connaissances", href: "/base-de-connaissances", icon: "book" },
       { label: "Modèles", icon: "file" },
-      { label: "Médiathèque", icon: "image" },
+      { label: "Médiathèque", href: "/mediatheque", icon: "image" },
       { label: "Fonctions personnalisées", icon: "code" },
       { label: "Serveurs MCP", icon: "server" },
     ],

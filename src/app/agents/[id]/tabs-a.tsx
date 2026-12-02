@@ -4,7 +4,8 @@ import { Icon as UiIcon } from "@/app/icons";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DAYS, instructionsText, type AgentSettings } from "@/lib/agent-settings";
-import type { AgentMedia } from "@/lib/kb";
+import Link from "next/link";
+import type { MediaItem as AgentMedia } from "@/lib/media";
 import type { Overview, Prep, TabId, TabProps } from "./editor";
 import { Card, Empty, Field, Info, inputClass, Toggle, ToggleRow, Warning } from "./ui";
 
@@ -482,8 +483,9 @@ export function MediaTab({ agent, notify }: TabProps) {
   }
 
   async function remove(m: AgentMedia) {
-    if (!window.confirm(`Supprimer « ${m.name} » ?`)) return;
+    if (!window.confirm(`Retirer « ${m.title} » de cet agent ? Le fichier reste dans la médiathèque.`)) return;
     await fetch(`/api/agents/${agent.id}/media/${m.id}`, { method: "DELETE" });
+    notify("Média retiré de l'agent.");
     void load();
   }
 
@@ -493,6 +495,11 @@ export function MediaTab({ agent, notify }: TabProps) {
         <h2 className="text-lg font-semibold">Bibliothèque multimédia</h2>
         <p className="text-sm text-zinc-500">
           Images, vidéos, audio ou PDF que l&apos;agent peut envoyer pendant une conversation. Chaque fichier a une consigne : quand l&apos;envoyer.
+          Les fichiers sont rangés dans la{" "}
+          <Link href="/mediatheque" className="font-medium text-blue-700 hover:underline">
+            médiathèque
+          </Link>{" "}
+          de l&apos;espace, où vous pouvez aussi les donner à d&apos;autres agents.
         </p>
       </div>
       <Card
@@ -517,7 +524,7 @@ export function MediaTab({ agent, notify }: TabProps) {
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-2xl">
                   {m.mime.startsWith("image/") ? (
                     // eslint-disable-next-line @next/next/no-img-element -- fichier servi par l'API
-                    <img src={`/api/agents/${agent.id}/media/${m.id}`} alt={m.name} className="h-full w-full object-cover" />
+                    <img src={`/api/agents/${agent.id}/media/${m.id}`} alt={m.title} className="h-full w-full object-cover" />
                   ) : m.mime.startsWith("video/") ? (
                     <UiIcon name="film" size={26} className="text-zinc-400" />
                   ) : m.mime.startsWith("audio/") ? (
@@ -528,8 +535,11 @@ export function MediaTab({ agent, notify }: TabProps) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-sm font-medium">{m.name}</p>
-                    <button onClick={() => remove(m)} className="text-zinc-400 hover:text-red-600" aria-label="Supprimer">
+                    <p className="truncate text-sm font-medium" title={m.originalName}>
+                      {m.title}
+                      {m.group && <span className="ml-1.5 text-xs font-normal text-zinc-400"># {m.group}</span>}
+                    </p>
+                    <button onClick={() => remove(m)} className="text-zinc-400 hover:text-red-600" aria-label="Retirer de cet agent" title="Retirer de cet agent">
                       <UiIcon name="trash" size={15} />
                     </button>
                   </div>
@@ -565,6 +575,7 @@ function AddMediaModal({ agentId, onClose, onAdded }: { agentId: number; onClose
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [when, setWhen] = useState("");
+  const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -578,6 +589,7 @@ function AddMediaModal({ agentId, onClose, onAdded }: { agentId: number; onClose
     if (preview) URL.revokeObjectURL(preview);
     setFile(f);
     setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
+    if (!title.trim()) setTitle(f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 120));
   }
 
   async function add() {
@@ -587,6 +599,7 @@ function AddMediaModal({ agentId, onClose, onAdded }: { agentId: number; onClose
     const form = new FormData();
     form.append("file", file);
     form.append("when", when);
+    form.append("title", title);
     const res = await fetch(`/api/agents/${agentId}/media`, { method: "POST", body: form });
     const body = await res.json().catch(() => ({}));
     setBusy(false);
@@ -650,7 +663,11 @@ function AddMediaModal({ agentId, onClose, onAdded }: { agentId: number; onClose
             )}
           </div>
 
-          <Field label="2. Quand l'envoyer ?" hint="L'IA lit cette consigne pour savoir quand envoyer le fichier.">
+          <Field label="2. Titre" hint="Le nom du fichier pour l'IA et dans la médiathèque.">
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Ex. : Photo du menu" className={inputClass} />
+          </Field>
+
+          <Field label="3. Quand l'envoyer ?" hint="L'IA lit cette consigne pour savoir quand envoyer le fichier. Groupe, message et limite d'envois : dans la médiathèque.">
             <textarea value={when} onChange={(e) => setWhen(e.target.value)} rows={3} placeholder="Ex. : quand le contact demande une photo du produit, les tarifs ou le catalogue" className={inputClass} />
           </Field>
         </div>

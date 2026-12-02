@@ -2,6 +2,7 @@ import "server-only";
 
 import { withDefaults, instructionsText, type AgentSettings } from "./agent-settings";
 import { db, reassignAgentChats } from "./db";
+import { unlinkAgent } from "./media";
 
 /**
  * Agents IA et base de connaissances (sites importés, pages, FAQ).
@@ -162,42 +163,6 @@ export function restoreVersion(agentId: number, versionId: number) {
   return true;
 }
 
-// ---------- Médias de l'agent ----------
-
-export type AgentMedia = { id: number; agentId: number; file: string; mime: string; name: string; whenToSend: string; createdAt: number };
-
-export function listAgentMedia(agentId: number): AgentMedia[] {
-  return (db.prepare(`SELECT * FROM agent_media WHERE agent_id = ? ORDER BY id`).all(agentId) as {
-    id: number; agent_id: number; file: string; mime: string; name: string; when_to_send: string; created_at: number;
-  }[]).map((m) => ({ id: m.id, agentId: m.agent_id, file: m.file, mime: m.mime, name: m.name, whenToSend: m.when_to_send, createdAt: m.created_at }));
-}
-
-export function addAgentMedia(agentId: number, file: string, mime: string, name: string, whenToSend: string) {
-  db.prepare(`INSERT INTO agent_media (agent_id, file, mime, name, when_to_send, created_at) VALUES (?, ?, ?, ?, ?, ?)`).run(
-    agentId, file, mime, name, whenToSend, Date.now(),
-  );
-}
-
-export function updateAgentMedia(id: number, whenToSend: string) {
-  db.prepare(`UPDATE agent_media SET when_to_send = ? WHERE id = ?`).run(whenToSend, id);
-}
-
-export function deleteAgentMedia(id: number): string | null {
-  const m = db.prepare(`SELECT file FROM agent_media WHERE id = ?`).get(id) as { file: string } | undefined;
-  db.prepare(`DELETE FROM agent_media WHERE id = ?`).run(id);
-  return m?.file ?? null;
-}
-
-export function getAgentMedia(id: number): AgentMedia | null {
-  return listAgentMediaById(id);
-}
-function listAgentMediaById(id: number): AgentMedia | null {
-  const m = db.prepare(`SELECT * FROM agent_media WHERE id = ?`).get(id) as
-    | { id: number; agent_id: number; file: string; mime: string; name: string; when_to_send: string; created_at: number }
-    | undefined;
-  return m ? { id: m.id, agentId: m.agent_id, file: m.file, mime: m.mime, name: m.name, whenToSend: m.when_to_send, createdAt: m.created_at } : null;
-}
-
 // ---------- Statistiques (Vue d'ensemble) ----------
 
 export function agentOverview(agentId: number, days: number) {
@@ -346,6 +311,7 @@ export function deleteAgent(id: number, reassignTo: number | null = null) {
   const sources = db.prepare(`SELECT id FROM kb_sources WHERE agent_id = ?`).all(id) as { id: number }[];
   for (const s of sources) deleteSource(s.id);
   db.prepare(`DELETE FROM faqs WHERE agent_id = ?`).run(id);
+  unlinkAgent(id); // ses médias restent dans la médiathèque de l'espace
   db.prepare(`DELETE FROM agents WHERE id = ?`).run(id);
   if (wasDefault) {
     // L'agent qui reprend ses discussions devient l'agent par défaut (sinon le plus ancien).

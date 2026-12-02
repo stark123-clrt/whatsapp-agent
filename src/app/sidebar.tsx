@@ -114,7 +114,7 @@ function AdminSidebar({ pathname }: { pathname: string }) {
             {open ? (
               <Image src="/brand/logo.png" alt="Stark Marketing" width={92} height={42} priority className="h-[38px] w-auto dark:brightness-0 dark:invert" />
             ) : (
-              <Image src="/brand/symbol.png" alt="Stark" width={36} height={36} priority className="h-9 w-9" />
+              <Image src="/brand/symbol.png" alt="Stark" width={36} height={36} priority className="h-9 w-9 dark:brightness-0 dark:invert" />
             )}
           </Link>
           {open && (

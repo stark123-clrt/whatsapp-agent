@@ -266,7 +266,7 @@ export function AppointmentsClient() {
                     {d === today ? "Aujourd'hui · " : ""}
                     {longDay(d)}
                   </h3>
-                  <ul className="divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200 bg-white">
+                  <ul className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white">
                     {list.map((a) => (
                       <ApptRow key={a.id} a={a} now={now} onAct={act} onMove={() => setMoving(a)} />
                     ))}

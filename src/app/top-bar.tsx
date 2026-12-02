@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Icon, MenuIcon } from "./icons";
+import { Icon, MenuIcon, type IconName } from "./icons";
 import { useLiveCounts } from "./live-counts";
 import { isPublicPath } from "./public-paths";
 import { SECTIONS } from "./sidebar";
@@ -47,9 +47,7 @@ function AdminTopBar() {
         <IconButton label="Discussions" href="/" count={unread}>
           <Icon name="chat" size={19} />
         </IconButton>
-        <IconButton label="Journal des erreurs" href="/journal" count={errors} danger>
-          <Icon name="bell" size={19} />
-        </IconButton>
+        <NotificationsMenu count={errors} />
         <AccountMenu me={me} />
       </div>
     </header>
@@ -147,6 +145,103 @@ function QuickSearch() {
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+type Notif = { id: number; category: string; title: string; detail: string | null; contact: string | null; count: number; lastAt: number };
+const NOTIF_ICON: Record<string, IconName> = { canaux: "plug", ia: "chip", campagnes: "sparkles", diffusions: "megaphone", emails: "file", systeme: "gear" };
+
+function since(ts: number) {
+  const m = Math.round((Date.now() - ts) / 60_000);
+  if (m < 1) return "à l'instant";
+  if (m < 60) return `il y a ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `il y a ${h} h`;
+  return new Date(ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+/** Cloche : menu déroulant façon Jampack avec les problèmes à traiter (journal des erreurs). */
+function NotificationsMenu({ count }: { count: number }) {
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<Notif[] | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  async function toggle() {
+    const next = !open;
+    setOpen(next);
+    if (!next) return;
+    const r = await fetch("/api/errors?status=open", { cache: "no-store" }).catch(() => null);
+    const d = r?.ok ? ((await r.json()) as { errors: Notif[] }) : { errors: [] };
+    setItems(d.errors);
+  }
+
+  return (
+    <div ref={box} className="relative">
+      <button onClick={toggle} title="Notifications" aria-label="Notifications" aria-expanded={open} className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-zinc-100 hover:text-zinc-900 ${open ? "bg-zinc-100 text-zinc-900" : "text-zinc-500"}`}>
+        <Icon name="bell" size={19} />
+        {count > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">{count > 99 ? "99+" : count}</span>
+        )}
+      </button>
+      {open && (
+        <div className="absolute top-full right-0 z-40 mt-2 w-[360px] overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+          <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
+            <p className="font-medium text-zinc-900">Notifications</p>
+            {count > 0 && <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">{count} à traiter</span>}
+          </div>
+          <div className="max-h-[360px] overflow-y-auto">
+            {items === null ? (
+              <p className="px-4 py-6 text-center text-sm text-zinc-400">Chargement…</p>
+            ) : items.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <Icon name="checkCircle" size={22} />
+                </span>
+                <p className="text-sm text-zinc-500">Rien à signaler, tout fonctionne.</p>
+              </div>
+            ) : (
+              items.slice(0, 8).map((n) => (
+                <Link
+                  key={n.id}
+                  href="/journal"
+                  onClick={() => setOpen(false)}
+                  className="flex gap-3 border-b border-zinc-200 px-4 py-3 last:border-b-0 hover:bg-zinc-50"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                    <Icon name={NOTIF_ICON[n.category] ?? "alert"} size={17} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-zinc-900">
+                      {n.title}
+                      {n.contact && <span className="text-zinc-500"> · {n.contact}</span>}
+                    </span>
+                    {n.detail && <span className="mt-0.5 line-clamp-1 block text-xs text-zinc-500">{n.detail}</span>}
+                    <span className="mt-1 block text-xs text-zinc-400">
+                      {since(n.lastAt)}
+                      {n.count > 1 && ` · ${n.count} fois`}
+                    </span>
+                  </span>
+                </Link>
+              ))
+            )}
+          </div>
+          <Link href="/journal" onClick={() => setOpen(false)} className="block border-t border-zinc-200 px-4 py-2.5 text-center text-sm font-medium text-blue-600 hover:bg-zinc-50">
+            Voir tout le journal
+          </Link>
+        </div>
       )}
     </div>
   );

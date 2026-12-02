@@ -54,7 +54,7 @@ export function SettingsClient({ section }: { section: string }) {
 
   return (
     <div className="flex min-h-full shrink-0">
-      <aside className="sticky top-0 h-svh w-72 shrink-0 self-start overflow-y-auto border-r border-zinc-200/80 bg-white/80 px-5 py-8 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <aside className="sticky top-0 h-[calc(100dvh-65px)] w-72 shrink-0 self-start overflow-y-auto border-r border-zinc-200/80 bg-white px-5 py-8">
         <h1 className="text-2xl font-medium text-zinc-900">Paramètres</h1>
         <p className="mt-1 text-sm text-zinc-500">Configure ton espace de travail.</p>
         {GROUPS.map((g) => (
@@ -68,15 +68,15 @@ export function SettingsClient({ section }: { section: string }) {
                     aria-current={s.id === current.id ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                       s.id === current.id
-                        ? "bg-zinc-100 font-medium text-zinc-900"
+                        ? "bg-blue-600/15 text-blue-600"
                         : s.ready
-                          ? "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
-                          : "text-zinc-400 hover:bg-zinc-50"
+                          ? "text-zinc-900 hover:text-blue-600"
+                          : "text-zinc-400"
                     }`}
                   >
-                    <Icon name={s.icon} className={s.id === current.id ? "text-blue-600" : s.ready ? "text-zinc-400" : "text-zinc-300"} />
+                    <Icon name={s.icon} className={s.id === current.id ? "text-blue-400" : s.ready ? "text-[#b5b5b5]" : "text-zinc-300"} />
                     <span className="flex-1">{s.label}</span>
-                    {!s.ready && <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">Bientôt</span>}
+                    {!s.ready && <span className="rounded-lg bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Bientôt</span>}
                   </Link>
                 </li>
               ))}

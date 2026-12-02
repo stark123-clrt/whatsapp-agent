@@ -420,28 +420,28 @@ export const displayName = (c: Pick<Chat, "customName" | "name" | "phone">) =>
   c.customName ?? c.name ?? (c.phone ? `+${c.phone}` : "Inconnu");
 
 const PATHS = {
-  flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3",
-  mail: "M3 6h18v12H3zM3 7l9 6 9-6",
-  mailOpen: "M3 10l9-6 9 6v9H3zM3 10l9 6 9-6",
-  bellOff: "M6 8a6 6 0 0 1 9.5-4.9M18 9v4l2 3H8M10 20a2 2 0 0 0 4 0M3 3l18 18",
-  userPlus: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M19 8v6M16 11h6",
-  megaphone: "M4 10v4h3l7 4V6l-7 4H4zM18 9a4 4 0 0 1 0 6",
-  bolt: "M13 3L5 14h6l-1 7 8-11h-6z",
+  flask: "M9 3L15 3M10 9L14 9M10 3v6l-4 11a0.7 .7 0 0 0 .5 1h11a0.7 .7 0 0 0 .5 -1l-4 -11v-6",
+  mail: "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM3 7L12 13L21 7",
+  mailOpen: "M3 9L12 15L21 9L12 3L3 9M21 9v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10M3 19L9 13M15 13L21 19",
+  bellOff: "M3 3L21 21M17 17h-13a4 4 0 0 0 2 -3v-3a7 7 0 0 1 1.279 -3.716m2.072 -1.934c.209 -.127 .425 -.244 .649 -.35a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3M9 17v1a3 3 0 0 0 6 0v-1",
+  userPlus: "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2M16 11h6m-3 -3v6",
+  megaphone: "M18 8a3 3 0 0 1 0 6M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5M12 8h0l4.524 -3.77a0.9 .9 0 0 1 1.476 .692v12.156a0.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8",
+  bolt: "M13 3L13 10L19 10L11 21L11 14L5 14L13 3",
   spark: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
-  pencil: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
-  tag: "M3 12V4h8l10 10-8 8zM7.5 7.5h.01",
-  calendar: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
-  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
-  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
-  archive: "M3 5h18v4H3zM5 9v10h14V9M10 13h4",
-  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01",
-  trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
+  pencil: "M4 20h4l10.5 -10.5a1.5 1.5 0 0 0 -4 -4l-10.5 10.5v4M13.5 6.5L17.5 10.5",
+  tag: "M7.5 8.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M4 7v3.859c0 .537 .213 1.052 .593 1.432l8.116 8.116a2.025 2.025 0 0 0 2.864 0l4.834 -4.834a2.025 2.025 0 0 0 0 -2.864l-8.117 -8.116a2.025 2.025 0 0 0 -1.431 -.593h-3.859a3 3 0 0 0 -3 3z",
+  calendar: "M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2zM16 3L16 7M8 3L8 7M4 11L20 11M11 15L12 15M12 15L12 18",
+  link: "M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5",
+  download: "M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2M7 11L12 16L17 11M12 4L12 16",
+  archive: "M5 4h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v0a2 2 0 0 1 2 -2zM5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10M10 12L14 12",
+  shield: "M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3",
+  trash: "M4 7L20 7M10 11L10 17M14 11L14 17M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3",
 };
 type IconName = keyof typeof PATHS;
 
 function Icon({ name }: { name: IconName }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={PATHS[name]} />
     </svg>
   );

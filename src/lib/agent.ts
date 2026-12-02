@@ -1004,6 +1004,46 @@ Consigne de l'équipe pour ton prochain message : ${instructions}
   return text;
 }
 
+/**
+ * Fonctions personnalisées, « Résultat plus tard » : le résultat d'une tâche longue vient d'arriver.
+ * L'agent de la discussion rédige le message qui donne ce résultat au client et l'envoie sur son canal
+ * (ou le met en brouillon si l'agent ne fait que des brouillons). Renvoie ce qui s'est passé.
+ */
+export async function deliverLateFunctionResult(jid: string, agentId: number | null, instruction: string): Promise<"sent" | "draft" | "skipped"> {
+  const chat = getChat(jid);
+  if (!chat) throw new Error("Contact introuvable");
+  const who = chat.customName ?? chat.name ?? `+${chat.phone ?? "?"}`;
+  const why = whyAiInactive(jid, chat.phone);
+  if (why) {
+    addLog({ kind: "skip", who, text: `⚙️ Résultat de fonction reçu, mais pas de réponse : ${why}` });
+    return "skipped";
+  }
+  const agent = (agentId ? getAgent(agentId) : null) ?? agentOf(jid);
+  let outcome: "sent" | "draft" | "skipped" = "skipped";
+  await enqueue(jid, async () => {
+    const messages: ChatMessage[] = [
+      { role: "system", content: systemPromptFor(jid, agent) },
+      ...(await buildHistory(jid)),
+      { role: "system", content: instruction },
+    ];
+    const { bubbles } = await safeAgentReply(agent, messages, undefined, { jid, readOnlyOnly: Boolean(agent?.settings.draftsOnly) });
+    if (!bubbles.length) return;
+    if (agent?.settings.draftsOnly) {
+      setDraft(jid, bubbles.join("\n\n"));
+      outcome = "draft";
+      addLog({ kind: "skip", who, text: `⚙️ Résultat reçu — brouillon prêt : ${bubbles.join(" ")}` });
+      return;
+    }
+    for (const b of bubbles) {
+      await sendAutomationText(jid, b);
+      incAiCount(jid);
+    }
+    outcome = "sent";
+    addLog({ kind: "out", who, text: `⚙️ Résultat reçu : ${bubbles.join(" / ")}` });
+  });
+  return outcome;
+}
+
 /** Conversation récente en texte simple (pour l'étape IA des automatisations). */
 export function transcriptFor(jid: string, limit = 20): string {
   return getMessages(jid, limit)

@@ -22,10 +22,12 @@ type Def = {
   maxPerConversation: number | null;
   maxPerPeriod: number | null;
   periodMinutes: number | null;
+  async: boolean;
 };
 type Fn = Def & { id: number; createdAt: number; agentIds: number[]; calls: number; failing: { count: number; lastError: string; lastAt: number } | null };
 type Data = { functions: Fn[]; agents: { id: number; name: string }[]; signing: { enabled: boolean; secret: string } };
-type TestResult = { ok: boolean; status: number | null; ms: number; error: string | null; body: unknown; forAi: unknown; request: { method: Method; url: string; body: string | null } };
+type TestResult = { ok: boolean; status: number | null; ms: number; error: string | null; body: unknown; forAi: unknown; request: { method: Method; url: string; body: string | null }; job?: string };
+type Late = { status: "creating" | "pending" | "done" | "failed" | "expired"; result: unknown; error: string | null };
 
 const METHOD_STYLE: Record<Method, string> = {
   GET: "bg-blue-50 text-blue-700",
@@ -50,6 +52,7 @@ const EMPTY: Def = {
   maxPerConversation: null,
   maxPerPeriod: null,
   periodMinutes: null,
+  async: false,
 };
 const input = "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-400";
 const mono = "font-mono text-[13px]";
@@ -282,7 +285,7 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
   const [def, setDef] = useState<Def>(() => {
     if (!fn) return EMPTY;
     const { name, description, aiAction, method, url, headers, params, skipSystemData, mapping, readOnly, cache, maxPerConversation, maxPerPeriod, periodMinutes } = fn;
-    return { name, description, aiAction, method, url, headers, params, skipSystemData, mapping, readOnly, cache, maxPerConversation, maxPerPeriod, periodMinutes };
+    return { name, description, aiAction, method, url, headers, params, skipSystemData, mapping, readOnly, cache, maxPerConversation, maxPerPeriod, periodMinutes, async: Boolean(fn.async) };
   });
   const [mode, setMode] = useState<"visual" | "json">("visual");
   const [json, setJson] = useState("");
@@ -294,6 +297,28 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
   const [testArgs, setTestArgs] = useState<Record<string, string>>({});
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState<TestResult | null>(null);
+  const [late, setLate] = useState<Late | null>(null);
+
+  // Test « Résultat plus tard » : on attend le résultat envoyé sur le lien de rappel (5 minutes au plus).
+  useEffect(() => {
+    const token = test?.job;
+    if (!token) return;
+    let stop = false;
+    const until = Date.now() + 5 * 60_000;
+    const tick = async () => {
+      if (stop) return;
+      const res = await fetch(`/api/fonctions/jobs/${token}`).catch(() => null);
+      const body = res?.ok ? ((await res.json()) as Late) : null;
+      if (stop) return;
+      if (body) setLate(body);
+      if (body && (body.status === "done" || body.status === "failed" || body.status === "expired")) return;
+      if (Date.now() < until) setTimeout(tick, 2000);
+    };
+    tick();
+    return () => {
+      stop = true;
+    };
+  }, [test?.job]);
 
   const set = <K extends keyof Def>(k: K, v: Def[K]) => setDef((d) => ({ ...d, [k]: v }));
   const num = (v: string) => (v.trim() === "" ? null : Math.max(1, Math.round(Number(v)) || 1));
@@ -347,6 +372,7 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
     if (!d) return;
     setTesting(true);
     setTest(null);
+    setLate(null);
     setError(null);
     const res = await fetch("/api/fonctions/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ def: d, args: testArgs }) });
     const body = await res.json().catch(() => ({}));
@@ -434,13 +460,19 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
                   checked={def.skipSystemData}
                   onChange={(v) => set("skipSystemData", v)}
                 />
-                <div className="flex items-start justify-between gap-4 rounded-xl border border-dashed border-zinc-200 px-4 py-3">
-                  <div>
-                    <p className="text-sm font-medium text-zinc-500">Résultat plus tard (tâche longue)</p>
-                    <p className="text-xs text-zinc-400">Pour un service qui a besoin de plus de 30 secondes (Zapier, Make…) et renvoie le résultat sur un lien de rappel.</p>
-                  </div>
-                  <span className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">Bientôt</span>
-                </div>
+                <ToggleLine
+                  title="Résultat plus tard (tâche longue)"
+                  text="Pour un service qui a besoin de plus de 30 secondes (n8n, Make, Zapier…). Il répond tout de suite, puis envoie le résultat sur le lien de rappel reçu ; l'IA prévient le client et lui écrit dès que le résultat arrive."
+                  checked={def.async}
+                  onChange={(v) => set("async", v)}
+                />
+                {def.async && (
+                  <Hint>
+                    La requête contient <code className={mono}>callback_url</code> (dans le corps, ou dans l&apos;URL en GET). Envoie le résultat en POST (JSON) sur
+                    ce lien, une seule fois, dans les 24 h. Dans n8n : réponds tout de suite avec « Respond to Webhook », fais le traitement, puis termine par un
+                    nœud « HTTP Request » en POST vers <code className={mono}>{"{{ $('Webhook').item.json.body.callback_url }}"}</code>.
+                  </Hint>
+                )}
               </Section>
 
               <Section title="En-têtes">
@@ -641,7 +673,24 @@ function FunctionModal({ fn, onClose, onSaved }: { fn: Fn | null; onClose: () =>
                     </pre>
                   </>
                 )}
-                {test.ok && def.mapping.length > 0 && (
+                {test.ok && test.job && (
+                  <div className="mt-3 rounded-lg border border-zinc-200 bg-white p-3">
+                    {!late || late.status === "creating" || late.status === "pending" ? (
+                      <p className="text-sm text-zinc-600">⏳ En attente du résultat sur le lien de rappel… (la page vérifie toutes les 2 secondes)</p>
+                    ) : late.status === "done" ? (
+                      <>
+                        <p className="text-sm font-semibold text-green-700">✓ Résultat reçu sur le lien de rappel</p>
+                        <p className="mt-1 text-xs text-zinc-500">Ce que l&apos;IA recevra (après mappage) pour écrire au client :</p>
+                        <pre className={`${mono} mt-1 max-h-40 overflow-auto rounded-lg bg-zinc-100 p-3`}>
+                          {typeof late.result === "string" ? late.result : JSON.stringify(late.result, null, 2)}
+                        </pre>
+                      </>
+                    ) : (
+                      <p className="text-sm text-red-700">{late.status === "expired" ? "Le lien de rappel a expiré (24 h)." : late.error ?? "La demande a échoué."}</p>
+                    )}
+                  </div>
+                )}
+                {test.ok && !test.job && def.mapping.length > 0 && (
                   <>
                     <p className="mt-2 text-xs font-semibold text-zinc-500 uppercase">Ce que l&apos;IA reçoit (après mappage)</p>
                     <pre className={`${mono} mt-1 max-h-40 overflow-auto rounded-lg bg-zinc-100 p-3`}>{JSON.stringify(test.forAi, null, 2)}</pre>

@@ -7,6 +7,7 @@ import type { ChatMessage } from "./ai";
 import type { Agent } from "./kb";
 import { db, getChat } from "./db";
 import { logError } from "./error-log";
+import { appUrl } from "./auth";
 
 /**
  * Fonctions personnalisées : des appels HTTP vers les outils de l'entreprise (boutique, CRM, réservation…)
@@ -39,6 +40,19 @@ db.exec(`
     ts INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS fn_calls_by_fn ON custom_function_calls(function_id, ts);
+  CREATE TABLE IF NOT EXISTS custom_function_jobs (
+    token TEXT PRIMARY KEY,
+    function_id INTEGER,
+    function_name TEXT NOT NULL,
+    jid TEXT,
+    agent_id INTEGER,
+    test INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL,
+    result TEXT,
+    error TEXT,
+    created_at INTEGER NOT NULL,
+    done_at INTEGER
+  );
   CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `);
 
@@ -67,6 +81,8 @@ export type FunctionDef = {
   maxPerConversation: number | null;
   maxPerPeriod: number | null;
   periodMinutes: number | null;
+  /** Résultat plus tard : le service répond tout de suite « reçu », puis envoie le résultat sur callback_url. */
+  async: boolean;
 };
 
 export type CustomFunction = FunctionDef & {
@@ -88,6 +104,8 @@ export type CallResult = {
   forAi: unknown;
   cached: boolean;
   request: { method: Method; url: string; body: string | null };
+  /** Résultat plus tard : jeton de la tâche en attente (le résultat arrivera sur le lien de rappel). */
+  job?: string;
 };
 
 // ---------- Secrets (valeurs des en-têtes) : chiffrés dans la base ----------
@@ -173,6 +191,7 @@ export function cleanDef(raw: unknown): FunctionDef {
     maxPerConversation: posInt(r.maxPerConversation),
     maxPerPeriod,
     periodMinutes,
+    async: Boolean(r.async),
   };
 }
 
@@ -208,6 +227,7 @@ function toFn(r: Row): CustomFunction {
     : null;
   return {
     ...def,
+    async: Boolean(def.async),
     headers: def.headers.map((h) => ({ key: h.key, value: unseal(h.value) })),
     id: r.id,
     createdAt: r.created_at,
@@ -251,6 +271,7 @@ export function updateFunction(id: number, def: FunctionDef): CustomFunction {
 export function deleteFunction(id: number) {
   db.prepare(`DELETE FROM custom_functions WHERE id = ?`).run(id);
   db.prepare(`DELETE FROM custom_function_calls WHERE function_id = ?`).run(id);
+  db.prepare(`DELETE FROM custom_function_jobs WHERE function_id = ?`).run(id);
   const rows = db.prepare(`SELECT id, settings FROM agents`).all() as { id: number; settings: string | null }[];
   for (const a of rows) {
     try {
@@ -433,6 +454,9 @@ export async function runFunction(fn: CustomFunction | (FunctionDef & { id?: num
 
   // 3. Construction de la requête.
   const url = new URL(fn.url);
+  // Résultat plus tard : un lien de rappel à usage unique, valable 24 h, donné au service.
+  const job = fn.async ? createJob(fnId, fn.name, ctx) : null;
+  if (job && fn.method === "GET") url.searchParams.set("callback_url", job.url);
   const body: Record<string, unknown> = {};
   for (const p of fn.params) {
     if (!(p.name in args)) continue;
@@ -445,6 +469,7 @@ export async function runFunction(fn: CustomFunction | (FunctionDef & { id?: num
   let payload: string | null = null;
   if (fn.method !== "GET") {
     if (!fn.skipSystemData) body.system = systemData(ctx);
+    if (job) body.callback_url = job.url;
     if (/x-www-form-urlencoded/i.test(ctype)) {
       const form = new URLSearchParams();
       for (const [k, v] of Object.entries(body)) form.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
@@ -482,6 +507,12 @@ export async function runFunction(fn: CustomFunction | (FunctionDef & { id?: num
   if (res.status >= 300 && res.status < 400) return record(fail(`Redirection (${res.status}) non suivie : utilise l'adresse finale du service.`, res.status, data, request));
   if (!res.ok) return record(fail(`Le service a répondu ${res.status}${res.statusText ? ` ${res.statusText}` : ""}.`, res.status, data, request));
 
+  // Résultat plus tard : le service a bien reçu la demande ; le vrai résultat arrivera sur le lien de rappel.
+  if (job) {
+    db.prepare(`UPDATE custom_function_jobs SET status = 'pending' WHERE token = ?`).run(job.token);
+    return record({ ok: true, status: res.status, ms: Date.now() - started, error: null, body: data, forAi: { statut: "en_cours" }, cached: false, request, job: job.token });
+  }
+
   // 5. Mappage : seulement les champs choisis, sinon toute la réponse.
   let forAi: unknown = data;
   if (fn.mapping.length && data && typeof data === "object" && !Array.isArray(data)) {
@@ -491,6 +522,7 @@ export async function runFunction(fn: CustomFunction | (FunctionDef & { id?: num
   return record({ ok: true, status: res.status, ms: Date.now() - started, error: null, body: data, forAi, cached: false, request });
 
   function record(r: CallResult): CallResult {
+    if (job && !r.ok) db.prepare(`UPDATE custom_function_jobs SET status = 'failed', error = ?, done_at = ? WHERE token = ?`).run(r.error, Date.now(), job.token);
     if (fnId) {
       db.prepare(
         `INSERT INTO custom_function_calls (function_id, jid, agent_id, args_hash, args, ok, status, ms, error, result, test, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -563,7 +595,7 @@ export function findFunctionCall(reply: string): { name: string; args: Record<st
 /** Retire les appels de fonction restés dans un texte destiné au client. */
 export const stripFunctionCalls = (text: string) => text.replace(new RegExp(CALL_RE.source, "gi"), "").trim();
 
-export type FunctionTrace = { name: string; ok: boolean; status: number | null; ms: number; error: string | null; cached: boolean; result: unknown };
+export type FunctionTrace = { name: string; ok: boolean; status: number | null; ms: number; error: string | null; cached: boolean; result: unknown; pending?: boolean };
 
 /** Message système donné à l'IA après un appel : résultat + consigne « que faire du résultat ». */
 export function resultMessage(fn: CustomFunction | null, name: string, r: CallResult | null, badJson: boolean): string {
@@ -571,6 +603,11 @@ export function resultMessage(fn: CustomFunction | null, name: string, r: CallRe
   if (badJson) return `L'appel de « ${name} » était mal écrit (JSON invalide). Réécris l'appel correctement, ou réponds au client sans la fonction.`;
   if (!r?.ok) {
     return `La fonction « ${name} » a échoué : ${r?.error ?? "erreur inconnue"}. N'invente aucun résultat. Si une information manque, demande-la au client ; sinon dis-lui simplement que tu rencontres un souci technique pour vérifier, et propose qu'un membre de l'équipe revienne vers lui.`;
+  }
+  if (r.job) {
+    return `La fonction « ${name} » a bien été lancée, mais son résultat arrivera plus tard (tâche longue). \
+Dis au client, en une phrase, que tu t'en occupes et que tu reviens vers lui dans ce fil dès que tu as la réponse. \
+N'invente aucun résultat et ne rappelle pas cette fonction.`;
   }
   let json = JSON.stringify(r.forAi);
   if (json.length > AI_LIMIT) json = `${json.slice(0, AI_LIMIT)}… (tronqué)`;
@@ -613,10 +650,98 @@ export async function resolveFunctions(
               request: { method: fn.method, url: fn.url, body: null },
             }
           : await runFunction(fn, call.args, ctx);
-      traces.push({ name: fn.name, ok: r.ok, status: r.status, ms: r.ms, error: r.error, cached: r.cached, result: r.ok ? r.forAi : r.body });
+      traces.push({ name: fn.name, ok: r.ok, status: r.status, ms: r.ms, error: r.error, cached: r.cached, result: r.ok ? (r.job ? r.body : r.forAi) : r.body, pending: Boolean(r.job) });
     } else {
       traces.push({ name: call.name, ok: false, status: null, ms: 0, error: fn ? "Appel mal écrit (JSON invalide)" : "Fonction inconnue ou non autorisée pour cet agent", cached: false, result: null });
     }
     msgs = [...msgs, { role: "assistant", content: reply.trim() }, { role: "system", content: resultMessage(fn, call.name, r, call.bad) }];
   }
+}
+
+// ---------- Résultat plus tard (lien de rappel) ----------
+
+const JOB_TTL = 24 * 3_600_000;
+const JOB_MAX = 200_000;
+
+export type FunctionJob = {
+  token: string;
+  functionId: number | null;
+  functionName: string;
+  jid: string | null;
+  agentId: number | null;
+  test: boolean;
+  status: "creating" | "pending" | "done" | "failed" | "expired";
+  result: unknown;
+  error: string | null;
+  createdAt: number;
+  doneAt: number | null;
+};
+
+type JobRow = {
+  token: string; function_id: number | null; function_name: string; jid: string | null; agent_id: number | null; test: number;
+  status: FunctionJob["status"]; result: string | null; error: string | null; created_at: number; done_at: number | null;
+};
+
+const callbackUrl = (token: string) => `${appUrl()}/api/public/fonctions/callback/${token}`;
+
+function createJob(fnId: number | null, name: string, ctx: CallContext) {
+  const token = randomBytes(24).toString("base64url");
+  db.prepare(
+    `INSERT INTO custom_function_jobs (token, function_id, function_name, jid, agent_id, test, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'creating', ?)`,
+  ).run(token, fnId, name, ctx.jid, ctx.agent?.id ?? null, ctx.test ? 1 : 0, Date.now());
+  // Ménage : les tâches de plus de 7 jours.
+  db.prepare(`DELETE FROM custom_function_jobs WHERE created_at < ?`).run(Date.now() - 7 * 86_400_000);
+  return { token, url: callbackUrl(token) };
+}
+
+export function getJob(token: string): FunctionJob | null {
+  const r = db.prepare(`SELECT * FROM custom_function_jobs WHERE token = ?`).get(token) as JobRow | undefined;
+  if (!r) return null;
+  const expired = (r.status === "pending" || r.status === "creating") && Date.now() - r.created_at > JOB_TTL;
+  return {
+    token: r.token,
+    functionId: r.function_id,
+    functionName: r.function_name,
+    jid: r.jid,
+    agentId: r.agent_id,
+    test: Boolean(r.test),
+    status: expired ? "expired" : r.status,
+    result: r.result ? JSON.parse(r.result) : null,
+    error: r.error,
+    createdAt: r.created_at,
+    doneAt: r.done_at,
+  };
+}
+
+/**
+ * Le service renvoie le résultat sur le lien de rappel. Usage unique : un second envoi est refusé.
+ * Renvoie la tâche terminée et ce que l'IA doit recevoir (après le mappage de la fonction).
+ */
+export function completeJob(token: string, payload: unknown): { job: FunctionJob; fn: CustomFunction | null; forAi: unknown } {
+  const job = getJob(token);
+  if (!job) throw Object.assign(new Error("Lien de rappel inconnu."), { status: 404 });
+  if (job.status === "expired") throw Object.assign(new Error("Lien de rappel expiré (24 h)."), { status: 410 });
+  if (job.status === "done") throw Object.assign(new Error("Résultat déjà reçu pour ce lien."), { status: 409 });
+  if (job.status === "failed") throw Object.assign(new Error("La demande d'origine a échoué : ce lien n'attend plus de résultat."), { status: 409 });
+  const fn = job.functionId ? getFunction(job.functionId) : null;
+  let forAi: unknown = payload;
+  if (fn?.mapping.length && payload && typeof payload === "object" && !Array.isArray(payload)) {
+    const src = payload as Record<string, unknown>;
+    forAi = Object.fromEntries(fn.mapping.map((m) => [m.to || m.from, src[m.from] ?? null]));
+  }
+  const stored = JSON.stringify(forAi ?? null);
+  if (stored.length > JOB_MAX) throw Object.assign(new Error("Résultat trop volumineux (200 Ko maximum)."), { status: 413 });
+  const res = db
+    .prepare(`UPDATE custom_function_jobs SET status = 'done', result = ?, done_at = ? WHERE token = ? AND status IN ('creating', 'pending')`)
+    .run(stored, Date.now(), token);
+  if (!res.changes) throw Object.assign(new Error("Résultat déjà reçu pour ce lien."), { status: 409 });
+  return { job: getJob(token)!, fn, forAi };
+}
+
+/** Message donné à l'IA quand le résultat d'une tâche longue arrive. */
+export function lateResultMessage(fn: CustomFunction | null, name: string, forAi: unknown): string {
+  let json = JSON.stringify(forAi);
+  if (json.length > AI_LIMIT) json = `${json.slice(0, AI_LIMIT)}… (tronqué)`;
+  return `Le résultat de la fonction « ${name} », que tu avais lancée plus tôt dans cette discussion, vient d'arriver : ${json}
+${fn?.aiAction ? `Ce que tu dois en faire : ${fn.aiAction}\n` : ""}Écris maintenant au client le message qui lui donne ce résultat (il l'attend). N'invente rien qui ne soit pas dans le résultat.`;
 }

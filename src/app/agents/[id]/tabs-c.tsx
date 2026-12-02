@@ -137,7 +137,7 @@ export function EntryTab({ settings: s, update }: TabProps) {
 
 // ---------------- 10. Essayer ----------------
 
-type FnTrace = { name: string; ok: boolean; status: number | null; ms: number; error: string | null; cached: boolean; result: unknown };
+type FnTrace = { name: string; ok: boolean; status: number | null; ms: number; error: string | null; cached: boolean; result: unknown; pending?: boolean };
 type TryMsg = { role: "user" | "assistant"; content: string; actions?: { kind: string; value: string }[]; functions?: FnTrace[] };
 
 export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
@@ -251,7 +251,7 @@ export function TryTab({ agent, settings: s, update, saveNow }: TabProps) {
                     {m.functions?.map((f, j) => (
                       <details key={j} className={`mb-1.5 rounded-lg px-2 py-1 text-[11px] ${f.ok ? "bg-white/70 text-zinc-700" : "bg-red-50 text-red-700"}`}>
                         <summary className="cursor-pointer font-medium">
-                          ⚙️ {f.name} {f.ok ? `· réussie${f.cached ? " (cache)" : ""} · ${f.ms} ms` : "· échec"}
+                          ⚙️ {f.name} {f.ok ? (f.pending ? "· lancée, résultat plus tard" : `· réussie${f.cached ? " (cache)" : ""} · ${f.ms} ms`) : "· échec"}
                         </summary>
                         {f.error && <p className="mt-1">{f.error}</p>}
                         {f.status !== null && <p className="mt-1">HTTP {f.status}</p>}

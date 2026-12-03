@@ -41,10 +41,13 @@ export async function POST(req: NextRequest) {
 
   let website: string | null = null;
   if (b.mode === "site") {
-    try {
-      website = normalizeSite(b.website ?? "").hostname.replace(/^www\./, "");
-    } catch (err) {
-      return Response.json({ error: err instanceof Error ? err.message : "Adresse invalide" }, { status: 400 });
+    // Sans adresse mais avec des pages copiées : on crée l'agent sans site.
+    if ((b.website ?? "").trim() || copyPages.length === 0) {
+      try {
+        website = normalizeSite(b.website ?? "").hostname.replace(/^www\./, "");
+      } catch {
+        return Response.json({ error: "Adresse du site invalide. Vérifie-la et réessaie." }, { status: 400 });
+      }
     }
     // Des pages copiées suffisent comme source : la règle « au moins une page » ne s'applique pas alors.
     if (pages.length === 0 && copyPages.length === 0) {

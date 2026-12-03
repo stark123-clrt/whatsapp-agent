@@ -7,7 +7,7 @@ import type { LaunchChannel, LaunchContext } from "./steps";
 import { CHANNEL_ICON, CHANNEL_LABEL, WIDGET_HREF, detectConnections, type Connections } from "./steps-agent";
 import { MISSION_CARDS } from "./steps-questions";
 import { StepTitle } from "./ui";
-import { agentWritesDone } from "./use-agent";
+import { agentSavesOk } from "./use-agent";
 import type { StepProps } from "./wizard";
 
 /**
@@ -17,7 +17,7 @@ import type { StepProps } from "./wizard";
 
 const CHANNELS: LaunchChannel[] = ["whatsapp", "instagram", "web"];
 
-type AgentLite = { id: number; name: string; isDefault: boolean };
+type AgentLite = { id: number; name: string; isDefault: boolean; status: "active" | "paused" };
 type Loaded = { agent: AgentLite; agents: AgentLite[]; routing: Routing; conn: Connections };
 
 async function load(agentId: number): Promise<Loaded> {
@@ -45,8 +45,10 @@ async function load(agentId: number): Promise<Loaded> {
 
 export function LaunchStep({ state, setCtx }: StepProps) {
   const [data, setData] = useState<Loaded | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [give, setGive] = useState<Set<LaunchChannel>>(new Set()); // canaux confiés au nouvel agent (par défaut : aucun)
+  const [error, setError] = useState<{ message: string; retry: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0); // « Réessayer » relance la vérification
+  // Choix faits sur les canaux déjà gérés (true : confié au nouvel agent). Sans choix : voir `gives`.
+  const [picks, setPicks] = useState<Partial<Record<LaunchChannel, boolean>>>({});
   const agentId = state.agentId;
 
   useEffect(() => {
@@ -58,14 +60,20 @@ export function LaunchStep({ state, setCtx }: StepProps) {
         if (stop) return;
         setError(
           e instanceof Error && e.message === "missing"
-            ? "L'agent de l'assistant n'existe plus. Reviens à l'étape « Ton site web et ta langue » pour en créer un."
-            : "Tes canaux n'ont pas pu être vérifiés. Recharge la page pour réessayer.",
+            ? { message: "L'agent de l'assistant n'existe plus. Reviens à l'étape « Ton site web et ta langue » pour en créer un.", retry: false }
+            : { message: "Tes canaux n'ont pas pu être vérifiés.", retry: true },
         );
       });
     return () => {
       stop = true;
     };
-  }, [agentId]);
+  }, [agentId, attempt]);
+
+  const retry = () => {
+    setError(null);
+    setData(null);
+    setAttempt((n) => n + 1);
+  };
 
   // Qui gère chaque canal connecté (null : libre, il revient au nouvel agent).
   const rows = useMemo(() => {
@@ -78,12 +86,15 @@ export function LaunchStep({ state, setCtx }: StepProps) {
     });
   }, [data]);
 
-  const channels = useMemo(() => rows.filter((r) => r.owner === null || give.has(r.channel)).map((r) => r.channel), [rows, give]);
+  // Par défaut on laisse le canal à l'agent qui le gère, sauf s'il est en pause : il ne répondrait à personne.
+  const gives = (c: LaunchChannel, owner: AgentLite) => picks[c] ?? owner.status === "paused";
+  const channels = rows.filter((r) => r.owner === null || gives(r.channel, r.owner)).map((r) => r.channel);
+  const channelsKey = channels.join(",");
 
   // Le cadre envoie cette liste au lancement.
   useEffect(() => {
-    setCtx({ launchChannels: data ? channels : null });
-  }, [data, channels, setCtx]);
+    setCtx({ launchChannels: data ? (channelsKey ? (channelsKey.split(",") as LaunchChannel[]) : []) : null });
+  }, [data, channelsKey, setCtx]);
 
   const { mission, booking, bookingLink, eventTypeId } = state.answers;
   const missionTitle = MISSION_CARDS.find((m) => m.id === mission)?.title ?? "Non choisie";
@@ -96,20 +107,21 @@ export function LaunchStep({ state, setCtx }: StepProps) {
           : `L'IA réserve pour toi. Le type « Rendez-vous avec ${data?.agent.name ?? "ton agent"} » est créé au lancement.`
         : "Aucune réservation";
 
-  const toggle = (c: LaunchChannel, on: boolean) =>
-    setGive((g) => {
-      const n = new Set(g);
-      if (on) n.add(c);
-      else n.delete(c);
-      return n;
-    });
+  const toggle = (c: LaunchChannel, on: boolean) => setPicks((p) => ({ ...p, [c]: on }));
 
   return (
     <>
       <StepTitle title="Prêt à lancer ton agent" subtitle="Vérifie le récapitulatif, puis lance ton agent. Tu pourras tout modifier ensuite depuis sa page." />
 
       {error ? (
-        <p className="rounded-lg border border-zinc-200 bg-white px-5 py-4 text-sm text-red-600">{error}</p>
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 bg-white px-5 py-4">
+          <p className="min-w-0 flex-1 text-sm text-red-600">{error.message}</p>
+          {error.retry && (
+            <button type="button" onClick={retry} className="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              Réessayer
+            </button>
+          )}
+        </div>
       ) : !data ? (
         <p className="text-sm text-zinc-500">Vérification de tes canaux…</p>
       ) : (
@@ -124,6 +136,11 @@ export function LaunchStep({ state, setCtx }: StepProps) {
               value={rows.length ? rows.map((r) => CHANNEL_LABEL[r.channel]).join(", ") : "Aucun canal connecté"}
             />
           </dl>
+          {booking === "ai" && (
+            <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+              Le type « Rendez-vous avec {data.agent.name} » est visible par tous tes agents qui prennent des rendez-vous.
+            </p>
+          )}
 
           <h2 className="mt-8 text-sm font-medium text-zinc-900">Qui répond sur tes canaux</h2>
           {rows.length === 0 ? (
@@ -143,15 +160,17 @@ export function LaunchStep({ state, setCtx }: StepProps) {
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-medium text-zinc-900">{CHANNEL_LABEL[channel]}</p>
                     <p className="mt-0.5 text-sm text-zinc-500">
-                      {owner ? `${CHANNEL_LABEL[channel]} est déjà géré par ${owner.name}` : `Relié à ${data.agent.name} au lancement.`}
+                      {owner
+                        ? `${CHANNEL_LABEL[channel]} est déjà géré par ${owner.name}${owner.status === "paused" ? " (en pause)" : ""}`
+                        : `Relié à ${data.agent.name} au lancement.`}
                     </p>
                   </div>
                   {owner && (
                     <div role="radiogroup" aria-label={`Qui répond sur ${CHANNEL_LABEL[channel]}`} className="flex gap-1 rounded-md bg-zinc-100 p-1">
-                      <Choice active={!give.has(channel)} onClick={() => toggle(channel, false)}>
+                      <Choice active={!gives(channel, owner)} onClick={() => toggle(channel, false)}>
                         Laisser {owner.name}
                       </Choice>
-                      <Choice active={give.has(channel)} onClick={() => toggle(channel, true)}>
+                      <Choice active={gives(channel, owner)} onClick={() => toggle(channel, true)}>
                         Confier au nouvel agent
                       </Choice>
                     </div>
@@ -210,7 +229,10 @@ function Choice({ active, onClick, children }: { active: boolean; onClick: () =>
 export async function launch({ state, channels, go }: LaunchContext) {
   if (state.agentId === null) throw new Error("Crée ton agent à l'étape « Ton site web et ta langue » avant de le lancer.");
   if (channels === null) throw new Error("Un instant : on vérifie encore tes canaux.");
-  await agentWritesDone(); // les derniers réglages des étapes précédentes d'abord
+  // Les derniers réglages des étapes précédentes d'abord : sans eux, on ne lance pas.
+  if (!(await agentSavesOk(state.agentId))) {
+    throw new Error("Les derniers réglages de ton agent n'ont pas pu être enregistrés. Vérifie ta connexion et réessaie.");
+  }
   const res = await fetch("/api/onboarding/launch", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

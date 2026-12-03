@@ -25,8 +25,21 @@ function queueWrite<T>(task: () => Promise<T>): Promise<T> {
   writes = run.catch(() => {});
   return run;
 }
-/** Attend la fin des sauvegardes en cours (avant le lancement). */
+/** Attend la fin des sauvegardes en cours. */
 export const agentWritesDone = () => writes;
+
+// Dernière sauvegarde des réglages en échec, tant qu'aucune autre ne l'a remplacée (chaque envoi contient tous les réglages).
+let failedSave: { agentId: number; run: () => Promise<Agent> } | null = null;
+/**
+ * Avant le lancement : attend la fin des sauvegardes et retente une fois la dernière sauvegarde des réglages en échec.
+ * Renvoie false si elle échoue encore : le lancement s'arrête plutôt que de partir sans ces réglages.
+ */
+export async function agentSavesOk(agentId: number): Promise<boolean> {
+  await writes;
+  if (failedSave?.agentId !== agentId) return true; // rien en échec pour cet agent
+  await queueWrite(failedSave.run).catch(() => {});
+  return failedSave?.agentId !== agentId;
+}
 
 async function patch(id: number, body: object): Promise<Agent> {
   const res = await fetch(`/api/agents/${id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify(body) });
@@ -101,7 +114,7 @@ export function useAgent(id: number | null, goTo: (t: TabId) => void = () => {})
       const n = edits.current;
       setStatus("saving");
       try {
-        const saved = await queueWrite(async () => {
+        const send = async () => {
           let body = s;
           // Instructions encore en rédaction : on n'écrase pas celles que l'IA vient peut-être d'enregistrer.
           if (preparing.current && sameSections(s, base.current)) {
@@ -110,7 +123,19 @@ export function useAgent(id: number | null, goTo: (t: TabId) => void = () => {})
             if (fresh) body = { ...s, sections: fresh.settings.sections };
           }
           return patch(id, { settings: body, note: NOTE });
-        });
+        };
+        // Suivi dans la file elle-même : l'ordre des réussites et des échecs est celui des envois.
+        const tracked = async () => {
+          try {
+            const a = await send();
+            if (failedSave?.agentId === id) failedSave = null;
+            return a;
+          } catch (e) {
+            failedSave = { agentId: id, run: tracked };
+            throw e;
+          }
+        };
+        const saved = await queueWrite(tracked);
         const untouched = n === edits.current;
         receive(saved, untouched);
         if (untouched) setStatus("saved");

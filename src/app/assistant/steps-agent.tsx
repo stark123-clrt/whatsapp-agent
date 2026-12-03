@@ -240,12 +240,13 @@ export function MeetStep({ state, set }: StepProps) {
   const nameTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Première visite : la transparence est activée par défaut (une seule fois, le choix est ensuite gardé).
+  // Enregistrée tout de suite, sans attendre le délai des autres changements.
   const applied = useRef(false);
   useEffect(() => {
     if (!props || applied.current || state.answers.meetSeen) return;
     applied.current = true;
     set("meetSeen", true);
-    if (!props.settings.transparency) props.update((s) => ({ ...s, transparency: true }));
+    if (!props.settings.transparency) void props.saveNow({ ...props.settings, transparency: true });
   }, [props, state.answers.meetSeen, set]);
 
   // Le nom part 600 ms après la dernière frappe, ou tout de suite en quittant l'étape.
@@ -284,19 +285,22 @@ export function MeetStep({ state, set }: StepProps) {
               {name !== null && !name.trim() && <p className="mt-1.5 text-xs text-amber-700">Donne un nom à ton agent.</p>}
               {nameStatus === "error" && <p className="mt-1.5 text-xs text-red-600">Le nom n&apos;a pas pu être enregistré.</p>}
             </Section>
-            <Section title="Transparence">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-zinc-900">Dire aux contacts qu&apos;ils parlent à une IA</p>
-                  <p className="mt-0.5 text-sm text-zinc-500">Ton agent le précise dans sa première réponse.</p>
+            {/* Pendant la préparation seulement : ensuite, l'interrupteur de l'onglet Instructions prend le relais. */}
+            {agent.preparing && (
+              <Section title="Transparence">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-medium text-zinc-900">Dire aux contacts qu&apos;ils parlent à une IA</p>
+                    <p className="mt-0.5 text-sm text-zinc-500">Ton agent le précise dans sa première réponse.</p>
+                  </div>
+                  <Toggle
+                    checked={props.settings.transparency}
+                    onChange={(v) => props.update((s) => ({ ...s, transparency: v }))}
+                    label="Dire aux contacts qu'ils parlent à une IA"
+                  />
                 </div>
-                <Toggle
-                  checked={props.settings.transparency}
-                  onChange={(v) => props.update((s) => ({ ...s, transparency: v }))}
-                  label="Dire aux contacts qu'ils parlent à une IA"
-                />
-              </div>
-            </Section>
+              </Section>
+            )}
           </div>
 
           <div className="mt-8">

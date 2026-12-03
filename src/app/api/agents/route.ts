@@ -2,6 +2,7 @@ import { connection, type NextRequest } from "next/server";
 import { addPage, copyPagesToAgent, createAgent, createSource, getAgent, inTransaction, listAgents, type AgentRole } from "@/lib/kb";
 import { instructionsText } from "@/lib/agent-settings";
 import { prepareAgent } from "@/lib/knowledge";
+import { saveOnboarding } from "@/lib/onboarding";
 import { normalizeSite } from "@/lib/scraper";
 
 // Liste des agents avec leurs statistiques.
@@ -23,6 +24,8 @@ type Body = {
   brief?: string;
   copyPages?: number[];
   agentId?: number;
+  /** Envoyé par l'assistant de configuration : un nouvel agent y est rattaché tout de suite, côté serveur. */
+  onboarding?: boolean;
 };
 
 // Crée un agent (ou, avec `agentId`, ajoute des sources à un agent existant).
@@ -96,6 +99,8 @@ export async function POST(req: NextRequest) {
     }
     throw err;
   }
+  // Rattaché dans la même requête : un rechargement de l'assistant ne recrée pas un second agent.
+  if (!existing && b.onboarding === true) saveOnboarding({ agentId: id });
 
   if (newPageIds.length || copied.length) {
     // Instructions rédigées par l'IA si aucune n'a été écrite. Pour un agent existant : seulement s'il n'en a pas encore

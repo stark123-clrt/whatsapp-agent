@@ -312,6 +312,10 @@ export function AvailabilityStep({ state, set }: StepProps) {
             );
           })}
         </div>
+        <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+          Au lancement, ces horaires créent un nouveau type « Rendez-vous avec » suivi du nom de ton agent. Il est visible par tous tes agents qui prennent
+          des rendez-vous.
+        </p>
       </Section>
     </>
   );

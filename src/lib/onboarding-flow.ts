@@ -144,9 +144,7 @@ export function briefFor(a: OnboardingAnswers): string {
     );
   }
   if (a.mission) parts.push(`Ta mission : ${MISSION_LABEL[a.mission]}.`);
-  if (a.booking === "link" && a.bookingLink?.trim()) {
-    parts.push(`Pour prendre rendez-vous, partage ce lien de réservation : ${a.bookingLink.trim()}`);
-  }
+  // Le lien de réservation n'y figure pas : il est donné à chaque réponse (bookingLinkContext), et peut changer ensuite.
   return parts.join(" ");
 }
 

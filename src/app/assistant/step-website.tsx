@@ -220,7 +220,7 @@ export function WebsiteStep({ state, setAgentId, setCtx }: StepProps) {
       }
       const existing = activeMode === "existing";
       const body = {
-        ...(agentId !== null ? { agentId } : { name: nameFor(existing ? null : siteName), paused: true }),
+        ...(agentId !== null ? { agentId } : { name: nameFor(existing ? null : siteName), paused: true, onboarding: true }),
         role: roleFor(state.answers.mission),
         language,
         brief: briefFor(state.answers),

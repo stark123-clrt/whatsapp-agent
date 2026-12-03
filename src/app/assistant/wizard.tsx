@@ -50,7 +50,8 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
   const router = useRouter();
   const [state, setState] = useState(() => normalize(initial));
   const [ctx, setCtxState] = useState<Ctx>(EMPTY_CTX);
-  const [resume, setResume] = useState(() => hasProgress(initial));
+  // Assistant déjà lancé : l'écran de fin remplace la reprise.
+  const [resume, setResume] = useState(() => !initial.done && hasProgress(initial));
   const [quit, setQuit] = useState(false);
   const [dir, setDir] = useState<1 | -1>(1);
   const [status, setStatus] = useState<SaveStatus>("idle");
@@ -80,7 +81,8 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
         const res = await fetch("/api/onboarding", {
           method: "PUT",
           headers: JSON_HEADERS,
-          // L'agent n'est envoyé que s'il existe : le serveur peut l'avoir rattaché de son côté.
+          // L'agent n'est envoyé que s'il existe : sans lui, le serveur garde celui qu'il a déjà rattaché
+          // (POST /api/agents avec `onboarding: true` le rattache dès sa création).
           body: JSON.stringify({ step: s.step, answers: s.answers, ...(s.agentId !== null ? { agentId: s.agentId } : {}) }),
         });
         if (!res.ok) throw new Error();
@@ -133,7 +135,8 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
   const reason =
     blockedReason(step, state.answers, { agentId: state.agentId, ...ctx }) ??
     (isLast && !view.onLaunch ? "Le lancement arrive à la dernière étape." : null);
-  const canContinue = !resume && !reason && !busy;
+  const finished = state.done;
+  const canContinue = !resume && !finished && !reason && !busy;
 
   const goTo = (i: number, d: 1 | -1) => {
     const target = steps[i];
@@ -221,7 +224,7 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
         return;
       }
       if (e.key !== "Enter" || e.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
-      if (quit || resume || isLast) return; // le lancement se fait seulement au clic
+      if (quit || resume || finished || isLast) return; // le lancement se fait seulement au clic
       const t = e.target instanceof HTMLElement ? e.target : null;
       // Une carte de choix garde le focus après le clic : Entrée passe quand même à la suite.
       // Les autres boutons (Retour, Continuer…) gardent leur Entrée native.
@@ -285,12 +288,20 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
       {/* Étape en cours (ou écran de reprise) */}
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
         <div
-          key={resume ? "resume" : step}
+          key={finished ? "done" : resume ? "resume" : step}
           className={`mx-auto w-full max-w-3xl px-6 py-10 transition duration-150 ease-out motion-reduce:transition-none starting:opacity-0 sm:py-14 ${
             dir === 1 ? "starting:translate-x-3" : "starting:-translate-x-3"
           }`}
         >
-          {resume ? (
+          {finished ? (
+            <DoneCard
+              agentHref={state.agentId !== null ? `/agents/${state.agentId}` : null}
+              busy={busy === "restart"}
+              error={error}
+              onOpen={(href) => router.push(href)}
+              onRestart={() => void restart()}
+            />
+          ) : resume ? (
             <ResumeCard
               position={`Étape ${index + 1} sur ${steps.length}`}
               title={view.title}
@@ -312,7 +323,7 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
       </div>
 
       {/* Pied : Retour, raison du blocage, Continuer */}
-      {!resume && (
+      {!resume && !finished && (
         <footer className="shrink-0 border-t border-zinc-200 bg-white">
           <div className="mx-auto flex w-full max-w-3xl items-center gap-4 px-6 py-4">
             <button
@@ -390,6 +401,52 @@ function SaveBadge({ status }: { status: SaveStatus }) {
       )}
       {status === "error" && <span className="text-red-600">Non enregistré, nouvel essai au prochain changement</span>}
     </span>
+  );
+}
+
+/** Écran affiché en revenant dans un assistant déjà lancé : on ne relance pas, on ouvre l'agent ou on en configure un autre. */
+function DoneCard({
+  agentHref,
+  busy,
+  error,
+  onOpen,
+  onRestart,
+}: {
+  agentHref: string | null;
+  busy: boolean;
+  error: string | null;
+  onOpen: (href: string) => void;
+  onRestart: () => void;
+}) {
+  return (
+    <div className="mx-auto max-w-lg rounded-lg border border-zinc-200 bg-white px-8 py-9 text-center">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
+        <Icon name="rocket" size={22} />
+      </span>
+      <h1 className="mt-5 text-2xl font-medium tracking-tight text-zinc-900">Ton agent est lancé</h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-zinc-500">Tu peux le modifier à tout moment depuis sa page, ou configurer un autre agent.</p>
+      <div className="mt-7 flex flex-col gap-2.5">
+        {agentHref && (
+          <button
+            autoFocus
+            onClick={() => onOpen(agentHref)}
+            disabled={busy}
+            className="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300"
+          >
+            Ouvrir l&apos;agent
+          </button>
+        )}
+        <button
+          onClick={onRestart}
+          disabled={busy}
+          className="rounded-md border border-zinc-300 bg-white px-5 py-2.5 text-sm text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+        >
+          {busy ? "Un instant…" : "Configurer un autre agent"}
+        </button>
+      </div>
+      <p className="mt-4 text-xs leading-relaxed text-zinc-500">Configurer un autre agent repart de la première question. Ton agent lancé est gardé tel quel.</p>
+      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+    </div>
   );
 }
 

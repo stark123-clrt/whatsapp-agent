@@ -71,7 +71,13 @@ test("briefFor", () => {
   const b = briefFor({ sector: "realestate", starter: "me", mission: "reactivation" });
   assert.ok(b.includes("immobilier"));
   assert.ok(b.includes("réactiver"));
-  assert.ok(briefFor({ booking: "link", bookingLink: "https://cal.com/x" }).includes("partage ce lien de réservation : https://cal.com/x"));
+});
+
+test("briefFor: jamais le lien de réservation (donné à chaque réponse)", () => {
+  const b = briefFor({ mission: "support", booking: "link", bookingLink: "https://cal.com/x" });
+  assert.ok(!b.includes("cal.com"));
+  assert.ok(!b.includes("lien de réservation"));
+  assert.equal(briefFor({ booking: "link", bookingLink: "https://cal.com/x" }), "");
 });
 
 test("channelOwners", () => {

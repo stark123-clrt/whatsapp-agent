@@ -10,8 +10,12 @@ const ago = (ts: number) => {
   return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : `il y a ${Math.round(m / 60)} h`;
 };
 
-/** Connexion à Google Agenda : état, réglages, synchronisation, déconnexion. */
-export function GoogleCalendarCard({ onChange }: { onChange: () => void }) {
+/**
+ * Connexion à Google Agenda : état, réglages, synchronisation, déconnexion.
+ * `newTab` : la connexion s'ouvre dans un nouvel onglet (l'assistant de configuration reste ouvert),
+ * et l'état est relu quand on revient sur cet onglet.
+ */
+export function GoogleCalendarCard({ onChange, newTab = false }: { onChange: () => void; newTab?: boolean }) {
   const [s, setS] = useState<Status | null>(null);
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,6 +40,13 @@ export function GoogleCalendarCard({ onChange }: { onChange: () => void }) {
     }, 0);
     return () => clearTimeout(t);
   }, [load, onChange]);
+
+  useEffect(() => {
+    if (!newTab) return;
+    const onFocus = () => void load();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [newTab, load]);
 
   async function call(method: string, body?: unknown) {
     setBusy(true);
@@ -70,7 +81,10 @@ export function GoogleCalendarCard({ onChange }: { onChange: () => void }) {
         </div>
         {!s.connected ? (
           s.available ? (
-            <a href="/api/google-calendar/connect" className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            <a
+              href="/api/google-calendar/connect"
+              {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
               Connecter Google Agenda
             </a>
           ) : (

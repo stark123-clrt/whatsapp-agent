@@ -13,6 +13,8 @@ export type StepProps = {
   set: <K extends keyof OnboardingAnswers>(k: K, v: OnboardingAnswers[K]) => void;
   setAgentId: (id: number) => void;
   setCtx: (p: Partial<{ sourcesPicked: number; channelConnected: boolean }>) => void;
+  /** Passe à l'étape suivante, comme le bouton Continuer (pour « Ignorer pour le moment », « Passer »). */
+  next: () => void;
 };
 
 type Ctx = { sourcesPicked: number; channelConnected: boolean };
@@ -231,7 +233,7 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
   });
 
   const View = view.View;
-  const stepProps: StepProps = { state, set, setAgentId, setCtx };
+  const stepProps: StepProps = { state, set, setAgentId, setCtx, next };
   const message = error ?? (resume ? null : reason);
 
   return (

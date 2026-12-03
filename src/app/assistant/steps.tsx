@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import type { OnboardingState, StepId } from "@/lib/onboarding-flow";
 import type { StepProps } from "./wizard";
+import { AvailabilityStep, BookingStep, CalendarStep, ContactsStep, MissionStep, SectorStep, StarterStep, TodayStep } from "./steps-questions";
 
 /**
  * Registre des étapes de l'assistant : le seul endroit à toucher pour brancher une étape.
@@ -18,15 +19,15 @@ export type StepView = {
 };
 
 export const STEP_VIEWS: Record<StepId, StepView> = {
-  sector: { title: "Dans quel secteur travailles-tu ?" },
-  starter: { title: "Qui écrit en premier ?" },
-  mission: { title: "Quelle est la mission principale de ton agent ?" },
-  booking: { title: "Comment gères-tu les rendez-vous ?" },
-  calendar: { title: "Connecte ton Google Agenda" },
-  availability: { title: "Quand es-tu disponible ?" },
-  contacts: { title: "Importe tes contacts" },
+  sector: { title: "Dans quel secteur travailles-tu ?", View: SectorStep },
+  starter: { title: "Qui écrit en premier ?", View: StarterStep },
+  mission: { title: "Quelle est la mission principale de ton agent ?", View: MissionStep },
+  booking: { title: "Comment gères-tu les rendez-vous ?", View: BookingStep },
+  calendar: { title: "Connecte ton Google Agenda", View: CalendarStep },
+  availability: { title: "Quand es-tu disponible ?", View: AvailabilityStep },
+  contacts: { title: "Importe tes contacts", View: ContactsStep },
   website: { title: "Ton site web et ta langue" },
-  today: { title: "Où tes clients t'écrivent-ils aujourd'hui ?" },
+  today: { title: "Où tes clients t'écrivent-ils aujourd'hui ?", View: TodayStep },
   channel: { title: "Connecte un canal" },
   meet: { title: "Découvre ton agent" },
   followups: { title: "Relances" },

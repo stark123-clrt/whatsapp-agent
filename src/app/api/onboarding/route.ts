@@ -10,6 +10,11 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as Partial<OnboardingState>;
+  // Le type de rendez-vous créé au lancement appartient au serveur : une page restée ouverte ne l'efface pas.
+  const eventTypeId = getOnboarding().answers.eventTypeId;
+  if (body.answers && typeof body.answers === "object" && body.answers.eventTypeId === undefined && eventTypeId !== undefined) {
+    body.answers = { ...body.answers, eventTypeId };
+  }
   return Response.json({ state: saveOnboarding(body) });
 }
 

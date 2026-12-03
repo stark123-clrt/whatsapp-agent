@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STEPS, blockedReason, setAnswer, stepsFor, type OnboardingAnswers, type OnboardingState } from "@/lib/onboarding-flow";
 import { Icon } from "../icons";
-import { STEP_VIEWS } from "./steps";
+import { STEP_VIEWS, type LaunchChannel } from "./steps";
 import { Dialog, StepTitle } from "./ui";
 
 /** Ce que chaque étape reçoit du cadre. */
@@ -12,16 +12,20 @@ export type StepProps = {
   state: OnboardingState;
   set: <K extends keyof OnboardingAnswers>(k: K, v: OnboardingAnswers[K]) => void;
   setAgentId: (id: number) => void;
-  setCtx: (p: Partial<{ sourcesPicked: number; channelConnected: boolean }>) => void;
+  setCtx: (p: Partial<Ctx>) => void;
   /** Passe à l'étape suivante, comme le bouton Continuer (pour « Ignorer pour le moment », « Passer »). */
   next: () => void;
 };
 
-type Ctx = { sourcesPicked: number; channelConnected: boolean };
+/**
+ * État de l'écran, jamais enregistré (remis à zéro au rechargement ou en recommençant).
+ * `launchChannels` : canaux à relier au nouvel agent, calculés par l'écran de lancement (null tant qu'ils ne sont pas connus).
+ */
+type Ctx = { sourcesPicked: number; channelConnected: boolean; launchChannels: LaunchChannel[] | null };
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
-const EMPTY_CTX: Ctx = { sourcesPicked: 0, channelConnected: false };
+const EMPTY_CTX: Ctx = { sourcesPicked: 0, channelConnected: false, launchChannels: null };
 
 // Ce qui est sauvegardé : sert à savoir s'il reste un changement à envoyer.
 const snapshot = (s: OnboardingState) => JSON.stringify({ agentId: s.agentId, step: s.step, answers: s.answers });
@@ -147,7 +151,7 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
     setError(null);
     try {
       if (!(await flush())) throw new Error("Tes dernières réponses n'ont pas pu être enregistrées. Réessaie dans un instant.");
-      await run({ state: stateRef.current, go: (href) => router.push(href) });
+      await run({ state: stateRef.current, channels: ctx.launchChannels, go: (href) => router.push(href) });
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : "Le lancement a échoué. Réessaie dans un instant.");
     } finally {

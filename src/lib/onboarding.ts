@@ -18,7 +18,7 @@ const DEFAULT_STATE: OnboardingState = { agentId: null, step: "sector", answers:
 // Clés de réponses connues : tout le reste est ignoré.
 const ANSWER_KEYS = [
   "sector", "starter", "mission", "booking", "bookingLink", "timezone", "days",
-  "channelsToday", "volume", "agency", "alertPhone", "eventTypeId",
+  "channelsToday", "volume", "agency", "alertPhone", "eventTypeId", "meetSeen",
 ] as const;
 
 function cleanAnswers(raw: unknown): OnboardingAnswers {

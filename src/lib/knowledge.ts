@@ -152,9 +152,12 @@ function roleGoal(agent: Agent) {
     : "répondre aux questions des clients et résoudre leurs problèmes (commandes, livraison, retours, utilisation), avec patience et précision";
 }
 
-function applySections(agentId: number, settings: AgentSettings, reply: string, note: string) {
+function applySections(agentId: number, before: AgentSettings, reply: string, note: string) {
   const sec = parseJson<Partial<AgentSettings["sections"]>>(reply, "object");
   if (!sec) throw new Error("L'IA n'a pas renvoyé d'instructions exploitables");
+  // Réglages relus après la rédaction (qui prend du temps) : seules les sections changent,
+  // les autres réglages enregistrés entre-temps (mode test, transparence…) sont gardés.
+  const settings = getAgent(agentId)?.settings ?? before;
   const clean = (v: unknown, fallback: string) => (typeof v === "string" && v.trim() ? v.trim() : fallback);
   const next: AgentSettings = {
     ...settings,

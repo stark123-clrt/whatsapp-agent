@@ -19,6 +19,7 @@ export type OnboardingAnswers = {
   timezone?: string; days?: Days;
   channelsToday?: string[]; volume?: Volume; agency?: boolean; alertPhone?: string;
   eventTypeId?: number; // type de rendez-vous déjà créé par l'assistant
+  meetSeen?: boolean; // l'étape « Découvre ton agent » a déjà appliqué ses valeurs par défaut (transparence activée)
 };
 export type OnboardingState = {
   agentId: number | null; step: StepId; answers: OnboardingAnswers; done: boolean; dismissed: boolean;

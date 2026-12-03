@@ -107,7 +107,7 @@ export function StarterStep({ state, set }: StepProps) {
 
 // ---------- 3. Mission ----------
 
-const MISSION_CARDS: { id: Mission; icon: IconName; title: string; text: string }[] = [
+export const MISSION_CARDS: { id: Mission; icon: IconName; title: string; text: string }[] = [
   { id: "support", icon: "lifebuoy", title: "Support client", text: "Répondre aux questions des clients et les aider, à toute heure." },
   { id: "comment_dm", icon: "instagram", title: "Commentaire vers DM", text: "Transformer un commentaire sous tes publications en conversation privée." },
   { id: "reactivation", icon: "users", title: "Réactivation de base de données", text: "Relancer les anciens contacts qui ne répondent plus." },

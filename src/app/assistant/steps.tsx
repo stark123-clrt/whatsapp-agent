@@ -1,6 +1,8 @@
 import type { JSX } from "react";
 import type { OnboardingState, StepId } from "@/lib/onboarding-flow";
+import { LaunchStep, launch } from "./step-launch";
 import { WebsiteStep } from "./step-website";
+import { ChannelStep, FollowupsStep, MeetStep, TestStep } from "./steps-agent";
 import type { StepProps } from "./wizard";
 import { AvailabilityStep, BookingStep, CalendarStep, ContactsStep, MissionStep, SectorStep, StarterStep, TodayStep } from "./steps-questions";
 
@@ -10,7 +12,9 @@ import { AvailabilityStep, BookingStep, CalendarStep, ContactsStep, MissionStep,
  * - `View` : le contenu de l'étape (il affiche lui-même son `StepTitle`).
  * - `onLaunch` : action du bouton « Lancer mon agent IA » (dernière étape seulement).
  */
-export type LaunchContext = { state: OnboardingState; go: (href: string) => void };
+export type LaunchChannel = "whatsapp" | "instagram" | "web";
+/** `channels` : canaux à relier au nouvel agent (null tant que l'écran de lancement ne les a pas vérifiés). */
+export type LaunchContext = { state: OnboardingState; channels: LaunchChannel[] | null; go: (href: string) => void };
 
 export type StepView = {
   title: string;
@@ -29,9 +33,9 @@ export const STEP_VIEWS: Record<StepId, StepView> = {
   contacts: { title: "Importe tes contacts", View: ContactsStep },
   website: { title: "Ton site web et ta langue", View: WebsiteStep },
   today: { title: "Où tes clients t'écrivent-ils aujourd'hui ?", View: TodayStep },
-  channel: { title: "Connecte un canal" },
-  meet: { title: "Découvre ton agent" },
-  followups: { title: "Relances" },
-  test: { title: "Tester et ajuster" },
-  launch: { title: "Lancement" },
+  channel: { title: "Connecte un canal", View: ChannelStep },
+  meet: { title: "Découvre ton agent", View: MeetStep },
+  followups: { title: "Relances", View: FollowupsStep },
+  test: { title: "Tester et ajuster", View: TestStep },
+  launch: { title: "Lancement", View: LaunchStep, onLaunch: launch },
 };

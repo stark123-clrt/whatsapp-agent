@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DM_Sans, Geist_Mono } from "next/font/google";
 import { AiPauseBanner } from "./ai-pause-banner";
+import { OnboardingAutoOpen } from "./onboarding-auto-open";
 import { Sidebar } from "./sidebar";
 import { THEME_INIT_SCRIPT } from "./theme";
 import { TopBar } from "./top-bar";
@@ -44,6 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           {children}
         </div>
+        {/* Première connexion d'un espace sans agent : ouvre l'assistant de configuration. */}
+        <Suspense fallback={null}>
+          <OnboardingAutoOpen />
+        </Suspense>
       </body>
     </html>
   );

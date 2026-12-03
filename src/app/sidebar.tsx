@@ -38,6 +38,7 @@ export const SECTIONS: { title?: string; items: MenuItem[] }[] = [
   {
     title: "Studio IA",
     items: [
+      { label: "Assistant de configuration", href: "/assistant", icon: "wand" },
       { label: "Agents IA", href: "/agents", icon: "agents" },
       { label: "Automatisations", href: "/automatisations", icon: "automations" },
       { label: "Base de connaissances", href: "/base-de-connaissances", icon: "knowledge" },

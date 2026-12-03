@@ -262,15 +262,15 @@ export function getDefaultAgent(): Agent | null {
   return r ? toAgent(r) : null;
 }
 
-export function createAgent(a: { name: string; role: AgentRole; language: string; instructions: string; website: string | null }) {
+export function createAgent(a: { name: string; role: AgentRole; language: string; instructions: string; website: string | null; status?: "active" | "paused" }) {
   const now = Date.now();
   const isFirst = !(db.prepare(`SELECT 1 FROM agents LIMIT 1`).get());
   const res = db
     .prepare(
-      `INSERT INTO agents (name, role, language, instructions, website, is_default, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO agents (name, role, language, instructions, website, status, is_default, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(a.name, a.role, a.language, a.instructions, a.website, isFirst ? 1 : 0, now, now);
+    .run(a.name, a.role, a.language, a.instructions, a.website, a.status ?? "active", isFirst ? 1 : 0, now, now);
   return Number(res.lastInsertRowid);
 }
 
@@ -335,13 +335,38 @@ export function addPage(sourceId: number, url: string, title: string | null, con
   return Number(res.lastInsertRowid);
 }
 
-/** Copie des pages prêtes (avec leurs FAQ) vers un agent. Les pages d'origine ne bougent pas. */
+/** Exécute `fn` dans une transaction : tout est annulé si elle échoue. */
+export function inTransaction<T>(fn: () => T): T {
+  db.exec("BEGIN");
+  try {
+    const out = fn();
+    db.exec("COMMIT");
+    return out;
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+}
+
+/**
+ * Copie des pages prêtes (avec leurs FAQ) vers un agent. Les pages d'origine ne bougent pas.
+ * Idempotent : la source « Base existante » est réutilisée, et une page déjà présente (même adresse) est ignorée.
+ * À appeler dans une transaction. Renvoie les nouveaux identifiants de page.
+ */
 export function copyPagesToAgent(agentId: number, pageIds: number[]): number[] {
   const created: number[] = [];
-  let source: number | null = null;
+  let source =
+    (db.prepare(`SELECT id FROM kb_sources WHERE agent_id = ? AND kind = 'document' AND name = 'Base existante' ORDER BY id LIMIT 1`).get(agentId) as
+      | { id: number }
+      | undefined)?.id ?? null;
+  const known = new Set(
+    (
+      db.prepare(`SELECT p.url FROM kb_pages p JOIN kb_sources s ON s.id = p.source_id WHERE s.agent_id = ?`).all(agentId) as { url: string }[]
+    ).map((r) => r.url),
+  );
   for (const id of new Set(pageIds)) {
     const page = getPage(id);
-    if (!page || page.status !== "ready") continue;
+    if (!page || page.status !== "ready" || page.agent_id === agentId || known.has(page.url)) continue;
     source ??= createSource(agentId, "document", "Base existante");
     const copy = addPage(source, page.url, page.title, page.content);
     setPageStatus(copy, "ready");
@@ -350,6 +375,7 @@ export function copyPagesToAgent(agentId: number, pageIds: number[]): number[] {
       agentId,
       listFaqs({ pageId: id }).map((f) => ({ question: f.question, answer: f.answer, section: f.section ?? undefined })),
     );
+    known.add(page.url);
     created.push(copy);
   }
   return created;

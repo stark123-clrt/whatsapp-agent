@@ -1,5 +1,5 @@
 import { connection, type NextRequest } from "next/server";
-import { addPage, copyPagesToAgent, createAgent, createSource, getAgent, listAgents, updateAgent, type AgentRole } from "@/lib/kb";
+import { addPage, copyPagesToAgent, createAgent, createSource, getAgent, inTransaction, listAgents, type AgentRole } from "@/lib/kb";
 import { instructionsText } from "@/lib/agent-settings";
 import { prepareAgent } from "@/lib/knowledge";
 import { normalizeSite } from "@/lib/scraper";
@@ -55,28 +55,47 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const id = existing
-    ? existing.id
-    : createAgent({ name, role, language: b.language || "fr", instructions: b.instructions?.trim() ?? "", website });
-  if (!existing && b.paused) updateAgent(id, { status: "paused" });
-
+  class NothingToCopy extends Error {}
+  let id = 0;
   const newPageIds: number[] = [];
-  if (website && pages.length) {
-    const source = createSource(id, "site", website);
-    for (const url of pages) {
-      try {
-        normalizeSite(url);
-        newPageIds.push(addPage(source, url, null));
-      } catch {
-        // adresse refusée : ignorée
+  let copied: number[] = [];
+  try {
+    inTransaction(() => {
+      id = existing
+        ? existing.id
+        : createAgent({
+            name,
+            role,
+            language: b.language || "fr",
+            instructions: b.instructions?.trim() ?? "",
+            website,
+            status: b.paused ? "paused" : "active",
+          });
+      if (website && pages.length) {
+        const source = createSource(id, "site", website);
+        for (const url of pages) {
+          try {
+            normalizeSite(url);
+            newPageIds.push(addPage(source, url, null));
+          } catch {
+            // adresse refusée : ignorée
+          }
+        }
       }
+      if (documents.length) {
+        const source = createSource(id, "document", "Documents");
+        for (const d of documents) newPageIds.push(addPage(source, d.name.slice(0, 120), d.name.slice(0, 120), d.text.slice(0, 40_000)));
+      }
+      copied = copyPages.length ? copyPagesToAgent(id, copyPages) : [];
+      // Rien à apprendre pour un nouvel agent : on annule tout plutôt que de créer un agent vide.
+      if (!existing && copyPages.length && !newPageIds.length && !copied.length) throw new NothingToCopy();
+    });
+  } catch (err) {
+    if (err instanceof NothingToCopy) {
+      return Response.json({ error: "Aucune page prête à réutiliser. Choisis d'autres pages ou ajoute ton site." }, { status: 400 });
     }
+    throw err;
   }
-  if (documents.length) {
-    const source = createSource(id, "document", "Documents");
-    for (const d of documents) newPageIds.push(addPage(source, d.name.slice(0, 120), d.name.slice(0, 120), d.text.slice(0, 40_000)));
-  }
-  const copied = copyPages.length ? copyPagesToAgent(id, copyPages) : [];
 
   if (newPageIds.length || copied.length) {
     // Instructions rédigées par l'IA si aucune n'a été écrite. Pour un agent existant : seulement s'il n'en a pas encore
@@ -84,5 +103,5 @@ export async function POST(req: NextRequest) {
     const hasInstructions = existing ? !!(instructionsText(existing.settings) || existing.instructions).trim() : !!b.instructions?.trim();
     prepareAgent(id, newPageIds, !hasInstructions, brief || undefined);
   }
-  return Response.json({ agent: getAgent(id) });
+  return Response.json({ agent: getAgent(id), copied: copied.length });
 }

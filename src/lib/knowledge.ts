@@ -50,14 +50,14 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
 }
 
 /** Lit les pages puis rédige les instructions de l'agent. Ne bloque pas : tourne en arrière-plan. */
-export function prepareAgent(agentId: number, pageIds: number[], writeInstructions: boolean) {
+export function prepareAgent(agentId: number, pageIds: number[], writeInstructions: boolean, brief?: string) {
   updateAgent(agentId, { preparing: true, prepPhase: "pages" });
   void enqueue(async () => {
     try {
       await processAll(pageIds);
       if (writeInstructions) {
         updateAgent(agentId, { prepPhase: "instructions" });
-        await writeAgentInstructions(agentId).catch(() => {});
+        await writeAgentInstructions(agentId, brief).catch(() => {});
       }
     } finally {
       updateAgent(agentId, { preparing: false, prepPhase: null });
@@ -170,11 +170,12 @@ function applySections(agentId: number, settings: AgentSettings, reply: string, 
 }
 
 /** L'IA rédige les instructions de l'agent (5 sections) à partir du contenu du site. */
-export async function writeAgentInstructions(agentId: number) {
+export async function writeAgentInstructions(agentId: number, brief?: string) {
   const agent = getAgent(agentId);
   if (!agent) return;
   const site = agentPagesText(agentId, 24_000);
   if (!site) throw new Error("Aucune page prête pour rédiger les instructions");
+  const context = brief?.trim().slice(0, 1500);
   const reply = await generateReply(
     [
       {
@@ -182,7 +183,7 @@ export async function writeAgentInstructions(agentId: number) {
         content: `Tu rédiges les instructions d'un assistant IA qui répond aux clients d'une entreprise sur \
 WhatsApp et Instagram. Son rôle : ${roleGoal(agent)}. Écris en ${LANGUAGES[agent.language] ?? "français"}, \
 à la 2e personne (« Tu es… »). Donne-lui un prénom et une vraie personnalité cohérente avec la marque.
-${SECTIONS_FORMAT}`,
+${context ? `Contexte donné par le client : ${context}\n` : ""}${SECTIONS_FORMAT}`,
       },
       { role: "user", content: `Nom de l'agent : ${agent.name}\nSite : ${agent.website ?? ""}\n\nContenu du site :\n${site}` },
     ],

@@ -335,6 +335,26 @@ export function addPage(sourceId: number, url: string, title: string | null, con
   return Number(res.lastInsertRowid);
 }
 
+/** Copie des pages prêtes (avec leurs FAQ) vers un agent. Les pages d'origine ne bougent pas. */
+export function copyPagesToAgent(agentId: number, pageIds: number[]): number[] {
+  const created: number[] = [];
+  let source: number | null = null;
+  for (const id of new Set(pageIds)) {
+    const page = getPage(id);
+    if (!page || page.status !== "ready") continue;
+    source ??= createSource(agentId, "document", "Base existante");
+    const copy = addPage(source, page.url, page.title, page.content);
+    setPageStatus(copy, "ready");
+    replacePageFaqs(
+      copy,
+      agentId,
+      listFaqs({ pageId: id }).map((f) => ({ question: f.question, answer: f.answer, section: f.section ?? undefined })),
+    );
+    created.push(copy);
+  }
+  return created;
+}
+
 type PageRow = { id: number; source_id: number; url: string; title: string | null; content: string | null; status: PageStatus; error: string | null; updated_at: number; faq_count: number };
 
 export function getPage(id: number) {

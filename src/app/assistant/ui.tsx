@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, type ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
 
 /** Briques visuelles partagées par les étapes de l'assistant de configuration. */
@@ -43,6 +44,7 @@ export function ChoiceCard({
       onClick={onClick}
       disabled={off}
       aria-pressed={active}
+      data-enter-continue
       className={`relative flex w-full items-start gap-3.5 rounded-lg border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
         active
           ? "border-blue-600 bg-blue-50"
@@ -72,5 +74,35 @@ export function ChoiceCard({
         </span>
       )}
     </button>
+  );
+}
+
+/**
+ * Fenêtre de dialogue de l'assistant, style Jampack (coins 8 px, ombre douce).
+ * Mettre `autoFocus` sur un bouton du contenu ou du pied pour placer le focus à l'ouverture.
+ */
+export function Dialog({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer: ReactNode }) {
+  const titleId = useId();
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="w-full max-w-lg rounded-lg bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)]"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-6 py-4">
+          <h2 id={titleId} className="text-lg font-medium text-zinc-900">
+            {title}
+          </h2>
+          <button onClick={onClose} aria-label="Fermer" className="-mr-1.5 rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700">
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        <div className="px-6 py-5">{children}</div>
+        <div className="flex items-center justify-end gap-2 border-t border-zinc-200 px-6 py-3.5">{footer}</div>
+      </div>
+    </div>
   );
 }

@@ -2,11 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { blockedReason, setAnswer, stepsFor, type OnboardingAnswers, type OnboardingState } from "@/lib/onboarding-flow";
+import { STEPS, blockedReason, setAnswer, stepsFor, type OnboardingAnswers, type OnboardingState } from "@/lib/onboarding-flow";
 import { Icon } from "../icons";
-import { Modal } from "../opportunites/shared";
 import { STEP_VIEWS } from "./steps";
-import { StepTitle } from "./ui";
+import { Dialog, StepTitle } from "./ui";
 
 /** Ce que chaque étape reçoit du cadre. */
 export type StepProps = {
@@ -26,6 +25,16 @@ const EMPTY_CTX: Ctx = { sourcesPicked: 0, channelConnected: false };
 const snapshot = (s: OnboardingState) => JSON.stringify({ agentId: s.agentId, step: s.step, answers: s.answers });
 const hasProgress = (s: OnboardingState) => s.step !== "sector" || Object.keys(s.answers).length > 0;
 
+/** Si l'étape enregistrée ne fait plus partie du parcours, on reprend à la plus proche avant elle. */
+function normalize(s: OnboardingState): OnboardingState {
+  const steps = stepsFor(s.answers);
+  if (steps.includes(s.step)) return s;
+  for (let i = STEPS.indexOf(s.step) - 1; i >= 0; i--) {
+    if (steps.includes(STEPS[i])) return { ...s, step: STEPS[i] };
+  }
+  return { ...s, step: steps[0] };
+}
+
 /**
  * Cadre plein écran de l'assistant de configuration : en-tête avec la progression,
  * une étape à la fois au centre, Retour / Continuer en bas.
@@ -33,7 +42,7 @@ const hasProgress = (s: OnboardingState) => s.step !== "sector" || Object.keys(s
  */
 export function Wizard({ initial }: { initial: OnboardingState }) {
   const router = useRouter();
-  const [state, setState] = useState(initial);
+  const [state, setState] = useState(() => normalize(initial));
   const [ctx, setCtxState] = useState<Ctx>(EMPTY_CTX);
   const [resume, setResume] = useState(() => hasProgress(initial));
   const [quit, setQuit] = useState(false);
@@ -41,30 +50,47 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [busy, setBusy] = useState<null | "restart" | "leave" | "launch">(null);
   const [error, setError] = useState<string | null>(null);
+  const [quitError, setQuitError] = useState<string | null>(null);
 
   const scroller = useRef<HTMLDivElement>(null);
   const saved = useRef(snapshot(initial));
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const inflight = useRef<Promise<boolean> | null>(null);
+  // Dernier état affiché : lu par les actions asynchrones (quitter, lancer) pour ne jamais envoyer un état périmé.
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  });
 
   // ---------- Sauvegarde ----------
-  const persist = useCallback(async (s: OnboardingState) => {
+  // Renvoie true si l'enregistrement a réussi.
+  const persist = useCallback((s: OnboardingState): Promise<boolean> => {
     const snap = snapshot(s);
     const n = ++seq.current;
     setStatus("saving");
-    try {
-      const res = await fetch("/api/onboarding", {
-        method: "PUT",
-        headers: JSON_HEADERS,
-        // L'agent n'est envoyé que s'il existe : le serveur peut l'avoir rattaché de son côté.
-        body: JSON.stringify({ step: s.step, answers: s.answers, ...(s.agentId !== null ? { agentId: s.agentId } : {}) }),
-      });
-      if (!res.ok) throw new Error();
-      saved.current = snap;
-      if (n === seq.current) setStatus("saved");
-    } catch {
-      if (n === seq.current) setStatus("error");
-    }
+    const run = (async () => {
+      try {
+        const res = await fetch("/api/onboarding", {
+          method: "PUT",
+          headers: JSON_HEADERS,
+          // L'agent n'est envoyé que s'il existe : le serveur peut l'avoir rattaché de son côté.
+          body: JSON.stringify({ step: s.step, answers: s.answers, ...(s.agentId !== null ? { agentId: s.agentId } : {}) }),
+        });
+        if (!res.ok) throw new Error();
+        // Une réponse plus ancienne qu'un envoi suivant ne doit rien écraser.
+        if (n === seq.current) {
+          saved.current = snap;
+          setStatus("saved");
+        }
+        return true;
+      } catch {
+        if (n === seq.current) setStatus("error");
+        return false;
+      }
+    })();
+    inflight.current = run;
+    return run;
   }, []);
 
   useEffect(() => {
@@ -78,27 +104,30 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
   }, [state, persist]);
 
   // Envoie tout de suite ce qui attend encore (avant de quitter ou de lancer).
-  const flush = async () => {
+  const flush = async (): Promise<boolean> => {
     clearTimeout(timer.current);
-    if (snapshot(state) !== saved.current) await persist(state);
+    const s = stateRef.current;
+    if (snapshot(s) !== saved.current) return persist(s);
+    return inflight.current ?? true;
   };
 
   // ---------- Ce que les étapes peuvent changer ----------
   const set = useCallback(<K extends keyof OnboardingAnswers>(k: K, v: OnboardingAnswers[K]) => {
-    setState((s) => ({ ...s, answers: setAnswer(s.answers, k, v) }));
+    setState((s) => normalize({ ...s, answers: setAnswer(s.answers, k, v) }));
   }, []);
   const setAgentId = useCallback((id: number) => setState((s) => ({ ...s, agentId: id })), []);
   const setCtx = useCallback((p: Partial<Ctx>) => setCtxState((c) => ({ ...c, ...p })), []);
 
   // ---------- Navigation ----------
   const steps = stepsFor(state.answers);
-  const found = steps.indexOf(state.step);
-  const index = found === -1 ? 0 : found;
+  const index = Math.max(0, steps.indexOf(state.step)); // toujours trouvée : l'état est normalisé
   const step = steps[index];
   const isLast = index === steps.length - 1;
   const view = STEP_VIEWS[step];
-  const blocked = blockedReason(step, state.answers, { agentId: state.agentId, ...ctx });
-  const canContinue = !resume && !blocked && !busy && (!isLast || Boolean(view.onLaunch));
+  const reason =
+    blockedReason(step, state.answers, { agentId: state.agentId, ...ctx }) ??
+    (isLast && !view.onLaunch ? "Le lancement arrive à la dernière étape." : null);
+  const canContinue = !resume && !reason && !busy;
 
   const goTo = (i: number, d: 1 | -1) => {
     const target = steps[i];
@@ -115,8 +144,8 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
     setBusy("launch");
     setError(null);
     try {
-      await flush();
-      await run({ state, go: (href) => router.push(href) });
+      if (!(await flush())) throw new Error("Tes dernières réponses n'ont pas pu être enregistrées. Réessaie dans un instant.");
+      await run({ state: stateRef.current, go: (href) => router.push(href) });
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : "Le lancement a échoué. Réessaie dans un instant.");
     } finally {
@@ -138,11 +167,14 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
     setError(null);
     clearTimeout(timer.current);
     try {
+      // Une sauvegarde encore en route ne doit pas défaire le « Recommencer ».
+      if (inflight.current) await inflight.current;
+      seq.current++;
       const res = await fetch("/api/onboarding", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ action: "restart" }) });
       const d = (await res.json().catch(() => null)) as { state?: OnboardingState } | null;
       if (!res.ok || !d?.state) throw new Error();
       saved.current = snapshot(d.state);
-      setState(d.state);
+      setState(normalize(d.state));
       setCtxState(EMPTY_CTX);
       setDir(1);
       setResume(false);
@@ -156,9 +188,21 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
   // « Plus tard » garde tout ; « Ne plus afficher » coupe aussi l'ouverture automatique.
   const leave = async (dismiss: boolean) => {
     setBusy("leave");
-    await flush();
-    if (dismiss) {
-      await fetch("/api/onboarding", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ dismissed: true }) }).catch(() => {});
+    setQuitError(null);
+    let ok = await flush();
+    if (ok && dismiss) {
+      ok = await fetch("/api/onboarding", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ dismissed: true }) })
+        .then((r) => r.ok)
+        .catch(() => false);
+    }
+    if (!ok) {
+      setQuitError(
+        dismiss
+          ? "Ton choix n'a pas pu être enregistré. Vérifie ta connexion et réessaie."
+          : "Tes dernières réponses n'ont pas pu être enregistrées. Vérifie ta connexion et réessaie.",
+      );
+      setBusy(null);
+      return;
     }
     router.push("/tableau-de-bord");
   };
@@ -167,13 +211,18 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && quit) {
-        setQuit(false);
+        if (!busy) setQuit(false);
         return;
       }
       if (e.key !== "Enter" || e.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       if (quit || resume || isLast) return; // le lancement se fait seulement au clic
       const t = e.target instanceof HTMLElement ? e.target : null;
-      if (t?.closest("textarea, select, button, a, [contenteditable]:not([contenteditable='false']), [role='dialog']")) return;
+      // Une carte de choix garde le focus après le clic : Entrée passe quand même à la suite.
+      // Les autres boutons (Retour, Continuer…) gardent leur Entrée native.
+      const card = t?.closest("[data-enter-continue]");
+      // Sur une carte pas encore choisie (ou si on ne peut pas continuer), Entrée la choisit normalement.
+      if (card && (card.getAttribute("aria-pressed") !== "true" || !canContinue)) return;
+      if (!card && t?.closest("textarea, select, button, a, [contenteditable]:not([contenteditable='false']), [role='dialog']")) return;
       e.preventDefault();
       next();
     };
@@ -183,7 +232,7 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
 
   const View = view.View;
   const stepProps: StepProps = { state, set, setAgentId, setCtx };
-  const message = error ?? (resume ? null : blocked);
+  const message = error ?? (resume ? null : reason);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[var(--page-bg)] text-zinc-800">
@@ -196,7 +245,10 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
           <p className="min-w-0 flex-1 truncate text-[15px] font-medium text-zinc-900">Assistant de configuration</p>
           <SaveBadge status={status} />
           <button
-            onClick={() => setQuit(true)}
+            onClick={() => {
+              setQuitError(null);
+              setQuit(true);
+            }}
             title="Quitter l'assistant"
             aria-label="Quitter l'assistant"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
@@ -214,6 +266,7 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
             aria-valuemin={1}
             aria-valuemax={steps.length}
             aria-valuenow={index + 1}
+            aria-valuetext={`Étape ${index + 1} sur ${steps.length}`}
             className="flex flex-1 gap-1"
           >
             {steps.map((s, i) => (
@@ -278,9 +331,9 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
       )}
 
       {quit && (
-        <Modal
+        <Dialog
           title="Quitter l'assistant ?"
-          onClose={() => setQuit(false)}
+          onClose={() => !busy && setQuit(false)}
           footer={
             <>
               <button
@@ -311,7 +364,8 @@ export function Wizard({ initial }: { initial: OnboardingState }) {
             Tes réponses sont gardées. Tu pourras reprendre là où tu t&apos;étais arrêté depuis le menu, dans Studio IA, « Assistant de configuration ».
           </p>
           <p className="mt-3 text-sm leading-relaxed text-zinc-500">« Ne plus afficher » empêche l&apos;assistant de s&apos;ouvrir tout seul.</p>
-        </Modal>
+          {quitError && <p className="mt-3 text-sm text-red-600">{quitError}</p>}
+        </Dialog>
       )}
     </div>
   );

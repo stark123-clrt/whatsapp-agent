@@ -8,6 +8,11 @@ export type Volume = "lt10" | "10to50" | "gt50";
 export type StepId =
   | "sector" | "starter" | "mission" | "booking" | "calendar" | "availability" | "contacts"
   | "website" | "today" | "channel" | "meet" | "followups" | "test" | "launch";
+/** Toutes les étapes possibles (validation côté serveur). */
+export const STEPS: StepId[] = [
+  "sector", "starter", "mission", "booking", "calendar", "availability", "contacts",
+  "website", "today", "channel", "meet", "followups", "test", "launch",
+];
 export type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type OnboardingAnswers = {
   sector?: Sector; starter?: Starter; mission?: Mission; booking?: Booking; bookingLink?: string;

@@ -5,7 +5,7 @@ import { Icon as UiIcon } from "@/app/icons";
 import { useState } from "react";
 import { BuildProgress } from "./build-progress";
 
-const LANGS = [
+export const LANGS = [
   ["fr", "🇫🇷 Français"],
   ["en", "🇬🇧 Anglais"],
   ["es", "🇪🇸 Espagnol"],

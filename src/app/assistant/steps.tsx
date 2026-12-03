@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import type { OnboardingState, StepId } from "@/lib/onboarding-flow";
+import { WebsiteStep } from "./step-website";
 import type { StepProps } from "./wizard";
 import { AvailabilityStep, BookingStep, CalendarStep, ContactsStep, MissionStep, SectorStep, StarterStep, TodayStep } from "./steps-questions";
 
@@ -26,7 +27,7 @@ export const STEP_VIEWS: Record<StepId, StepView> = {
   calendar: { title: "Connecte ton Google Agenda", View: CalendarStep },
   availability: { title: "Quand es-tu disponible ?", View: AvailabilityStep },
   contacts: { title: "Importe tes contacts", View: ContactsStep },
-  website: { title: "Ton site web et ta langue" },
+  website: { title: "Ton site web et ta langue", View: WebsiteStep },
   today: { title: "Où tes clients t'écrivent-ils aujourd'hui ?", View: TodayStep },
   channel: { title: "Connecte un canal" },
   meet: { title: "Découvre ton agent" },

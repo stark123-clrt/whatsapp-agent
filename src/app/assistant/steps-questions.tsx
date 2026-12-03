@@ -23,10 +23,10 @@ import type { StepProps } from "./wizard";
 
 /** Étapes de questions de l'assistant : secteur, qui écrit en premier, mission, rendez-vous, agenda, disponibilités, contacts, canaux du jour. */
 
-const inputClass =
+export const inputClass =
   "h-[38px] w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-blue-600 disabled:bg-zinc-50 disabled:text-zinc-400";
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+export function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section className="mt-8 first:mt-0">
       <h2 className="text-sm font-medium text-zinc-900">{title}</h2>

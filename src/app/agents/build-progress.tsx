@@ -30,11 +30,14 @@ export function BuildProgress({
   pagesFound,
   onDone,
   onBackground,
+  doneHint = "Ouverture de sa page…",
 }: {
   agentId: number;
   pagesFound?: number;
   onDone: () => void;
   onBackground?: () => void;
+  /** Phrase affichée sous « Votre agent est prêt ! ». */
+  doneHint?: string;
 }) {
   const [p, setP] = useState<Progress | null>(null);
   const [phrase, setPhrase] = useState(0);
@@ -115,7 +118,7 @@ export function BuildProgress({
       <h2 className="mt-5 text-xl font-semibold">
         {finished ? "Votre agent est prêt !" : `On construit votre agent${p?.name ? ` « ${p.name} »` : ""}…`}
       </h2>
-      <p className="mt-1 h-5 text-sm text-zinc-500 transition-opacity">{finished ? "Ouverture de sa page…" : PHRASES[phrase]}</p>
+      <p className="mt-1 h-5 text-sm text-zinc-500 transition-opacity">{finished ? doneHint : PHRASES[phrase]}</p>
 
       <ol className="mt-7 w-full max-w-md space-y-3 text-left">
         {steps.map((s) => (

@@ -99,7 +99,7 @@ export function blockedReason(
       return bad ? `Vérifie les horaires de ${bad[1]} : la fin doit être après le début.` : null;
     }
     case "website":
-      if (ctx.agentId === null) return "Ton assistant n'est pas encore créé. Reviens un instant en arrière.";
+      if (ctx.agentId === null) return "Crée ton agent pour continuer.";
       if (ctx.sourcesPicked < 1) return "Choisis au moins une source pour continuer.";
       return null;
     case "channel":

@@ -3,7 +3,7 @@ import "server-only";
 import { bookingContext } from "./appointments";
 
 import { generateReply, type ChatMessage } from "./ai";
-import { instructionsText, QUALITY_MODEL, SPEED_EFFORT, withDefaults, type AgentSettings, type TagRule } from "./agent-settings";
+import { bookingLinkContext, instructionsText, QUALITY_MODEL, SPEED_EFFORT, withDefaults, type AgentSettings, type TagRule } from "./agent-settings";
 import type { Chat } from "./db";
 import {
   agentPagesText,
@@ -445,7 +445,7 @@ export async function tryAgent(agentId: number, history: ChatMessage[]) {
   const query = history.filter((m) => m.role === "user").slice(-3).map((m) => String(m.content)).join(" ");
   // Comme en vrai : l'agent connaît aussi ses campagnes et son catalogue produits.
   const marketing = agentMarketingContext(agent.id, query);
-  const booking = agent.settings.capabilities.bookAppointments ? bookingContext(null) : "";
+  const booking = agent.settings.capabilities.bookAppointments ? bookingContext(null) : bookingLinkContext(agent.settings);
   const system = [buildAgentPrompt(agent, query, null), marketing, booking].filter(Boolean).join("\n\n");
   // Comme en vrai : l'agent peut appeler ses fonctions personnalisées (appels marqués « test » pour ton service).
   const { reply, traces } = await resolveFunctions(agent, [{ role: "system", content: system }, ...history], { agent, jid: null, test: true }, (m) =>

@@ -15,7 +15,7 @@ import {
 } from "baileys";
 import pino from "pino";
 import { generateReply, transcribeAudio, type ChatMessage, type ContentPart } from "./ai";
-import { isOpenNow } from "./agent-settings";
+import { bookingLinkContext, isOpenNow } from "./agent-settings";
 import { incAiCount, resetAiCounter, setChatAgent, setDraft, setFollowupStage, setPendingReply, updateChat } from "./db";
 import { notifyHandoff } from "./alerts";
 import { checkPromise } from "./promises";
@@ -753,7 +753,7 @@ function systemPromptFor(jid: string, agent: Agent | null): string {
   // Sur tous les canaux : les campagnes de CET agent (offre, contenus publiés) et son catalogue produits.
   const marketing = agentMarketingContext(agent.id, recent);
   // Rendez-vous : types proposés, prochains créneaux libres, rendez-vous déjà pris par ce contact.
-  const booking = agent.settings.capabilities.bookAppointments ? bookingContext(jid) : "";
+  const booking = agent.settings.capabilities.bookAppointments ? bookingContext(jid) : bookingLinkContext(agent.settings);
   return [prompt, marketing, booking].filter(Boolean).join("\n\n");
 }
 

@@ -234,9 +234,6 @@ export function CapabilitiesTab({ settings: s, update }: TabProps) {
       <Card title="Outils connectés (serveurs MCP)" description="Outils externes que l'IA peut utiliser.">
         <Empty icon="server" title="Aucun serveur MCP pour le moment" text="Bientôt : branche des serveurs MCP dans les Paramètres, puis active-les ici." />
       </Card>
-      <Card title="Réservations" description="Permettre à l'agent de prendre des rendez-vous selon tes disponibilités.">
-        <Soon>Autoriser cet agent à réserver des rendez-vous</Soon>
-      </Card>
       <Card title="Clôture des conversations" description="Comment l'IA termine une conversation.">
         <ToggleRow
           title="Vérification finale avant clôture"
@@ -276,6 +273,18 @@ export function CapabilitiesTab({ settings: s, update }: TabProps) {
           checked={s.capabilities.bookAppointments}
           onChange={(v) => cap("bookAppointments", v)}
         />
+        <div className="mt-3">
+          <Field label="Lien de réservation (Calendly, Cal.com…)" hint="Quand l'interrupteur ci-dessus est désactivé, l'IA partage ce lien au contact qui veut un rendez-vous.">
+            <input
+              type="url"
+              value={s.bookingLink}
+              maxLength={300}
+              placeholder="https://calendly.com/ton-nom"
+              onChange={(e) => update((x) => ({ ...x, bookingLink: e.target.value }))}
+              className={inputClass}
+            />
+          </Field>
+        </div>
       </Card>
       <Card title="Passage à un humain" description="Quand l'IA doit laisser la main à ton équipe.">
         <ToggleRow

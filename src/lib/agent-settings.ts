@@ -37,6 +37,7 @@ export type AgentSettings = {
   tagRules: TagRule[];
   followups: { enabled: boolean; cycles: FollowupCycle[] };
   entryRules: EntryRule[];
+  bookingLink: string; // lien de réservation externe (Calendly, Cal.com…), partagé quand la prise de RDV par l'IA est désactivée
   functionIds: number[]; // fonctions personnalisées que l'IA de cet agent peut appeler
 };
 
@@ -72,8 +73,28 @@ export const DEFAULT_SETTINGS: AgentSettings = {
     ],
   },
   entryRules: [{ id: "default", kind: "default", keywords: "", enabled: true }],
+  bookingLink: "",
   functionIds: [],
 };
+
+/** Garde uniquement une adresse http(s) valide (300 caractères max) ; sinon chaîne vide. */
+export function cleanBookingLink(v: unknown): string {
+  if (typeof v !== "string") return "";
+  const link = v.trim().slice(0, 300);
+  try {
+    const u = new URL(link);
+    return u.protocol === "http:" || u.protocol === "https:" ? link : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Phrase ajoutée à la consigne quand un lien de réservation est réglé et que l'IA ne réserve pas elle-même. */
+export function bookingLinkContext(s: AgentSettings): string {
+  const link = cleanBookingLink(s.bookingLink);
+  if (!link || s.capabilities.bookAppointments) return "";
+  return `Quand le contact veut un rendez-vous, partage ce lien : ${link}`;
+}
 
 /** Complète des réglages partiels (anciennes versions) avec les valeurs par défaut. */
 export function withDefaults(raw: unknown): AgentSettings {
@@ -89,6 +110,7 @@ export function withDefaults(raw: unknown): AgentSettings {
     followups: { ...d.followups, ...s.followups, cycles: s.followups?.cycles?.length ? s.followups.cycles : d.followups.cycles },
     tagRules: Array.isArray(s.tagRules) ? s.tagRules : [],
     entryRules: Array.isArray(s.entryRules) && s.entryRules.length ? s.entryRules : d.entryRules,
+    bookingLink: cleanBookingLink(s.bookingLink),
     functionIds: Array.isArray(s.functionIds) ? s.functionIds.map(Number).filter((n) => Number.isInteger(n) && n > 0) : [],
   };
 }

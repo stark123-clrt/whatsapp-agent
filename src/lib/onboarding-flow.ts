@@ -16,13 +16,35 @@ export const STEPS: StepId[] = [
 export type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type OnboardingAnswers = {
   sector?: Sector; starter?: Starter; mission?: Mission; booking?: Booking; bookingLink?: string;
-  timezone?: string; days?: Record<Day, { on: boolean; start: string; end: string }>;
+  timezone?: string; days?: Days;
   channelsToday?: string[]; volume?: Volume; agency?: boolean; alertPhone?: string;
   eventTypeId?: number; // type de rendez-vous déjà créé par l'assistant
 };
 export type OnboardingState = {
   agentId: number | null; step: StepId; answers: OnboardingAnswers; done: boolean; dismissed: boolean;
 };
+
+export type DayHours = { on: boolean; start: string; end: string };
+export type Days = Record<Day, DayHours>;
+
+/** Les jours dans l'ordre de la semaine, avec leur nom en minuscules (milieu de phrase). */
+export const DAY_NAMES: [Day, string][] = [
+  ["mon", "lundi"], ["tue", "mardi"], ["wed", "mercredi"], ["thu", "jeudi"], ["fri", "vendredi"], ["sat", "samedi"], ["sun", "dimanche"],
+];
+const OPEN: DayHours = { on: true, start: "09:00", end: "18:00" };
+const CLOSED: DayHours = { on: false, start: "09:00", end: "18:00" };
+/** Disponibilités par défaut : du lundi au vendredi, 09:00–18:00. */
+export const DEFAULT_DAYS: Days = { mon: OPEN, tue: OPEN, wed: OPEN, thu: OPEN, fri: OPEN, sat: CLOSED, sun: CLOSED };
+
+/** Jour ouvert dont l'heure de fin n'est pas après l'heure de début (heures « HH:MM »). */
+export function badHours(v: DayHours): boolean {
+  return v.on && v.end <= v.start;
+}
+
+/** Lien de réservation utilisable : une adresse web complète, en http(s). */
+export function isBookingLink(link: string): boolean {
+  return /^https?:\/\/\S+\.\S+/i.test(link.trim());
+}
 
 export const MISSIONS: Record<Mission, { starter: Starter; soon?: boolean }> = {
   support: { starter: "customer" },
@@ -68,7 +90,14 @@ export function blockedReason(
     case "booking":
       if (!a.booking) return "Choisis comment gérer les rendez-vous pour continuer.";
       if (a.booking === "link" && !a.bookingLink?.trim()) return "Colle ton lien de réservation pour continuer.";
+      if (a.booking === "link" && !isBookingLink(a.bookingLink ?? "")) return "Colle un lien qui commence par https://";
       return null;
+    case "availability": {
+      const days = a.days ?? DEFAULT_DAYS;
+      if (DAY_NAMES.every(([d]) => !days[d]?.on)) return "Ouvre au moins un jour pour continuer.";
+      const bad = DAY_NAMES.find(([d]) => days[d] && badHours(days[d]));
+      return bad ? `Vérifie les horaires de ${bad[1]} : la fin doit être après le début.` : null;
+    }
     case "website":
       if (ctx.agentId === null) return "Ton assistant n'est pas encore créé. Reviens un instant en arrière.";
       if (ctx.sourcesPicked < 1) return "Choisis au moins une source pour continuer.";

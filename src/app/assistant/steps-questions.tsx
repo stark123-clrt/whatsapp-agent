@@ -1,7 +1,20 @@
 "use client";
 
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
-import { MISSIONS, type Booking, type Day, type Mission, type OnboardingAnswers, type Sector, type Starter, type Volume } from "@/lib/onboarding-flow";
+import {
+  DAY_NAMES,
+  DEFAULT_DAYS,
+  MISSIONS,
+  badHours,
+  isBookingLink,
+  type Booking,
+  type Day,
+  type DayHours,
+  type Mission,
+  type Sector,
+  type Starter,
+  type Volume,
+} from "@/lib/onboarding-flow";
 import { Toggle } from "../agents/[id]/ui";
 import { Icon, type IconName } from "../icons";
 import { GoogleCalendarCard } from "../rendez-vous/google-calendar-card";
@@ -147,7 +160,7 @@ const BOOKINGS: { id: Booking; icon: IconName; title: string; text: string }[] =
 export function BookingStep({ state, set }: StepProps) {
   const { booking, bookingLink = "" } = state.answers;
   const link = bookingLink.trim();
-  const looksWrong = link !== "" && !/^https?:\/\/\S+\.\S+/i.test(link);
+  const looksWrong = link !== "" && !isBookingLink(link);
   return (
     <>
       <StepTitle title="Comment gères-tu les rendez-vous ?" subtitle="Tu pourras changer ce choix plus tard dans les réglages de l'agent." />
@@ -227,19 +240,8 @@ const TIMEZONES: [string, string][] = [
 ];
 
 const DEFAULT_TZ = "Europe/Paris";
-const DAYS: [Day, string][] = [
-  ["mon", "Lundi"],
-  ["tue", "Mardi"],
-  ["wed", "Mercredi"],
-  ["thu", "Jeudi"],
-  ["fri", "Vendredi"],
-  ["sat", "Samedi"],
-  ["sun", "Dimanche"],
-];
-type Days = NonNullable<OnboardingAnswers["days"]>;
-const open = { on: true, start: "09:00", end: "18:00" };
-const closed = { on: false, start: "09:00", end: "18:00" };
-const DEFAULT_DAYS: Days = { mon: open, tue: open, wed: open, thu: open, fri: open, sat: closed, sun: closed };
+// Les noms des jours viennent de onboarding-flow (en minuscules) : majuscule pour l'affichage.
+const DAYS = DAY_NAMES.map(([d, name]) => [d, name[0].toUpperCase() + name.slice(1)] as const);
 
 export function AvailabilityStep({ state, set }: StepProps) {
   const { timezone } = state.answers;
@@ -251,9 +253,8 @@ export function AvailabilityStep({ state, set }: StepProps) {
     if (!state.answers.days) set("days", DEFAULT_DAYS);
   }, [state.answers.timezone, state.answers.days, set]);
 
-  const update = (d: Day, patch: Partial<Days[Day]>) => set("days", { ...days, [d]: { ...days[d], ...patch } });
+  const update = (d: Day, patch: Partial<DayHours>) => set("days", { ...days, [d]: { ...days[d], ...patch } });
   const zones = timezone && !TIMEZONES.some(([id]) => id === timezone) ? [[timezone, timezone] as [string, string], ...TIMEZONES] : TIMEZONES;
-  const noneOpen = DAYS.every(([d]) => !days[d].on);
 
   return (
     <>
@@ -276,7 +277,7 @@ export function AvailabilityStep({ state, set }: StepProps) {
         <div className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
           {DAYS.map(([d, label]) => {
             const v = days[d];
-            const bad = v.on && v.end <= v.start;
+            const bad = badHours(v);
             return (
               <div key={d} className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -311,7 +312,6 @@ export function AvailabilityStep({ state, set }: StepProps) {
             );
           })}
         </div>
-        {noneOpen && <p className="mt-2 text-xs text-amber-700">Aucun jour ouvert : ton agent ne pourra proposer aucun créneau.</p>}
       </Section>
     </>
   );
@@ -417,18 +417,15 @@ export function ContactsStep({ state, next }: StepProps) {
       </Section>
 
       <Section title="Importer une liste">
-        <div className="flex items-center gap-3.5 rounded-lg border border-zinc-200 bg-zinc-50 p-4" aria-disabled="true">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
-            <Icon name="file" size={20} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="text-[15px] font-medium text-zinc-400">Importer un fichier CSV</span>
-              <span className="rounded-lg bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-500">Bientôt</span>
-            </span>
-            <span className="mt-0.5 block text-sm text-zinc-400">Ajoute toute ta liste de contacts en une fois.</span>
-          </span>
-        </div>
+        <ChoiceCard
+          icon="file"
+          title="Importer un fichier CSV"
+          text="Ajoute toute ta liste de contacts en une fois."
+          soon
+          disabled="L'import arrive bientôt dans Stark. En attendant, ajoute tes contacts un par un."
+          active={false}
+          onClick={noop}
+        />
       </Section>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">

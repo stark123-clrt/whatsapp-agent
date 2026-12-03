@@ -8,6 +8,9 @@ import {
   briefFor,
   channelOwners,
   weeklyFrom,
+  badHours,
+  isBookingLink,
+  DEFAULT_DAYS,
   type Day,
 } from "./onboarding-flow.ts";
 
@@ -82,4 +85,25 @@ test("weeklyFrom", () => {
   const w = weeklyFrom(days);
   assert.deepEqual(w["1"], [["09:00", "18:00"]]);
   assert.deepEqual(w["0"], []);
+});
+
+test("blockedReason: lien de réservation qui n'est pas un lien web", () => {
+  assert.equal(blockedReason("booking", { booking: "link", bookingLink: "calendly.com/moi" }, ctx), "Colle un lien qui commence par https://");
+  assert.equal(blockedReason("booking", { booking: "link", bookingLink: "  http://cal.com/x " }, ctx), null);
+  assert.equal(isBookingLink("https://cal.com/x"), true);
+  assert.equal(isBookingLink("cal.com/x"), false);
+});
+
+test("blockedReason: disponibilités", () => {
+  // Sans jours enregistrés : les valeurs par défaut, donc pas bloqué.
+  assert.equal(blockedReason("availability", {}, ctx), null);
+  assert.equal(blockedReason("availability", { days: DEFAULT_DAYS }, ctx), null);
+  const off = Object.fromEntries(Object.entries(DEFAULT_DAYS).map(([d, v]) => [d, { ...v, on: false }])) as typeof DEFAULT_DAYS;
+  assert.equal(blockedReason("availability", { days: off }, ctx), "Ouvre au moins un jour pour continuer.");
+  const wrong = { ...DEFAULT_DAYS, tue: { on: true, start: "18:00", end: "09:00" } };
+  assert.equal(blockedReason("availability", { days: wrong }, ctx), "Vérifie les horaires de mardi : la fin doit être après le début.");
+  // Un jour fermé avec des heures incohérentes ne bloque pas.
+  assert.equal(blockedReason("availability", { days: { ...DEFAULT_DAYS, sun: { on: false, start: "18:00", end: "09:00" } } }, ctx), null);
+  assert.equal(badHours({ on: true, start: "10:00", end: "10:00" }), true);
+  assert.equal(badHours({ on: false, start: "10:00", end: "10:00" }), false);
 });

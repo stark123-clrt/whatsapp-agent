@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { originOf, rememberOrigin } from "@/lib/auth";
 import { googleProfile } from "@/lib/google-auth";
+import { safeNextPath } from "@/lib/safe-next";
 import { createSession, isSecure, sessionCookie } from "@/lib/session";
 import { createFirstAdminGoogle, loginWithGoogle, sessionVersion, userCount } from "@/lib/users";
 
@@ -17,8 +18,7 @@ export async function GET(req: NextRequest) {
     const user = setup === "1" && userCount() === 0 ? await createFirstAdminGoogle(profile) : await loginWithGoogle(profile);
     rememberOrigin(req); // adresse publique de l'appli, pour les liens des e-mails et alertes
     const value = await createSession(user.id, sessionVersion(user.id) ?? 1);
-    const target = decodeURIComponent(next || "/");
-    const headers = new Headers({ Location: `${origin}${target.startsWith("/") && !target.startsWith("//") ? target : "/"}` });
+    const headers = new Headers({ Location: `${origin}${safeNextPath(decodeURIComponent(next || "/"))}` });
     headers.append("Set-Cookie", sessionCookie(value, isSecure(req)));
     headers.append("Set-Cookie", "g_state=; Path=/api/auth/google; Max-Age=0");
     return new Response(null, { status: 302, headers });

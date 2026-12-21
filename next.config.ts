@@ -10,6 +10,29 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "*": ["data/**", ".wa-auth/**", ".env*", ".git/**", "**/*.db", "**/*.db-*"],
   },
+  // Ne pas annoncer « Next.js » dans les réponses (aide un attaquant à cibler les failles connues).
+  poweredByHeader: false,
+  async headers() {
+    const common = [
+      // HTTPS obligatoire pendant 1 an, sous-domaines compris (le site n'est jamais servi en clair).
+      { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), geolocation=(), payment=()" },
+    ];
+    return [
+      { source: "/(.*)", headers: common },
+      // Anti-clickjacking : l'appli et la connexion ne s'affichent pas dans un cadre d'un autre site.
+      // Exceptions : le chat du widget (/w/…) et la page de réservation (/r/…), faits pour être intégrés aux sites des clients.
+      {
+        source: "/((?!w/|r/).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

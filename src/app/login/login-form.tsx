@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { safeNextPath } from "@/lib/safe-next";
 
 type Config = { needsSetup: boolean; setupCodeRequired: boolean; google: boolean };
 
@@ -74,10 +75,7 @@ export function LoginForm() {
   const [setupCode, setSetupCode] = useState("");
   const [error, setError] = useState<string | null>(params.get("error"));
   const [busy, setBusy] = useState(false);
-  const next = (() => {
-    const n = params.get("next");
-    return n && n.startsWith("/") && !n.startsWith("//") ? n : "/";
-  })();
+  const next = safeNextPath(params.get("next"));
 
   useEffect(() => {
     const t = setTimeout(async () => {

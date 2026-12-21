@@ -2,12 +2,13 @@ import { randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { originOf } from "@/lib/auth";
 import { googleAuthUrl, googleEnabled } from "@/lib/google-auth";
+import { safeNextPath } from "@/lib/safe-next";
 import { isSecure } from "@/lib/session";
 import { setupCodeOk, userCount } from "@/lib/users";
 
 function start(req: NextRequest, next: string, setup: boolean) {
   const state = randomBytes(16).toString("base64url");
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = safeNextPath(next);
   const redirectUri = `${originOf(req)}/api/auth/google/callback`;
   const cookie = [`g_state=${state}|${encodeURIComponent(safeNext)}|${setup ? 1 : 0}`, "Path=/api/auth/google", "HttpOnly", "SameSite=Lax", "Max-Age=600", isSecure(req) ? "Secure" : ""]
     .filter(Boolean)

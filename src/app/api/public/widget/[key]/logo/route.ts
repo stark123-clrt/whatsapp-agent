@@ -12,5 +12,13 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/public/widg
   if (!data || !file) return new Response("Introuvable", { status: 404 });
   const ext = path.extname(file).slice(1);
   const type = ext === "svg" ? "image/svg+xml" : ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
-  return new Response(new Uint8Array(data), { headers: { "Content-Type": type, "Cache-Control": "public, max-age=3600" } });
+  // Un SVG peut contenir du script : servi « en bac à sable », il ne peut rien exécuter sur notre domaine.
+  return new Response(new Uint8Array(data), {
+    headers: {
+      "Content-Type": type,
+      "Cache-Control": "public, max-age=3600",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    },
+  });
 }

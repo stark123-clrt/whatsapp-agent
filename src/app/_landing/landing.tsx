@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "../icons";
+import { RevealOnScroll } from "./reveal";
+
+/** Délai d'apparition (en ms) pour décaler les éléments les uns après les autres. */
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 /**
  * Page de présentation de starkhub.tech, montrée aux visiteurs non connectés.
  * Mise en page reprise du template Envato « Cloudly » (licence Elements, projet starkhub.tech),
  * refaite en Tailwind aux couleurs de Stark. Couleurs en dur : la page ne suit pas le mode sombre de l'appli.
  */
+
+const HEADLINE = "Répondez à tous vos clients WhatsApp et Instagram, même la nuit.";
 
 const NAV = [
   { href: "#fonctionnalites", label: "Fonctionnalités" },
@@ -68,9 +74,9 @@ const FAQ = [
   },
 ];
 
-function Check({ children }: { children: React.ReactNode }) {
+function Check({ children, d = 0 }: { children: React.ReactNode; d?: number }) {
   return (
-    <li className="flex gap-3">
+    <li data-reveal style={delay(d)} className="flex gap-3">
       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#007d88] text-white">
         <Icon name="check" size={12} />
       </span>
@@ -80,10 +86,10 @@ function Check({ children }: { children: React.ReactNode }) {
 }
 
 /** Bulle de conversation pour les aperçus de la messagerie. */
-function Bubble({ from, children, meta }: { from: "client" | "agent" | "human"; children: React.ReactNode; meta: string }) {
+function Bubble({ from, children, meta, d = 0 }: { from: "client" | "agent" | "human"; children: React.ReactNode; meta: string; d?: number }) {
   const mine = from !== "client";
   return (
-    <div className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+    <div data-reveal={mine ? "right" : "left"} style={delay(d)} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
       <div
         className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-snug ${
           mine ? "rounded-br-md bg-[#007d88] text-white" : "rounded-bl-md bg-zinc-100 text-zinc-800"
@@ -109,17 +115,21 @@ function ConversationPreview() {
         <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-700">Humain demandé</span>
       </div>
       <div className="space-y-3 px-5 py-5">
-        <Bubble from="client" meta="22:41">Bonjour, la robe en lin existe en taille M ?</Bubble>
-        <Bubble from="agent" meta="Agent · 22:41">
+        <Bubble from="client" meta="22:41" d={300}>
+          Bonjour, la robe en lin existe en taille M ?
+        </Bubble>
+        <Bubble from="agent" meta="Agent · 22:41" d={900}>
           Bonsoir Sarah ! Oui, il reste 3 robes en M, en beige et en vert sauge. Voulez-vous le lien pour commander ?
         </Bubble>
-        <Bubble from="client" meta="22:43">Je préfère parler à quelqu&apos;un pour un échange.</Bubble>
-        <div className="flex items-center gap-2 py-1 text-[11px] text-zinc-400">
+        <Bubble from="client" meta="22:43" d={1500}>
+          Je préfère parler à quelqu&apos;un pour un échange.
+        </Bubble>
+        <div data-reveal style={delay(2000)} className="flex items-center gap-2 py-1 text-[11px] text-zinc-400">
           <span className="h-px flex-1 bg-zinc-100" />
           L&apos;agent passe la main à l&apos;équipe
           <span className="h-px flex-1 bg-zinc-100" />
         </div>
-        <Bubble from="human" meta="Camille · 08:12">Bonjour Sarah, je m&apos;en occupe : quel article souhaitez-vous échanger ?</Bubble>
+        <Bubble from="human" meta="Camille · 08:12" d={2500}>Bonjour Sarah, je m&apos;en occupe : quel article souhaitez-vous échanger ?</Bubble>
       </div>
     </div>
   );
@@ -152,7 +162,7 @@ function BroadcastPreview() {
               <span className="font-medium text-zinc-800">{value}</span>
             </div>
             <div className="mt-1.5 h-1.5 rounded-full bg-zinc-100">
-              <div className="h-full rounded-full bg-[#007d88]" style={{ width: `${pct}%` }} />
+              <div data-bar className="h-full rounded-full bg-[#007d88]" style={{ width: `${pct}%`, "--w": `${pct}%` } as React.CSSProperties} />
             </div>
           </div>
         ))}
@@ -224,13 +234,22 @@ function Feature({
 }) {
   return (
     <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-      <div className={reverse ? "lg:order-2" : ""}>{preview}</div>
+      {/* Le visuel arrive sur le côté puis flotte doucement (float-bob-y du template). */}
+      <div data-reveal={reverse ? "right" : "left"} className={reverse ? "lg:order-2" : ""}>
+        <div className="float-bob-y">{preview}</div>
+      </div>
       <div className={reverse ? "lg:order-1" : ""}>
-        <h3 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-[2.1rem] sm:leading-tight">{title}</h3>
-        <p className="mt-4 text-lg leading-relaxed text-zinc-600">{text}</p>
+        <h3 data-reveal className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-[2.1rem] sm:leading-tight">
+          {title}
+        </h3>
+        <p data-reveal style={delay(150)} className="mt-4 text-lg leading-relaxed text-zinc-600">
+          {text}
+        </p>
         <ul className="mt-7 space-y-3.5">
-          {points.map((p) => (
-            <Check key={p}>{p}</Check>
+          {points.map((p, i) => (
+            <Check key={p} d={300 + i * 150}>
+              {p}
+            </Check>
           ))}
         </ul>
       </div>
@@ -241,20 +260,25 @@ function Feature({
 export function Landing() {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto scroll-smooth bg-white text-zinc-900">
-      {/* Toujours en clair, même si le navigateur a gardé le mode sombre de l'appli. */}
-      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.removeAttribute("data-theme")` }} />
+      {/* Toujours en clair, même si le navigateur a gardé le mode sombre de l'appli ; active les animations d'apparition. */}
+      <script
+        dangerouslySetInnerHTML={{ __html: `document.documentElement.removeAttribute("data-theme");document.documentElement.classList.add("reveal-ready")` }}
+      />
+      <RevealOnScroll />
       {/* Bandeau sarcelle : en-tête et accroche */}
       <div className="relative overflow-hidden rounded-b-[2.5rem] bg-[#007d88] pb-[18rem] sm:pb-[26rem] lg:pb-[30rem]">
         <div
           aria-hidden
-          className="absolute inset-0 opacity-[0.12]"
+          className="hero-grid absolute inset-0 opacity-[0.12]"
           style={{
             backgroundImage: "linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px)",
             backgroundSize: "56px 56px",
             maskImage: "radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%)",
           }}
         />
-        <header className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+        {/* Halo lumineux qui respire lentement derrière le titre */}
+        <div aria-hidden className="pointer-events-none absolute top-24 left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-white/10 blur-3xl" />
+        <header className="hero-header relative mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white">
               <Image src="/brand/symbol.png" alt="" width={26} height={26} className="h-6 w-auto" priority />
@@ -274,20 +298,28 @@ export function Landing() {
         </header>
 
         <section className="relative mx-auto max-w-4xl px-6 pt-14 text-center sm:pt-20">
-          <h1 className="text-4xl leading-[1.1] font-bold tracking-tight text-white sm:text-6xl">
-            Répondez à tous vos clients WhatsApp et Instagram, même la nuit.
+          <h1 className="text-4xl leading-[1.1] font-bold tracking-tight text-white sm:text-6xl" aria-label={HEADLINE}>
+            {HEADLINE.split(" ").map((w, i) => (
+              <span key={i} aria-hidden>
+                <span className="hero-word" style={delay(250 + i * 70)}>
+                  {w}
+                </span>{" "}
+              </span>
+            ))}
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
+          <p className="hero-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/80" style={delay(1000)}>
             Stark réunit WhatsApp, Instagram et le chat de votre site dans une seule messagerie. Un agent formé sur votre entreprise répond en quelques
             secondes, et vous reprenez la main quand vous voulez.
           </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <div className="hero-up mt-9 flex flex-wrap justify-center gap-3" style={delay(1200)}>
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#00646d] shadow-sm transition hover:bg-[#e6f2f3]"
+              className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#00646d] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#e6f2f3] hover:shadow-lg"
             >
               Accéder à mon espace
-              <span aria-hidden>→</span>
+              <span aria-hidden className="transition group-hover:translate-x-1">
+                →
+              </span>
             </Link>
             <a
               href="#fonctionnalites"
@@ -301,7 +333,15 @@ export function Landing() {
 
       {/* Capture du produit, à cheval sur le bandeau */}
       <div className="relative mx-auto -mt-[16rem] max-w-6xl px-4 sm:-mt-[24rem] sm:px-6 lg:-mt-[28rem]">
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_40px_100px_-40px_rgba(0,40,45,0.55)]">
+        <div
+          className="hero-shot relative overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_40px_100px_-40px_rgba(0,40,45,0.55)]"
+          style={delay(1350)}
+        >
+          <span
+            aria-hidden
+            className="hero-shine pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+            style={delay(2600)}
+          />
           <div className="flex items-center gap-2 border-b border-zinc-100 bg-zinc-50 px-4 py-3">
             <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
             <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
@@ -321,10 +361,17 @@ export function Landing() {
 
       {/* Canaux */}
       <section className="mx-auto max-w-6xl px-6 pt-16 pb-4">
-        <p className="text-center text-sm font-medium text-zinc-500">Vos clients écrivent où ils veulent, vous répondez au même endroit</p>
+        <p data-reveal className="text-center text-sm font-medium text-zinc-500">
+          Vos clients écrivent où ils veulent, vous répondez au même endroit
+        </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-          {CHANNELS.map((c) => (
-            <span key={c.label} className="flex items-center gap-2.5 text-lg font-semibold text-zinc-400">
+          {CHANNELS.map((c, i) => (
+            <span
+              key={c.label}
+              data-reveal
+              style={delay(150 + i * 120)}
+              className="flex items-center gap-2.5 text-lg font-semibold text-zinc-400 transition-colors hover:text-[#007d88]"
+            >
               <Icon name={c.icon} size={22} />
               {c.label}
             </span>
@@ -349,14 +396,19 @@ export function Landing() {
       {/* Ce que fait Stark */}
       <section id="fonctionnalites" className="scroll-mt-6 bg-[#f4f8f8] py-24">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="mx-auto max-w-2xl text-center">
+          <div data-reveal className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Tout ce qu&apos;il faut pour répondre, vendre et fidéliser</h2>
             <p className="mt-4 text-lg text-zinc-600">Trois outils qui travaillent ensemble, branchés sur vos canaux.</p>
           </div>
           <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {OFFERS.map((o) => (
-              <div key={o.title} className="rounded-2xl bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#007d88] text-white">
+            {OFFERS.map((o, i) => (
+              <div
+                key={o.title}
+                data-reveal
+                style={delay(i * 160)}
+                className="group rounded-2xl bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70 transition-shadow duration-300 hover:shadow-[0_24px_50px_-24px_rgba(0,70,77,0.35)]"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#007d88] text-white transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-6deg]">
                   <Icon name={o.icon} size={22} />
                 </span>
                 <h3 className="mt-6 text-lg font-semibold">{o.title}</h3>
@@ -369,14 +421,14 @@ export function Landing() {
 
       {/* Fonctionnement */}
       <section id="fonctionnement" className="scroll-mt-6 px-4 py-24 sm:px-6">
-        <div className="mx-auto max-w-6xl rounded-[2rem] bg-[#0b2326] px-6 py-16 text-white sm:px-12 sm:py-20">
-          <div className="mx-auto max-w-2xl text-center">
+        <div data-reveal="zoom" className="mx-auto max-w-6xl rounded-[2rem] bg-[#0b2326] px-6 py-16 text-white sm:px-12 sm:py-20">
+          <div data-reveal style={delay(200)} className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Opérationnel en une après-midi</h2>
             <p className="mt-4 text-lg text-white/70">Pas de projet informatique : l&apos;assistant vous guide du premier canal au premier client servi.</p>
           </div>
           <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map((s) => (
-              <div key={s.n} className="border-t border-white/15 pt-6">
+            {STEPS.map((s, i) => (
+              <div key={s.n} data-reveal style={delay(400 + i * 180)} className="border-t border-white/15 pt-6">
                 <span className="text-sm font-semibold text-[#74bcc3]">Étape {s.n}</span>
                 <h3 className="mt-3 text-xl font-semibold">{s.title}</h3>
                 <p className="mt-2 leading-relaxed text-white/70">{s.text}</p>
@@ -414,11 +466,11 @@ export function Landing() {
       {/* Questions */}
       <section id="faq" className="scroll-mt-6 bg-[#f4f8f8] py-24">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.6fr]">
-          <div>
+          <div data-reveal="left">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Questions fréquentes</h2>
             <p className="mt-4 text-lg text-zinc-600">Ce que les commerçants nous demandent le plus souvent.</p>
           </div>
-          <div className="divide-y divide-zinc-200 rounded-2xl bg-white px-6 ring-1 ring-zinc-200/70">
+          <div data-reveal style={delay(200)} className="divide-y divide-zinc-200 rounded-2xl bg-white px-6 ring-1 ring-zinc-200/70">
             {FAQ.map((f) => (
               <details key={f.q} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-zinc-900">
@@ -436,7 +488,10 @@ export function Landing() {
 
       {/* Appel à l'action */}
       <section className="px-4 py-24 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 rounded-[2rem] bg-[#007d88] px-8 py-14 text-white sm:px-14 lg:flex-row lg:items-center">
+        <div
+          data-reveal="zoom"
+          className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 rounded-[2rem] bg-[#007d88] px-8 py-14 text-white sm:px-14 lg:flex-row lg:items-center"
+        >
           <div className="max-w-2xl">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Prêt à ne plus laisser un message sans réponse ?</h2>
             <p className="mt-3 text-lg text-white/80">Stark Marketing est ouvert sur invitation pendant la phase pilote.</p>

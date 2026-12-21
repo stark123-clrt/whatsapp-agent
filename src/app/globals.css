@@ -172,3 +172,176 @@ body {
 *::-webkit-scrollbar {
   display: none;
 }
+
+/*
+ * Page d'accueil : apparitions au défilement (voir _landing/reveal.tsx) et éléments flottants,
+ * repris des animations du template Cloudly (fadeInUp, float-bob-y, img-custom-anim).
+ * Les éléments ne sont cachés que si le script de la page a posé .reveal-ready (sinon tout reste visible).
+ */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal-ready [data-reveal="left"] {
+  transform: translateX(-48px);
+}
+.reveal-ready [data-reveal="right"] {
+  transform: translateX(48px);
+}
+.reveal-ready [data-reveal="zoom"] {
+  transform: translateY(48px) scale(0.96);
+}
+/* Dévoilement de bas en haut, comme les images du template. */
+.reveal-ready [data-reveal="unveil"] {
+  transform: translateY(24px);
+  clip-path: inset(0 0 100% 0 round 1rem);
+}
+.reveal-ready [data-reveal].is-shown {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0 round 1rem);
+}
+
+/* Barres de progression qui se remplissent à l'apparition. */
+.reveal-ready [data-bar] {
+  width: 0 !important;
+  transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+.reveal-ready .is-shown [data-bar] {
+  width: var(--w) !important;
+}
+
+@keyframes float-bob-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.float-bob-y {
+  animation: float-bob-y 5s ease-in-out infinite;
+}
+
+/*
+ * Ouverture de la page d'accueil, jouée une fois au chargement (sans attendre le défilement) :
+ * en-tête qui descend, titre mot par mot (montée + flou qui se dissipe), texte et boutons,
+ * puis la capture du produit qui se redresse en perspective. La grille du fond glisse lentement.
+ */
+@keyframes hero-header {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes hero-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(2deg);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes hero-up {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes hero-shot {
+  from {
+    opacity: 0;
+    transform: perspective(1800px) translateY(120px) rotateX(24deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1800px) translateY(0) rotateX(0) scale(1);
+  }
+}
+@keyframes hero-shine {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+@keyframes hero-grid {
+  from {
+    opacity: 0;
+    background-position: 0 0;
+  }
+  10% {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.12;
+    background-position: 0 56px;
+  }
+}
+.hero-header {
+  animation: hero-header 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-word {
+  display: inline-block;
+  opacity: 0;
+  animation: hero-word 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+.hero-up {
+  animation: hero-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hero-shot {
+  transform-origin: 50% 0;
+  animation: hero-shot 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+/* Reflet lumineux qui traverse la capture une fois, à la fin de son arrivée. */
+.hero-shine {
+  animation: hero-shine 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hero-grid {
+  animation: hero-grid 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-header,
+  .hero-word,
+  .hero-up,
+  .hero-shot,
+  .hero-grid {
+    animation: none;
+    opacity: 1;
+  }
+  .hero-grid {
+    opacity: 0.12;
+  }
+  .hero-shine {
+    display: none;
+  }
+  .reveal-ready [data-reveal],
+  .reveal-ready [data-bar] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+  .reveal-ready [data-bar] {
+    width: var(--w) !important;
+  }
+  .float-bob-y {
+    animation: none;
+  }
+}

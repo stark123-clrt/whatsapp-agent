@@ -12,6 +12,18 @@ const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
  * refaite en Tailwind aux couleurs de Stark. Couleurs en dur : la page ne suit pas le mode sombre de l'appli.
  */
 
+/**
+ * Lancé dès que la page arrive : toujours en clair, animations d'apparition prêtes, et écran de chargement.
+ * L'écran reste au moins 1,6 s (le temps de voir les lettres tourner), part au chargement complet de la page,
+ * et au plus tard après 5 s. L'état passe par <html data-preloader> : React ne touche pas à cet attribut.
+ */
+const PAGE_SCRIPT = `(function(){var d=document.documentElement;d.removeAttribute("data-theme");d.classList.add("reveal-ready");
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+d.setAttribute("data-preloader","on");var t0=Date.now(),ended=false;
+function end(){if(ended)return;ended=true;d.setAttribute("data-preloader","loaded");setTimeout(function(){d.setAttribute("data-preloader","gone")},1100)}
+function ready(){setTimeout(end,Math.max(0,1600-(Date.now()-t0)))}
+if(document.readyState==="complete")ready();else addEventListener("load",ready);setTimeout(end,5000)})()`;
+
 const HEADLINE = "Répondez à tous vos clients WhatsApp et Instagram, même la nuit.";
 
 const NAV = [
@@ -261,10 +273,28 @@ export function Landing() {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto scroll-smooth bg-white text-zinc-900">
       {/* Toujours en clair, même si le navigateur a gardé le mode sombre de l'appli ; active les animations d'apparition. */}
-      <script
-        dangerouslySetInnerHTML={{ __html: `document.documentElement.removeAttribute("data-theme");document.documentElement.classList.add("reveal-ready")` }}
-      />
+      <script dangerouslySetInnerHTML={{ __html: PAGE_SCRIPT }} />
       <RevealOnScroll />
+      {/* Écran de chargement (template Cloudly) ; affiché seulement si le script ci-dessus a tourné. */}
+      <div className="preloader" aria-hidden>
+        <div className="preloader-content">
+          <div className="preloader-spinner" />
+          <div className="preloader-letters">
+            {"STARK".split("").map((l, i) => (
+              <span key={i} className="preloader-letter" data-letter={l} style={delay(i * 200)}>
+                {l}
+              </span>
+            ))}
+          </div>
+          <p className="preloader-caption">Chargement</p>
+        </div>
+        <div className="preloader-panels">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
       {/* Bandeau sarcelle : en-tête et accroche */}
       <div className="relative overflow-hidden rounded-b-[2.5rem] bg-[#007d88] pb-[18rem] sm:pb-[26rem] lg:pb-[30rem]">
         <div

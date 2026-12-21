@@ -316,6 +316,126 @@ body {
   animation: hero-grid 14s linear infinite;
 }
 
+/*
+ * Écran de chargement de la page d'accueil, repris du template Cloudly : cercle qui tourne,
+ * lettres « STARK » qui pivotent l'une après l'autre, « Chargement », puis quatre volets qui s'effacent.
+ * Piloté par l'attribut data-preloader de <html> (posé par le script de la page) :
+ * absent = jamais affiché (sans JavaScript) ; « on » = affiché ; « loaded » = sortie ; « gone » = caché.
+ * Tant qu'il est affiché, l'animation d'ouverture attend.
+ */
+.preloader {
+  display: none;
+}
+html[data-preloader="on"] .preloader,
+html[data-preloader="loaded"] .preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+.preloader-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  transition: opacity 0.3s ease-out;
+}
+.preloader-spinner {
+  width: 9em;
+  height: 9em;
+  margin: 0 auto 3em;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 0, 0, 0.12);
+  border-top-color: #007d88;
+  animation: preloader-spin 1s linear infinite;
+}
+.preloader-letters {
+  font-size: 5em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  user-select: none;
+}
+.preloader-letter {
+  position: relative;
+  display: inline-block;
+  color: #007d88;
+}
+.preloader-letter::before {
+  content: attr(data-letter);
+  position: absolute;
+  top: -3px;
+  left: 0;
+  color: #0b2326;
+  opacity: 0;
+  transform: rotateY(-90deg);
+  animation: preloader-letter 4s infinite;
+  animation-delay: var(--d, 0ms);
+}
+.preloader-caption {
+  margin-top: 1.4rem;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: #007d88;
+}
+.preloader-panels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+}
+.preloader-panels > span {
+  height: 100%;
+  width: 100%;
+  background: #fafafa;
+  /* Recouvre le fin liseré qui apparaît entre deux volets voisins. */
+  box-shadow: 1px 0 0 #fafafa;
+  transition: width 0.7s cubic-bezier(0.77, 0, 0.175, 1) 0.3s;
+}
+html[data-preloader="loaded"] .preloader-content {
+  opacity: 0;
+}
+html[data-preloader="loaded"] .preloader-panels > span {
+  width: 0;
+}
+html[data-preloader="on"] :is(.hero-header, .hero-word, .hero-up, .hero-shot, .hero-shine) {
+  animation-play-state: paused;
+}
+@keyframes preloader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes preloader-letter {
+  0%,
+  75%,
+  100% {
+    opacity: 0;
+    transform: rotateY(-90deg);
+  }
+  25%,
+  50% {
+    opacity: 1;
+    transform: rotateY(0deg);
+  }
+}
+@media (max-width: 767px) {
+  .preloader-spinner {
+    width: 7.5em;
+    height: 7.5em;
+    margin-bottom: 1.5em;
+  }
+  .preloader-letters {
+    font-size: 2.5em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-header,
   .hero-word,

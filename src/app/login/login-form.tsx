@@ -117,7 +117,7 @@ export function LoginForm() {
 
   const codeNeeded = setup && config?.setupCodeRequired;
   return (
-    <form onSubmit={submit} className="rounded-3xl border border-zinc-200 bg-white p-8 shadow-xl shadow-blue-900/5 sm:p-10">
+    <form onSubmit={submit}>
       <p className="text-sm font-semibold text-blue-700">{setup ? "Installation — premier compte" : "Espace sécurisé"}</p>
       <h2 className="mt-1.5 text-3xl font-bold tracking-tight text-zinc-900">{setup ? "Créer votre compte" : "Connexion"}</h2>
       <p className="mt-2 text-sm text-zinc-500">

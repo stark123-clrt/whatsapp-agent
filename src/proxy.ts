@@ -8,9 +8,11 @@ import { sessionVersion } from "./lib/users";
  */
 // Publics : connexion, invitation, widget de site web (script, iframe, API visiteurs), logo, santé.
 const PUBLIC = [
+  /^\/$/, // accueil : la page elle-même affiche la présentation aux visiteurs et la messagerie aux connectés
   /^\/login$/,
   /^\/invitation\//,
   /^\/brand\//,
+  /^\/landing\//, // images de la page d'accueil
   /^\/(icon|apple-icon)\.png$/,
   /^\/api\/auth\//,
   /^\/api\/health$/,
@@ -32,7 +34,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json({ error: "Connexion requise" }, { status: 401 });
   }
   const login = new URL("/login", request.url);
-  if (pathname !== "/") login.searchParams.set("next", `${pathname}${search}`);
+  login.searchParams.set("next", `${pathname}${search}`);
   return NextResponse.redirect(login);
 }
 

@@ -9,6 +9,7 @@ export type Theme = "light" | "dark";
  * pour éviter un flash blanc en mode sombre.
  */
 // Pages publiques (widget des visiteurs, réservation, connexion…) : toujours en clair.
+// La page d'accueil des visiteurs retire elle-même le thème (voir _landing/landing.tsx).
 export const THEME_INIT_SCRIPT = `try{var p=location.pathname;if(p.indexOf("/w/")===0||p.indexOf("/r/")===0||p.indexOf("/invitation/")===0||p==="/login"||p==="/confidentialite")throw 0;var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
 
 /** Thème clair / sombre, gardé dans le navigateur. */

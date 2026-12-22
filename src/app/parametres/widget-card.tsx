@@ -10,22 +10,21 @@ import { WidgetManager } from "./widget-manager";
 
 export type WidgetData = { id: number; key: string; settings: WidgetSettings; createdAt: number; updatedAt: number };
 
-/** Carte « Widget de chat pour site web » de la page Canaux. */
+type WidgetRowData = WidgetData & { volume: { day: string; count: number }[] };
+type AgentLite = { id: number; name: string; status: "active" | "paused" };
+
+/** Carte « Widgets de chat pour site web » de la page Canaux : un widget par site, chacun avec son agent. */
 export function WidgetCard() {
-  const [widget, setWidget] = useState<WidgetData | null>(null);
-  const [volume, setVolume] = useState<{ day: string; count: number }[]>([]);
+  const [widgets, setWidgets] = useState<WidgetRowData[]>([]);
+  const [agents, setAgents] = useState<AgentLite[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [managing, setManaging] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [managingId, setManagingId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
-    const r = await fetch("/api/widget", { cache: "no-store" }).catch(() => null);
-    if (r?.ok) {
-      const d = (await r.json()) as { widget: WidgetData | null; volume: { day: string; count: number }[] };
-      setWidget(d.widget);
-      setVolume(d.volume ?? []);
-    }
+    const [w, a] = await Promise.all(["/api/widget", "/api/agents"].map((u) => fetch(u, { cache: "no-store" }).catch(() => null)));
+    if (w?.ok) setWidgets(((await w.json()) as { widgets: WidgetRowData[] }).widgets);
+    if (a?.ok) setAgents(((await a.json()) as { agents: AgentLite[] }).agents);
     setLoaded(true);
   }, []);
 
@@ -34,118 +33,167 @@ export function WidgetCard() {
     return () => clearTimeout(id);
   }, [load]);
 
-  async function copySnippet() {
-    if (!widget) return;
-    await navigator.clipboard.writeText(snippetFor(widget.key));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  }
-
-  const total = volume.reduce((n, v) => n + v.count, 0);
-  const s = widget?.settings;
+  const replace = (w: WidgetData) => setWidgets((list) => list.map((x) => (x.id === w.id ? { ...x, ...w } : x)));
+  const managing = widgets.find((w) => w.id === managingId);
 
   return (
     <section className="rounded-lg border border-zinc-200 bg-white">
       <div className="flex items-start justify-between gap-6 px-6 py-5">
         <div>
-          <h3 className="font-semibold">Widget de chat pour site web</h3>
-          <p className="mt-1 text-sm text-zinc-500">Une bulle de chat IA à coller sur ton site ou celui de tes clients. Elle répond avec ton agent, 24 h/24.</p>
+          <h3 className="font-semibold">Widgets de chat pour site web</h3>
+          <p className="mt-1 text-sm text-zinc-500">
+            Une bulle de chat IA à coller sur ton site ou celui de tes clients. Crée un widget par site et choisis l&apos;agent qui y répond, 24 h/24.
+          </p>
         </div>
-        <div className="flex shrink-0 gap-2">
-          {widget ? (
-            <>
-              <button onClick={copySnippet} className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
-                {copied ? "✓ Copié" : "Copier le code"}
-              </button>
-              <button onClick={() => setManaging(true)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                Gérer
-              </button>
-            </>
-          ) : (
-            loaded && (
-              <button onClick={() => setCreating(true)} className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50">
-                Connecter
-              </button>
-            )
-          )}
-        </div>
-      </div>
-
-      <div className="border-t border-zinc-200 px-6 py-5">
-        {widget && s ? (
-          <>
-            <div className="flex items-center gap-4">
-              <span
-                className="flex h-11 w-11 items-center justify-center overflow-hidden text-lg font-semibold"
-                style={{ background: s.colors.brand, color: s.colors.brandText, borderRadius: RADIUS[s.corners].button === 999 ? 999 : 12 }}
-              >
-                {s.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/public/widget/${widget.key}/logo?v=${widget.updatedAt}`} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <LauncherSvg icon={s.launcherIcon} size={22} />
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 font-semibold">
-                  {s.name}
-                  <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">● CONNECTÉ</span>
-                </p>
-                <p className="truncate text-sm text-zinc-500">
-                  Thème {THEMES[s.theme].label} ·{" "}
-                  {s.allowedDomains.length ? `Autorisé sur ${s.allowedDomains.join(", ")}` : "Utilisable sur tous les sites"}
-                </p>
-              </div>
-            </div>
-            <div className="mt-5">
-              <div className="flex items-center justify-between text-sm font-medium text-zinc-500">
-                <span>Volume d&apos;envoi · 30 derniers jours</span>
-                <span className="normal-case">
-                  {total} envoyé{total > 1 ? "s" : ""}
-                </span>
-              </div>
-              <Sparkline values={volume.map((v) => v.count)} color={s.colors.brand} />
-            </div>
-          </>
-        ) : (
-          <div className="flex items-center gap-4">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 text-zinc-500"><UiIcon name="chat" size={20} className="" /></span>
-            <div>
-              <p className="flex items-center gap-2 font-semibold">
-                Web widget
-                <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-bold text-zinc-500">● NON CONNECTÉ</span>
-              </p>
-              <p className="text-sm text-zinc-500">Crée ton widget en une minute, puis colle une ligne de code sur ton site.</p>
-            </div>
-          </div>
+        {loaded && (
+          <button onClick={() => setCreating(true)} className="shrink-0 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50">
+            {widgets.length ? "Ajouter un widget" : "Connecter"}
+          </button>
         )}
       </div>
 
+      {widgets.length ? (
+        widgets.map((w) => <WidgetRow key={w.id} widget={w} agents={agents} onManage={() => setManagingId(w.id)} onSaved={replace} />)
+      ) : !loaded ? (
+        <p className="border-t border-zinc-200 px-6 py-5 text-sm text-zinc-500">Chargement…</p>
+      ) : (
+        <div className="flex items-center gap-4 border-t border-zinc-200 px-6 py-5">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
+            <UiIcon name="chat" size={20} className="" />
+          </span>
+          <div>
+            <p className="flex items-center gap-2 font-semibold">
+              Web widget
+              <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-bold text-zinc-500">● NON CONNECTÉ</span>
+            </p>
+            <p className="text-sm text-zinc-500">Crée ton widget en une minute, puis colle une ligne de code sur ton site.</p>
+          </div>
+        </div>
+      )}
+
       {creating && (
         <CreateModal
+          agents={agents}
           onClose={() => setCreating(false)}
           onCreated={(w) => {
-            setWidget(w);
+            setWidgets((list) => [...list, { ...w, volume: [] }]);
             void load();
           }}
-          onCustomize={() => {
+          onCustomize={(id) => {
             setCreating(false);
-            setManaging(true);
+            setManagingId(id);
           }}
         />
       )}
-      {managing && widget && (
+      {managing && (
         <WidgetManager
-          widget={widget}
-          onClose={() => setManaging(false)}
-          onSaved={(w) => setWidget(w)}
+          key={managing.id}
+          widget={managing}
+          onClose={() => setManagingId(null)}
+          onSaved={replace}
           onDeleted={() => {
-            setManaging(false);
-            setWidget(null);
+            setManagingId(null);
+            setWidgets((list) => list.filter((x) => x.id !== managing.id));
           }}
         />
       )}
     </section>
+  );
+}
+
+/** Un widget de la liste : son apparence, son agent, son code et son volume d'envoi. */
+function WidgetRow({ widget, agents, onManage, onSaved }: { widget: WidgetRowData; agents: AgentLite[]; onManage: () => void; onSaved: (w: WidgetData) => void }) {
+  const [copied, setCopied] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const s = widget.settings;
+  const total = widget.volume.reduce((n, v) => n + v.count, 0);
+
+  async function copySnippet() {
+    await navigator.clipboard.writeText(snippetFor(widget.key));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function chooseAgent(agentId: number | null) {
+    setSaving(true);
+    setError(null);
+    const r = await fetch("/api/widget", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: widget.id, settings: { agentId } }),
+    }).catch(() => null);
+    const d = (await r?.json().catch(() => null)) as { widget?: WidgetData; error?: string } | null;
+    setSaving(false);
+    if (r?.ok && d?.widget) onSaved(d.widget);
+    else setError(d?.error ?? "Agent non enregistré, réessaie.");
+  }
+
+  return (
+    <div className="border-t border-zinc-200 px-6 py-5">
+      <div className="flex flex-wrap items-center gap-4">
+        <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden text-lg font-semibold"
+          style={{ background: s.colors.brand, color: s.colors.brandText, borderRadius: RADIUS[s.corners].button === 999 ? 999 : 12 }}
+        >
+          {s.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/public/widget/${widget.key}/logo?v=${widget.updatedAt}`} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <LauncherSvg icon={s.launcherIcon} size={22} />
+          )}
+        </span>
+        <div className="min-w-48 flex-1">
+          <p className="flex items-center gap-2 font-semibold">
+            {s.name}
+            <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">● CONNECTÉ</span>
+          </p>
+          <p className="text-sm break-words text-zinc-500">
+            Thème {THEMES[s.theme].label} · {s.allowedDomains.length ? `Autorisé sur ${s.allowedDomains.join(", ")}` : "Utilisable sur tous les sites"}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button onClick={copySnippet} className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium hover:bg-zinc-50">
+            {copied ? "✓ Copié" : "Copier le code"}
+          </button>
+          <button onClick={onManage} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            Gérer
+          </button>
+        </div>
+      </div>
+      <label className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <span className="font-medium text-zinc-500">Agent qui répond</span>
+        <span className="w-full max-w-sm">
+          <AgentSelect value={s.agentId} agents={agents} disabled={saving} onChange={chooseAgent} />
+        </span>
+        {error && <span className="text-red-600">{error}</span>}
+      </label>
+      <div className="mt-5">
+        <div className="flex items-center justify-between text-sm font-medium text-zinc-500">
+          <span>Volume d&apos;envoi · 30 derniers jours</span>
+          <span>
+            {total} envoyé{total > 1 ? "s" : ""}
+          </span>
+        </div>
+        <Sparkline values={widget.volume.map((v) => v.count)} color={s.colors.brand} />
+      </div>
+    </div>
+  );
+}
+
+/** Agent d'un widget : un agent précis, ou celui du canal « Site web ». */
+function AgentSelect({ value, agents, disabled, onChange }: { value: number | null; agents: AgentLite[]; disabled?: boolean; onChange: (id: number | null) => void }) {
+  const known = agents.some((a) => a.id === value); // agent supprimé : c'est celui du canal qui répond
+  return (
+    <select className={inputClass} disabled={disabled} value={known ? String(value) : ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+      <option value="">Agent du canal « Site web »</option>
+      {agents.map((a) => (
+        <option key={a.id} value={a.id}>
+          {a.name}
+          {a.status === "paused" ? " (en pause)" : ""}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -157,7 +205,17 @@ export function snippetFor(key: string) {
 const SWATCHES = ["#25D366", "#2563eb", "#7c3aed", "#ec4899", "#f97316", "#0f766e", "#18181b"];
 
 /** « Connecter » : les réglages essentiels, avec l'aperçu en direct, puis le code à coller. */
-function CreateModal({ onClose, onCreated, onCustomize }: { onClose: () => void; onCreated: (w: WidgetData) => void; onCustomize: () => void }) {
+function CreateModal({
+  agents,
+  onClose,
+  onCreated,
+  onCustomize,
+}: {
+  agents: AgentLite[];
+  onClose: () => void;
+  onCreated: (w: WidgetData) => void;
+  onCustomize: (id: number) => void;
+}) {
   const [s, setS] = useState<WidgetSettings>(DEFAULT_WIDGET);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -213,6 +271,9 @@ function CreateModal({ onClose, onCreated, onCustomize }: { onClose: () => void;
               <Labeled label="Nom affiché">
                 <input className={inputClass} value={s.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder="Ex. : Boutique Lumière" />
               </Labeled>
+              <Labeled label="Agent qui répond">
+                <AgentSelect value={s.agentId} agents={agents} onChange={(agentId) => set({ agentId })} />
+              </Labeled>
               <Labeled label="Couleur">
                 <div className="flex flex-wrap items-center gap-2">
                   {SWATCHES.map((c) => (
@@ -265,7 +326,7 @@ function CreateModal({ onClose, onCreated, onCustomize }: { onClose: () => void;
               {created ? "Fermer" : "Annuler"}
             </button>
             {created ? (
-              <button onClick={onCustomize} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              <button onClick={() => onCustomize(created.id)} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 Personnaliser davantage →
               </button>
             ) : (

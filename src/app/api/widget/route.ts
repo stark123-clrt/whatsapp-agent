@@ -1,33 +1,41 @@
 import { connection, type NextRequest } from "next/server";
 import { sentPerDay } from "@/lib/db";
-import { createWidget, deleteWidget, getWidget, saveWidget } from "@/lib/widget";
+import { getAgent } from "@/lib/kb";
+import { createWidget, deleteWidget, getWidget, listWidgets, saveWidget, widgetJidPrefix } from "@/lib/widget";
 import { widgetWithDefaults, type WidgetSettings } from "@/lib/widget-settings";
 
-// Configuration du widget de site web (réservé à l'administrateur).
+type Body = { id?: number; settings?: Partial<WidgetSettings> };
+
+const unknownAgent = (s?: Partial<WidgetSettings>) => Boolean(s?.agentId) && !getAgent(Number(s!.agentId));
+
+// Widgets de site web, chacun avec son volume d'envoi des 30 derniers jours.
 export async function GET() {
   await connection();
-  return Response.json({ widget: getWidget(), volume: sentPerDay("web", 30) });
+  return Response.json({ widgets: listWidgets().map((w) => ({ ...w, volume: sentPerDay("web", 30, widgetJidPrefix(w.key)) })) });
 }
 
-// « Connecter » : crée le widget.
+// « Ajouter un widget ».
 export async function POST(req: NextRequest) {
-  if (getWidget()) return Response.json({ error: "Le widget existe déjà." }, { status: 409 });
-  const { settings } = (await req.json().catch(() => ({}))) as { settings?: Partial<WidgetSettings> };
+  const { settings } = (await req.json().catch(() => ({}))) as Body;
+  if (unknownAgent(settings)) return Response.json({ error: "Agent introuvable." }, { status: 404 });
   return Response.json({ widget: createWidget(widgetWithDefaults(settings)) });
 }
 
-// « Enregistrer les modifications ».
+// Enregistre les réglages envoyés (tous, ou seulement l'agent) ; les autres ne changent pas.
 export async function PATCH(req: NextRequest) {
-  const widget = getWidget();
-  if (!widget) return Response.json({ error: "Aucun widget." }, { status: 404 });
-  const { settings } = (await req.json().catch(() => ({}))) as { settings?: Partial<WidgetSettings> };
-  saveWidget(widget.id, widgetWithDefaults(settings));
-  return Response.json({ widget: getWidget() });
+  const { id, settings } = (await req.json().catch(() => ({}))) as Body;
+  const widget = getWidget(Number(id) || 0);
+  if (!widget) return Response.json({ error: "Widget introuvable." }, { status: 404 });
+  // Un agent supprimé depuis ne bloque pas l'enregistrement des autres réglages.
+  if (settings?.agentId !== widget.settings.agentId && unknownAgent(settings)) return Response.json({ error: "Agent introuvable." }, { status: 404 });
+  saveWidget(widget.id, widgetWithDefaults({ ...widget.settings, ...settings }));
+  return Response.json({ widget: getWidget(widget.id) });
 }
 
-// Zone dangereuse : supprime le widget (les discussions du site restent).
-export async function DELETE() {
-  const widget = getWidget();
-  if (widget) deleteWidget(widget.id);
+// Zone dangereuse : supprime un widget (?id=…). Les discussions du site restent.
+export async function DELETE(req: NextRequest) {
+  const widget = getWidget(Number(req.nextUrl.searchParams.get("id")) || 0);
+  if (!widget) return Response.json({ error: "Widget introuvable." }, { status: 404 });
+  deleteWidget(widget.id);
   return Response.json({ ok: true });
 }

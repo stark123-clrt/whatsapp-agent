@@ -5,8 +5,8 @@ import { db } from "./db";
 import { widgetWithDefaults, type WidgetSettings } from "./widget-settings";
 
 /**
- * Widget de chat pour site web : un widget par espace de travail (pour l'instant),
- * identifié publiquement par une clé aléatoire (celle qui figure dans le code à coller).
+ * Widgets de chat pour site web : autant que voulu (un par site ou par marque), chacun avec ses réglages
+ * et son agent, identifié publiquement par une clé aléatoire (celle qui figure dans le code à coller).
  */
 
 db.exec(`
@@ -32,8 +32,12 @@ const toWidget = (r: Row): Widget => {
   return { id: r.id, key: r.public_key, settings: widgetWithDefaults(raw), createdAt: r.created_at, updatedAt: r.updated_at };
 };
 
-export function getWidget(): Widget | null {
-  const r = db.prepare(`SELECT * FROM widgets ORDER BY id LIMIT 1`).get() as Row | undefined;
+export function listWidgets(): Widget[] {
+  return (db.prepare(`SELECT * FROM widgets ORDER BY id`).all() as Row[]).map(toWidget);
+}
+
+export function getWidget(id: number): Widget | null {
+  const r = db.prepare(`SELECT * FROM widgets WHERE id = ?`).get(id) as Row | undefined;
   return r ? toWidget(r) : null;
 }
 
@@ -59,6 +63,8 @@ export function deleteWidget(id: number) {
   db.prepare(`DELETE FROM widgets WHERE id = ?`).run(id);
 }
 
+/** Début commun des identifiants de discussion d'un widget (sert aussi à compter ses messages). */
+export const widgetJidPrefix = (key: string) => `web_${key}_`;
 /** Identifiant de discussion d'un visiteur du site. */
-export const webJid = (key: string, visitorId: string) => `web_${key}_${visitorId}`;
+export const webJid = (key: string, visitorId: string) => `${widgetJidPrefix(key)}${visitorId}`;
 export const validVisitorId = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{12,64}$/.test(v);

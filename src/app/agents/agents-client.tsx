@@ -326,17 +326,21 @@ const CHANNEL_ROWS = [
   { id: "web", label: "Site web (widget)", color: "#a855f7" },
 ] as const;
 
-/** « Qui répond aux nouvelles conversations » : l'agent de chaque canal. */
+type WidgetRoute = { id: number; name: string; color: string; agentId: number | null; effective: Effective };
+
+/** « Qui répond aux nouvelles conversations » : l'agent de chaque canal, et de chaque widget de site. */
 function WhoAnswers({ agents }: { agents: AgentWithStats[] }) {
   const [routing, setRouting] = useState<Record<string, number | null> | null>(null);
   const [effective, setEffective] = useState<Record<string, Effective>>({});
+  const [widgets, setWidgets] = useState<WidgetRoute[]>([]);
 
   const load = useCallback(async () => {
     const r = await fetch("/api/routing", { cache: "no-store" }).catch(() => null);
     if (!r?.ok) return;
-    const d = (await r.json()) as { routing: Record<string, number | null>; effective: Record<string, Effective> };
+    const d = (await r.json()) as { routing: Record<string, number | null>; effective: Record<string, Effective>; widgets: WidgetRoute[] };
     setRouting(d.routing);
     setEffective(d.effective);
+    setWidgets(d.widgets);
   }, []);
 
   // Recharge aussi quand un agent change (pause, suppression…).
@@ -353,7 +357,17 @@ function WhoAnswers({ agents }: { agents: AgentWithStats[] }) {
     void load();
   }
 
-  const live = CHANNEL_ROWS.every((c) => effective[c.id]?.status === "active");
+  async function chooseWidget(id: number, value: string) {
+    const agentId = value === "auto" ? null : Number(value);
+    setWidgets((list) => list.map((w) => (w.id === id ? { ...w, agentId } : w)));
+    await fetch("/api/widget", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, settings: { agentId } }) }).catch(() => null);
+    void load();
+  }
+
+  // Avec des widgets, c'est l'agent de chacun qui compte ; « Site web » n'est que leur réglage par défaut.
+  const answering = [effective.whatsapp, effective.instagram, ...(widgets.length ? widgets.map((w) => w.effective) : [effective.web])];
+  const silent = answering.filter((e) => e?.status !== "active").length;
+  const live = silent === 0;
   const active = agents.filter((a) => a.status === "active");
   const main = agents.find((a) => a.isDefault);
   const autoLabel = main ? `Automatique : agent principal (${main.name}${main.status === "paused" ? ", en pause" : ""})` : active.length === 1 ? `Automatique (${active[0].name})` : "Automatique (personne)";
@@ -363,11 +377,11 @@ function WhoAnswers({ agents }: { agents: AgentWithStats[] }) {
       <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-3.5">
         <div>
           <p className="font-semibold">Qui répond aux nouvelles conversations</p>
-          <p className="text-xs text-zinc-500">Un agent par canal. Une conversation déjà commencée garde son agent (change-le depuis la discussion).</p>
+          <p className="text-xs text-zinc-500">Un agent par canal, et par widget si tu en as plusieurs. Une conversation déjà commencée garde son agent (change-le depuis la discussion).</p>
         </div>
         {routing && (
           <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ring-1 ${live ? "bg-blue-50 text-blue-700 ring-blue-200" : "bg-amber-50 text-amber-700 ring-amber-200"}`}>
-            ● {live ? "En direct" : `${CHANNEL_ROWS.filter((c) => effective[c.id]?.status !== "active").length} canal sans réponse`}
+            ● {live ? "En direct" : `${silent} sans réponse`}
           </span>
         )}
       </div>
@@ -379,7 +393,7 @@ function WhoAnswers({ agents }: { agents: AgentWithStats[] }) {
             <div key={c.id} className="flex flex-wrap items-center gap-4 px-5 py-3 text-sm">
               <span className="flex w-44 items-center gap-2 font-medium">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
-                {c.label}
+                {c.id === "web" && widgets.length ? "Site web (par défaut)" : c.label}
               </span>
               <select
                 value={value === null ? "auto" : String(value)}
@@ -408,6 +422,31 @@ function WhoAnswers({ agents }: { agents: AgentWithStats[] }) {
             </div>
           );
         })}
+        {widgets.map((w) => (
+          <div key={`w${w.id}`} className="flex flex-wrap items-center gap-4 py-3 pr-5 pl-9 text-sm">
+            <span className="flex w-40 items-center gap-2 font-medium" title={w.name}>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: w.color }} />
+              <span className="truncate">{w.name}</span>
+            </span>
+            <select
+              aria-label={`Agent du widget ${w.name}`}
+              value={w.agentId === null ? "auto" : String(w.agentId)}
+              onChange={(e) => chooseWidget(w.id, e.target.value)}
+              className="min-w-64 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600"
+            >
+              <option value="auto">Comme « Site web »</option>
+              {agents.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                  {a.status === "paused" ? " (en pause)" : ""}
+                </option>
+              ))}
+            </select>
+            <span className={`ml-auto text-xs ${w.effective?.status === "active" ? "text-blue-700" : "text-amber-700"}`}>
+              {w.effective ? (w.effective.status === "active" ? `✓ ${w.effective.name} répond` : `${w.effective.name} est en pause : aucune réponse`) : "Aucune réponse automatique"}
+            </span>
+          </div>
+        ))}
       </div>
     </section>
   );

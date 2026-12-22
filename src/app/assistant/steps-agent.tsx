@@ -36,9 +36,9 @@ export async function detectConnections(): Promise<Connections> {
   const [wa, ig, widget] = await Promise.all([
     getJson<{ status?: string }>("/api/whatsapp/status"),
     getJson<{ status?: string }>("/api/instagram/status"),
-    getJson<{ widget?: unknown }>("/api/widget"),
+    getJson<{ widgets?: unknown[] }>("/api/widget"),
   ]);
-  return { whatsapp: wa?.status === "open", instagram: ig?.status === "connected", web: Boolean(widget?.widget) };
+  return { whatsapp: wa?.status === "open", instagram: ig?.status === "connected", web: Boolean(widget?.widgets?.length) };
 }
 
 // ---------- Petites briques ----------
